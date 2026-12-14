@@ -903,9 +903,9 @@ private class Pengurai(private val token: List<Token>) {
     }
 
     private fun maju(): Token {
-        val token = lihat()
+        val sekarang = lihat()
         if (posisi < token.size - 1) posisi++
-        return token
+        return sekarang
     }
 
     private fun lihat(): Token = token[posisi]
