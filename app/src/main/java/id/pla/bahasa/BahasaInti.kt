@@ -1837,7 +1837,7 @@ private class Penafsir(
         bolehNol: Boolean = false
     ): Int {
         val angka = wajibAngka(nilai, baris, "nomor isi")
-        if (angka != floor(angka) || angka < if (bolehNol) 0.0 else 1.0 ||
+        if (angka != floor(angka) || angka < (if (bolehNol) 0.0 else 1.0) ||
             angka > Int.MAX_VALUE.toDouble()
         ) {
             throw BahasaError(
