@@ -1223,7 +1223,7 @@ private class Pemeriksa {
                 biaya[i] = minOf(
                     biaya[i] + 1,
                     biaya[i - 1] + 1,
-                    sebelumnya + if (a[i - 1] == b[j - 1]) 0 else 1
+                    sebelumnya + (if (a[i - 1] == b[j - 1]) 0 else 1)
                 )
                 sebelumnya = simpan
             }
