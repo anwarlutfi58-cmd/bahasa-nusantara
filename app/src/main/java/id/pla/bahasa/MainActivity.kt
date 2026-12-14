@@ -1,0 +1,696 @@
+package id.pla.bahasa
+
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import id.pla.design.PlaHairline
+import id.pla.design.PlaIcons
+import id.pla.design.PlaInfoRow
+import id.pla.design.PlaLiveStatus
+import id.pla.design.PlaLoading
+import id.pla.design.PlaMenuRow
+import id.pla.design.PlaPrimaryButton
+import id.pla.design.PlaScreen
+import id.pla.design.PlaSecondaryButton
+import id.pla.design.PlaSectionTitle
+import id.pla.design.PlaSpacing
+import id.pla.design.PlaTheme
+import id.pla.design.PlaTopBar
+import java.util.Locale
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.random.Random
+
+/**
+ * PLA Bahasa adalah nama kerja aplikasi uji bahasa pemrograman kita.
+ * Nama resmi bahasanya hak Bos rasa menentukan.
+ *
+ * Tampilan memakai sistem desain PLA yang sama dengan aplikasi lain:
+ * beranda langsung daftar baris seragam, teks pendek, mode gelap
+ * mengikuti sistem, dan satu baris satu perhentian pembaca layar.
+ * Program berjalan penuh di HP tanpa internet. Keluaran ditampilkan
+ * dan dibacakan; pertanyaan program dijawab lewat dialog yang jelas.
+ */
+class MainActivity : ComponentActivity() {
+
+    private sealed interface Layar {
+        data object Beranda : Layar
+        data object DaftarContoh : Layar
+        data class DetailContoh(val nomor: Int) : Layar
+        data object Editor : Layar
+        data object KataKunci : Layar
+        data object Bantuan : Layar
+    }
+
+    private data class PermintaanMasukan(
+        val pertanyaan: String,
+        val jawaban: CompletableFuture<String?>
+    )
+
+    private var layar by mutableStateOf<Layar>(Layar.Beranda)
+    private var kodeEditor by mutableStateOf("")
+    private var sedangJalan by mutableStateOf(false)
+    private var status by mutableStateOf<String?>(null)
+    private var statusSalah by mutableStateOf(false)
+    private var permintaanMasukan by mutableStateOf<PermintaanMasukan?>(null)
+    private var jawabanMasukan by mutableStateOf("")
+    private val keluaran = mutableStateListOf<String>()
+
+    private var mesinSuara: TextToSpeech? = null
+    private var suaraSiap = false
+    private var benangProgram: Thread? = null
+    private val dibatalkan = AtomicBoolean(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        kodeEditor = getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getString(KUNCI_DRAF, null)
+            ?: ContohProgramBahasa.semua.first().kode
+        siapkanSuara()
+
+        setContent {
+            PlaTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val layarSekarang = layar
+                    key(layarSekarang.toString()) {
+                        PlaScreen(title = judulLayar(layarSekarang)) {
+                            when (layarSekarang) {
+                                Layar.Beranda -> LayarBeranda()
+                                Layar.DaftarContoh -> LayarDaftarContoh()
+                                is Layar.DetailContoh -> LayarDetailContoh(layarSekarang.nomor)
+                                Layar.Editor -> LayarEditor()
+                                Layar.KataKunci -> LayarKataKunci()
+                                Layar.Bantuan -> LayarBantuan()
+                            }
+                        }
+                    }
+                    DialogMasukan()
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        hentikanProgram(umumkan = false)
+        mesinSuara?.stop()
+        mesinSuara?.shutdown()
+        mesinSuara = null
+        super.onDestroy()
+    }
+
+    private fun judulLayar(layar: Layar): String = when (layar) {
+        Layar.Beranda -> "PLA Bahasa"
+        Layar.DaftarContoh -> "Program contoh"
+        is Layar.DetailContoh -> ContohProgramBahasa.semua[layar.nomor].judul
+        Layar.Editor -> "Tulis program"
+        Layar.KataKunci -> "Kata kunci"
+        Layar.Bantuan -> "Bantuan"
+    }
+
+    @Composable
+    private fun LayarBeranda() {
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(
+                title = "PLA Bahasa",
+                actionIcon = PlaIcons.Help,
+                actionLabel = "Buka Bantuan",
+                onAction = { layar = Layar.Bantuan }
+            )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = PlaSpacing.screenMargin)
+            ) {
+                item {
+                    PlaMenuRow(
+                        icon = PlaIcons.Apps,
+                        title = "Program contoh",
+                        subtitle = "10 program siap jalan",
+                        onClickLabel = "Buka Program contoh"
+                    ) { layar = Layar.DaftarContoh }
+                    PlaHairline()
+                }
+                item {
+                    PlaMenuRow(
+                        icon = PlaIcons.FileApk,
+                        title = "Tulis program",
+                        subtitle = "Editor dan jalankan",
+                        onClickLabel = "Buka Tulis program"
+                    ) { layar = Layar.Editor }
+                    PlaHairline()
+                }
+                item {
+                    PlaMenuRow(
+                        icon = PlaIcons.Search,
+                        title = "Kata kunci",
+                        subtitle = "24 kata aturan 0.1",
+                        onClickLabel = "Buka Kata kunci"
+                    ) { layar = Layar.KataKunci }
+                    PlaHairline()
+                }
+                item {
+                    PlaMenuRow(
+                        icon = PlaIcons.Help,
+                        title = "Bantuan",
+                        subtitle = "Cara memakai",
+                        onClickLabel = "Buka Bantuan"
+                    ) { layar = Layar.Bantuan }
+                }
+                item {
+                    PlaSectionTitle("Keadaan")
+                    PlaInfoRow("Aturan bahasa", "Versi 0.1")
+                    PlaInfoRow("Versi aplikasi", versiAplikasi())
+                    PlaInfoRow("Internet", "Tidak perlu")
+                    PlaLiveStatus(status, isError = statusSalah)
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun LayarDaftarContoh() {
+        BackHandler { layar = Layar.Beranda }
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(title = "Program contoh", onBack = { layar = Layar.Beranda })
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = PlaSpacing.screenMargin)
+            ) {
+                itemsIndexed(ContohProgramBahasa.semua) { nomor, contoh ->
+                    PlaMenuRow(
+                        icon = PlaIcons.Open,
+                        title = contoh.judul,
+                        subtitle = contoh.keterangan,
+                        onClickLabel = "Buka ${contoh.judul}"
+                    ) { layar = Layar.DetailContoh(nomor) }
+                    if (nomor < ContohProgramBahasa.semua.lastIndex) PlaHairline()
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun LayarDetailContoh(nomor: Int) {
+        val contoh = ContohProgramBahasa.semua[nomor]
+        BackHandler { layar = Layar.DaftarContoh }
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(title = contoh.judul, onBack = { layar = Layar.DaftarContoh })
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = PlaSpacing.screenMargin)
+            ) {
+                Text(
+                    contoh.keterangan,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                PlaSectionTitle("Program")
+                KotakKode(contoh.kode)
+                Spacer(Modifier.height(PlaSpacing.m))
+                PlaPrimaryButton(
+                    text = "Jalankan program",
+                    icon = PlaIcons.Check,
+                    enabled = !sedangJalan,
+                    onClick = { jalankanProgram(contoh.kode, contoh.judul) }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Salin ke editor",
+                    icon = PlaIcons.FileApk,
+                    onClick = {
+                        ubahKodeEditor(contoh.kode)
+                        layar = Layar.Editor
+                        umumkanStatus("Program disalin ke editor", salah = false)
+                    }
+                )
+                BagianKeluaran()
+                Spacer(Modifier.height(PlaSpacing.l))
+            }
+        }
+    }
+
+    @Composable
+    private fun LayarEditor() {
+        BackHandler { layar = Layar.Beranda }
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(title = "Tulis program", onBack = { layar = Layar.Beranda })
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = PlaSpacing.screenMargin)
+            ) {
+                OutlinedTextField(
+                    value = kodeEditor,
+                    onValueChange = { ubahKodeEditor(it) },
+                    label = { Text("Isi program") },
+                    placeholder = { Text("ucapkan \"Halo\"") },
+                    supportingText = { Text("Satu perintah satu baris") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 280.dp)
+                        .semantics { contentDescription = "Isi program" },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        fontFamily = FontFamily.Monospace
+                    ),
+                    minLines = 10
+                )
+                Spacer(Modifier.height(PlaSpacing.m))
+                PlaPrimaryButton(
+                    text = "Jalankan program",
+                    icon = PlaIcons.Check,
+                    enabled = !sedangJalan && kodeEditor.isNotBlank(),
+                    onClick = { jalankanProgram(kodeEditor, "Program Bos") }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Isi contoh awal",
+                    icon = PlaIcons.Refresh,
+                    onClick = {
+                        ubahKodeEditor(ContohProgramBahasa.semua.first().kode)
+                        umumkanStatus("Contoh awal dimuat", salah = false)
+                    }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Bersihkan editor",
+                    icon = PlaIcons.Trash,
+                    onClick = {
+                        ubahKodeEditor("")
+                        umumkanStatus("Editor dibersihkan", salah = false)
+                    }
+                )
+                BagianKeluaran()
+                Spacer(Modifier.height(PlaSpacing.l))
+            }
+        }
+    }
+
+    @Composable
+    private fun BagianKeluaran() {
+        PlaSectionTitle("Keluaran")
+        if (sedangJalan) {
+            PlaLoading("Program berjalan")
+            PlaSecondaryButton(
+                text = "Hentikan program",
+                icon = PlaIcons.Close,
+                onClick = { hentikanProgram(umumkan = true) }
+            )
+            Spacer(Modifier.height(PlaSpacing.s))
+        }
+        if (keluaran.isEmpty() && !sedangJalan) {
+            Text(
+                "Belum ada keluaran",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            keluaran.forEach { baris ->
+                Text(
+                    baris,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = PlaSpacing.xs)
+                        .semantics { contentDescription = baris }
+                )
+                PlaHairline(insetStart = false)
+            }
+        }
+        PlaLiveStatus(status, isError = statusSalah)
+    }
+
+    @Composable
+    private fun KotakKode(kode: String) {
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                kode,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = FontFamily.Monospace
+                ),
+                modifier = Modifier
+                    .padding(PlaSpacing.m)
+                    .semantics { contentDescription = "Isi program. $kode" }
+            )
+        }
+    }
+
+    @Composable
+    private fun LayarKataKunci() {
+        BackHandler { layar = Layar.Beranda }
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(title = "Kata kunci", onBack = { layar = Layar.Beranda })
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = PlaSpacing.screenMargin)
+            ) {
+                item {
+                    Text(
+                        "Aturan 0.1 memakai 24 kata kunci",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                items(ARTI_KATA_KUNCI) { (kata, arti) ->
+                    PlaInfoRow(kata, arti)
+                    PlaHairline(insetStart = false)
+                }
+                item {
+                    PlaSectionTitle("Nilai bawaan")
+                    Text(
+                        "benar, salah, dan kosong selalu tersedia",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    PlaSectionTitle("Fungsi bawaan")
+                    Text(
+                        BahasaSpesifikasi.FUNGSI_BAWAAN.joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.height(PlaSpacing.l))
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun LayarBantuan() {
+        BackHandler { layar = Layar.Beranda }
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(title = "Bantuan", onBack = { layar = Layar.Beranda })
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = PlaSpacing.screenMargin),
+                verticalArrangement = Arrangement.spacedBy(PlaSpacing.s)
+            ) {
+                JudulBantuan("Mencoba contoh")
+                TeksBantuan("Buka Program contoh, pilih satu, lalu ketuk Jalankan program. Keluarannya tampil dan dibacakan.")
+                JudulBantuan("Menulis program")
+                TeksBantuan("Satu perintah satu baris. Blok ditutup selesai jika, selesai ulangi, atau selesai fungsi.")
+                JudulBantuan("Contoh pendek")
+                KotakKode(
+                    """
+                    buat harga sama dengan 5000
+                    tetap ongkir sama dengan 2000
+                    ucapkan harga tambah ongkir
+                    """.trimIndent()
+                )
+                JudulBantuan("Bertanya")
+                TeksBantuan("Perintah tanya membuka kotak jawaban. Jawaban berupa teks. Ubah menjadi angka dengan fungsi angka.")
+                JudulBantuan("Tanpa internet")
+                TeksBantuan("Program berjalan di HP. Aplikasi ini tidak meminta izin internet.")
+                JudulBantuan("Nama kerja")
+                TeksBantuan("PLA Bahasa adalah nama kerja aplikasi uji. Nama resmi bahasanya belum ditentukan Bos rasa.")
+                Spacer(Modifier.height(PlaSpacing.l))
+            }
+        }
+    }
+
+    @Composable
+    private fun JudulBantuan(teks: String) {
+        Text(
+            teks,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .padding(top = PlaSpacing.m)
+                .semantics { heading() }
+        )
+    }
+
+    @Composable
+    private fun TeksBantuan(teks: String) {
+        Text(teks, style = MaterialTheme.typography.bodyLarge)
+    }
+
+    @Composable
+    private fun DialogMasukan() {
+        val permintaan = permintaanMasukan ?: return
+        AlertDialog(
+            onDismissRequest = { jawabMasukan(null) },
+            title = { Text("Pertanyaan program") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(PlaSpacing.m)) {
+                    Text(permintaan.pertanyaan, style = MaterialTheme.typography.bodyLarge)
+                    OutlinedTextField(
+                        value = jawabanMasukan,
+                        onValueChange = { jawabanMasukan = it },
+                        label = { Text("Jawaban") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = "Jawaban" }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { jawabMasukan(jawabanMasukan) }) {
+                    Text("Kirim jawaban")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { jawabMasukan(null) }) {
+                    Text("Batalkan program")
+                }
+            }
+        )
+    }
+
+    private fun ubahKodeEditor(kode: String) {
+        kodeEditor = kode
+        getSharedPreferences(PREFS, MODE_PRIVATE)
+            .edit()
+            .putString(KUNCI_DRAF, kode)
+            .apply()
+    }
+
+    private fun jalankanProgram(kode: String, judul: String) {
+        if (sedangJalan) return
+        keluaran.clear()
+        status = null
+        statusSalah = false
+        sedangJalan = true
+        dibatalkan.set(false)
+        bicarakan("$judul berjalan", potongAntrean = true)
+
+        val host = object : BahasaHost {
+            override fun ucapkan(teks: String) {
+                runOnUiThread {
+                    keluaran += teks
+                    bicarakan(teks, potongAntrean = false)
+                }
+            }
+
+            override fun tanya(pertanyaan: String): String {
+                val masaDepan = CompletableFuture<String?>()
+                runOnUiThread {
+                    jawabanMasukan = ""
+                    permintaanMasukan = PermintaanMasukan(pertanyaan, masaDepan)
+                    bicarakan(pertanyaan, potongAntrean = false)
+                }
+                val jawaban = try {
+                    masaDepan.get()
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw BahasaDibatalkan()
+                } catch (e: ExecutionException) {
+                    throw BahasaDibatalkan()
+                }
+                return jawaban ?: throw BahasaDibatalkan()
+            }
+
+            override fun acak(minimum: Double, maksimum: Double): Double {
+                val bawah = ceil(minimum).toLong()
+                val atas = floor(maksimum).toLong()
+                return if (atas >= bawah) {
+                    Random.nextLong(bawah, atas + 1).toDouble()
+                } else {
+                    minimum + Random.nextDouble() * (maksimum - minimum)
+                }
+            }
+        }
+
+        benangProgram = thread(name = "program-bahasa-pla", isDaemon = true) {
+            try {
+                val hasil = Bahasa.jalankan(
+                    kode = kode,
+                    host = host,
+                    pilihan = PilihanBahasa(dibatalkan = { dibatalkan.get() })
+                )
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    umumkanStatus("Program selesai", salah = false)
+                    if (hasil.keluaran.isEmpty()) {
+                        bicarakan("Program selesai", potongAntrean = false)
+                    }
+                }
+            } catch (e: BahasaDibatalkan) {
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    umumkanStatus("Program dihentikan", salah = false)
+                    bicarakan("Program dihentikan", potongAntrean = true)
+                }
+            } catch (e: BahasaError) {
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    val pesan = e.message ?: "Program gagal"
+                    keluaran += pesan
+                    umumkanStatus(pesan, salah = true)
+                    bicarakan(pesan, potongAntrean = true)
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    val pesan = "Program gagal. Jalankan lagi atau periksa isinya."
+                    keluaran += pesan
+                    umumkanStatus(pesan, salah = true)
+                    bicarakan(pesan, potongAntrean = true)
+                }
+            }
+        }
+    }
+
+    private fun jawabMasukan(jawaban: String?) {
+        val permintaan = permintaanMasukan ?: return
+        permintaanMasukan = null
+        jawabanMasukan = ""
+        if (jawaban == null) dibatalkan.set(true)
+        permintaan.jawaban.complete(jawaban)
+    }
+
+    private fun hentikanProgram(umumkan: Boolean) {
+        if (!sedangJalan && benangProgram == null) return
+        dibatalkan.set(true)
+        permintaanMasukan?.jawaban?.complete(null)
+        permintaanMasukan = null
+        benangProgram?.interrupt()
+        benangProgram = null
+        sedangJalan = false
+        if (umumkan) {
+            umumkanStatus("Program dihentikan", salah = false)
+            bicarakan("Program dihentikan", potongAntrean = true)
+        }
+    }
+
+    private fun umumkanStatus(pesan: String, salah: Boolean) {
+        status = pesan
+        statusSalah = salah
+    }
+
+    private fun siapkanSuara() {
+        mesinSuara = TextToSpeech(this) { hasil ->
+            suaraSiap = hasil == TextToSpeech.SUCCESS
+            if (suaraSiap) {
+                val bahasaIndonesia = Locale("id", "ID")
+                val hasilBahasa = mesinSuara?.setLanguage(bahasaIndonesia)
+                if (hasilBahasa == TextToSpeech.LANG_MISSING_DATA ||
+                    hasilBahasa == TextToSpeech.LANG_NOT_SUPPORTED
+                ) {
+                    mesinSuara?.language = Locale.getDefault()
+                }
+            }
+        }
+    }
+
+    private fun bicarakan(teks: String, potongAntrean: Boolean) {
+        if (!suaraSiap) return
+        mesinSuara?.speak(
+            teks,
+            if (potongAntrean) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
+            null,
+            "pla-bahasa-${System.nanoTime()}"
+        )
+    }
+
+    private fun versiAplikasi(): String {
+        return try {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.1"
+        } catch (e: Exception) {
+            "0.1.1"
+        }
+    }
+
+    companion object {
+        private const val PREFS = "pla_bahasa"
+        private const val KUNCI_DRAF = "draf_program"
+
+        private val ARTI_KATA_KUNCI = listOf(
+            "buat" to "Membuat atau mengubah nilai",
+            "tetap" to "Membuat nilai yang tidak berubah",
+            "jika" to "Memulai pilihan syarat",
+            "kalau tidak" to "Cabang bila syarat salah",
+            "selesai" to "Menutup blok dengan namanya",
+            "ulangi" to "Memulai pengulangan",
+            "kali" to "Jumlah pengulangan atau perkalian",
+            "selama" to "Mengulang selama syarat benar",
+            "untuk setiap" to "Mengulang setiap isi daftar",
+            "dalam" to "Daftar yang isinya diulang",
+            "fungsi" to "Membuat fungsi sendiri",
+            "kembali" to "Mengembalikan hasil fungsi",
+            "ucapkan" to "Mengeluarkan dan membacakan nilai",
+            "tanya" to "Meminta jawaban pengguna",
+            "dan" to "Kedua syarat harus benar",
+            "atau" to "Salah satu syarat cukup benar",
+            "bukan" to "Membalik benar dan salah",
+            "tambah" to "Penjumlahan atau gabung teks",
+            "kurang" to "Pengurangan",
+            "bagi" to "Pembagian",
+            "sama dengan" to "Membuat nilai atau memeriksa kesamaan",
+            "lebih dari" to "Memeriksa nilai lebih besar",
+            "kurang dari" to "Memeriksa nilai lebih kecil",
+            "daftar" to "Membuat daftar nilai"
+        )
+    }
+}

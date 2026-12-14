@@ -1,0 +1,1908 @@
+package id.pla.bahasa
+
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.pow
+import kotlin.math.round
+import kotlin.math.sqrt
+import kotlin.random.Random
+
+/**
+ * Mesin bahasa pemrograman kita sendiri, versi aturan 0.1.
+ *
+ * Nama resmi bahasa belum ditentukan Bos rasa. Berkas ini hanya
+ * memakai nama kerja PLA Bahasa untuk aplikasi ujinya.
+ *
+ * Rancangan mengikuti strategi Bos: mesinnya meniru pola penafsir
+ * pohon yang sudah terbukti (pemindai kata, pengurai, pohon sintaks,
+ * pemeriksa, penafsir), sedangkan aturan bahasanya identitas kita:
+ * kata Indonesia, operator kata, satu perintah satu baris, blok
+ * ditutup penutup bernama, dan kesalahan berbahasa Indonesia yang
+ * menyebut baris serta perbaikannya.
+ */
+object BahasaSpesifikasi {
+    const val VERSI_ATURAN = "0.1"
+
+    /**
+     * Dua puluh empat kata kunci sintaks versi 0.1. Frasa seperti
+     * "kalau tidak" dan "sama dengan" adalah satu kata kunci utuh
+     * karena selalu ditulis dan didengar sebagai satu kesatuan.
+     */
+    val KATA_KUNCI: List<String> = listOf(
+        "buat",
+        "tetap",
+        "jika",
+        "kalau tidak",
+        "selesai",
+        "ulangi",
+        "kali",
+        "selama",
+        "untuk setiap",
+        "dalam",
+        "fungsi",
+        "kembali",
+        "ucapkan",
+        "tanya",
+        "dan",
+        "atau",
+        "bukan",
+        "tambah",
+        "kurang",
+        "bagi",
+        "sama dengan",
+        "lebih dari",
+        "kurang dari",
+        "daftar"
+    )
+
+    /** Nilai bawaan yang selalu tersedia, bukan kata kunci sintaks. */
+    val NILAI_BAWAAN: List<String> = listOf("benar", "salah", "kosong")
+
+    /** Fungsi pustaka awal. Namanya kata Indonesia yang utuh. */
+    val FUNGSI_BAWAAN: List<String> = listOf(
+        "panjang",
+        "ambil",
+        "tambahKe",
+        "ubahIsi",
+        "hapusIsi",
+        "sisaBagi",
+        "acak",
+        "angka",
+        "teks",
+        "bulatkan",
+        "rupiah",
+        "hurufBesar",
+        "hurufKecil",
+        "gabung",
+        "jenis",
+        "akar",
+        "pangkat"
+    )
+}
+
+/** Kesalahan bahasa yang siap dibacakan kepada pengguna. */
+class BahasaError(
+    val baris: Int,
+    pesan: String,
+    val perbaikan: String
+) : RuntimeException("Baris $baris: $pesan Perbaikan: $perbaikan") {
+    val pesanSingkat: String = pesan
+}
+
+/** Jembatan penafsir ke aplikasi: suara keluar, pertanyaan, dan acak. */
+interface BahasaHost {
+    fun ucapkan(teks: String)
+    fun tanya(pertanyaan: String): String
+    fun acak(minimum: Double, maksimum: Double): Double
+}
+
+/** Host sederhana untuk uji otomatis dan pemakaian tanpa antarmuka. */
+class BahasaHostSederhana(
+    masukan: List<String> = emptyList(),
+    private val acakTetap: Double? = null,
+    benihAcak: Long = 20261215L
+) : BahasaHost {
+    private val antreMasukan = ArrayDeque(masukan)
+    private val pengacak = Random(benihAcak)
+    val keluaran = mutableListOf<String>()
+
+    override fun ucapkan(teks: String) {
+        keluaran += teks
+    }
+
+    override fun tanya(pertanyaan: String): String {
+        if (antreMasukan.isEmpty()) {
+            throw IllegalStateException("Tidak ada jawaban untuk pertanyaan: $pertanyaan")
+        }
+        return antreMasukan.removeFirst()
+    }
+
+    override fun acak(minimum: Double, maksimum: Double): Double {
+        acakTetap?.let { return it.coerceIn(minimum, maksimum) }
+        val bawah = kotlin.math.ceil(minimum).toLong()
+        val atas = floor(maksimum).toLong()
+        return if (atas >= bawah) {
+            pengacak.nextLong(bawah, atas + 1).toDouble()
+        } else {
+            minimum + pengacak.nextDouble() * (maksimum - minimum)
+        }
+    }
+}
+
+data class HasilBahasa(val keluaran: List<String>)
+
+data class PilihanBahasa(
+    val langkahMaksimum: Int = 200_000,
+    val kedalamanPanggilanMaksimum: Int = 200,
+    val batasWaktuMilis: Long = 15_000,
+    val dibatalkan: () -> Boolean = { false }
+)
+
+/** Pintu masuk publik mesin bahasa. */
+object Bahasa {
+    fun jalankan(
+        kode: String,
+        host: BahasaHost,
+        pilihan: PilihanBahasa = PilihanBahasa()
+    ): HasilBahasa {
+        val pohon = Pengurai(Pemindai(kode).pindai()).uraiProgram()
+        Pemeriksa().periksa(pohon)
+        return Penafsir(host, pilihan).jalankan(pohon)
+    }
+
+    /** Memeriksa tulisan dan makna dasar tanpa menjalankan program. */
+    fun periksa(kode: String) {
+        val pohon = Pengurai(Pemindai(kode).pindai()).uraiProgram()
+        Pemeriksa().periksa(pohon)
+    }
+}
+
+// ---------------------------------------------------------------------
+// Token dan pemindai kata
+// ---------------------------------------------------------------------
+
+private enum class JenisToken {
+    BUAT, TETAP, JIKA, KALAU_TIDAK, SELESAI, ULANGI, KALI, SELAMA,
+    UNTUK_SETIAP, DALAM, FUNGSI, KEMBALI, UCAPKAN, TANYA,
+    DAN, ATAU, BUKAN, TAMBAH, KURANG, BAGI,
+    SAMA_DENGAN, LEBIH_DARI, KURANG_DARI, DAFTAR,
+    NAMA, ANGKA, TEKS, KURUNG_BUKA, KURUNG_TUTUP, KOMA,
+    BARIS_BARU, AKHIR
+}
+
+private data class Token(
+    val jenis: JenisToken,
+    val tulisan: String,
+    val nilai: Any?,
+    val baris: Int,
+    val kolom: Int
+)
+
+private class Pemindai(private val sumber: String) {
+    private val token = mutableListOf<Token>()
+    private var mulai = 0
+    private var posisi = 0
+    private var baris = 1
+    private var awalBaris = 0
+
+    fun pindai(): List<Token> {
+        while (!habis()) {
+            mulai = posisi
+            pindaiSatu()
+        }
+        token += Token(JenisToken.AKHIR, "", null, baris, kolom())
+        return token
+    }
+
+    private fun pindaiSatu() {
+        val c = maju()
+        when {
+            c == ' ' || c == '\r' || c == '\t' -> Unit
+            c == '\n' -> {
+                tambah(JenisToken.BARIS_BARU, "\n")
+                baris++
+                awalBaris = posisi
+            }
+            c == '(' -> tambah(JenisToken.KURUNG_BUKA)
+            c == ')' -> tambah(JenisToken.KURUNG_TUTUP)
+            c == ',' -> tambah(JenisToken.KOMA)
+            c == '"' -> pindaiTeks()
+            c.isDigit() -> pindaiAngka()
+            c.isLetter() || c == '_' -> pindaiKata()
+            c == ';' -> salah(
+                "Titik koma tidak dipakai dalam bahasa kita.",
+                "Hapus titik koma. Satu perintah cukup satu baris."
+            )
+            c == '=' -> salah(
+                "Tanda sama dengan tidak dipakai.",
+                "Tulis kata sama dengan."
+            )
+            c == '+' -> salah("Tanda tambah tidak dipakai.", "Tulis kata tambah.")
+            c == '-' -> salah(
+                "Tanda kurang tidak dipakai.",
+                "Tulis kata kurang, misalnya 0 kurang 5 untuk angka negatif."
+            )
+            c == '*' -> salah("Tanda kali tidak dipakai.", "Tulis kata kali.")
+            c == '/' -> salah("Tanda bagi tidak dipakai.", "Tulis kata bagi.")
+            c == '{' || c == '}' -> salah(
+                "Kurung kurawal tidak dipakai.",
+                "Tutup blok dengan selesai jika, selesai ulangi, atau selesai fungsi."
+            )
+            c == '[' || c == ']' -> salah(
+                "Kurung siku tidak dipakai.",
+                "Buat daftar dengan kata daftar, lalu ambil isinya dengan ambil."
+            )
+            else -> salah(
+                "Tanda '$c' tidak dikenal.",
+                "Pakai kata Indonesia, angka, teks dalam tanda kutip, kurung biasa, atau koma."
+            )
+        }
+    }
+
+    private fun pindaiTeks() {
+        val isi = StringBuilder()
+        while (!habis() && lihat() != '"') {
+            val c = maju()
+            if (c == '\n') {
+                salah(
+                    "Teks belum ditutup sebelum baris berakhir.",
+                    "Tutup teks dengan tanda kutip pada baris yang sama."
+                )
+            }
+            if (c == '\\') {
+                if (habis()) break
+                when (val lolos = maju()) {
+                    'n' -> isi.append('\n')
+                    't' -> isi.append('\t')
+                    '"' -> isi.append('"')
+                    '\\' -> isi.append('\\')
+                    else -> salah(
+                        "Tanda lolos \\$lolos tidak dikenal.",
+                        "Pakai \\n untuk baris baru, \\t untuk tab, \\\" untuk kutip, atau \\\\ untuk garis miring terbalik."
+                    )
+                }
+            } else {
+                isi.append(c)
+            }
+        }
+        if (habis()) {
+            salah(
+                "Teks belum ditutup dengan tanda kutip.",
+                "Tambahkan tanda kutip penutup pada baris ini."
+            )
+        }
+        maju() // kutip penutup
+        tambah(JenisToken.TEKS, isi.toString())
+    }
+
+    private fun pindaiAngka() {
+        while (!habis() && lihat().isDigit()) maju()
+        // Desimal Indonesia memakai koma, misalnya 3,14. Koma daftar
+        // ditulis sesudah spasi atau sebelum nilai berikutnya dengan
+        // spasi, misalnya daftar 1, 2, 3.
+        if (!habis() && (lihat() == ',' || lihat() == '.') &&
+            lihatBerikutnya().isDigit()
+        ) {
+            maju()
+            while (!habis() && lihat().isDigit()) maju()
+        }
+        val tulisan = sumber.substring(mulai, posisi)
+        val nilai = tulisan.replace(',', '.').toDoubleOrNull()
+            ?: salah("Angka $tulisan tidak sah.", "Tulis angka seperti 5000 atau 3,14.")
+        tambah(JenisToken.ANGKA, nilai)
+    }
+
+    private fun pindaiKata() {
+        while (!habis() && (lihat().isLetterOrDigit() || lihat() == '_')) maju()
+        val kata = sumber.substring(mulai, posisi)
+        val kecil = kata.lowercase()
+
+        if (kecil == "catatan") {
+            while (!habis() && lihat() != '\n') maju()
+            return
+        }
+
+        val frasa = when (kecil) {
+            "kalau" -> bacaFrasa("tidak", JenisToken.KALAU_TIDAK, "kalau tidak")
+            "sama" -> bacaFrasa("dengan", JenisToken.SAMA_DENGAN, "sama dengan")
+            "lebih" -> bacaFrasa("dari", JenisToken.LEBIH_DARI, "lebih dari")
+            "kurang" -> bacaFrasa("dari", JenisToken.KURANG_DARI, "kurang dari")
+            "untuk" -> bacaFrasa("setiap", JenisToken.UNTUK_SETIAP, "untuk setiap")
+            else -> null
+        }
+        if (frasa != null) {
+            token += frasa
+            return
+        }
+
+        val jenis = when (kecil) {
+            "buat" -> JenisToken.BUAT
+            "tetap" -> JenisToken.TETAP
+            "jika" -> JenisToken.JIKA
+            "selesai" -> JenisToken.SELESAI
+            "ulangi" -> JenisToken.ULANGI
+            "kali" -> JenisToken.KALI
+            "selama" -> JenisToken.SELAMA
+            "dalam" -> JenisToken.DALAM
+            "fungsi" -> JenisToken.FUNGSI
+            "kembali" -> JenisToken.KEMBALI
+            "ucapkan" -> JenisToken.UCAPKAN
+            "tanya" -> JenisToken.TANYA
+            "dan" -> JenisToken.DAN
+            "atau" -> JenisToken.ATAU
+            "bukan" -> JenisToken.BUKAN
+            "tambah" -> JenisToken.TAMBAH
+            "kurang" -> JenisToken.KURANG
+            "bagi" -> JenisToken.BAGI
+            "daftar" -> JenisToken.DAFTAR
+            else -> JenisToken.NAMA
+        }
+        tambah(jenis, if (jenis == JenisToken.NAMA) kata else null)
+    }
+
+    /**
+     * Membaca kata kedua frasa hanya bila benar-benar menyusul pada
+     * baris yang sama. Bila tidak, posisi dikembalikan dan kata
+     * pertama diperlakukan sebagai nama biasa, supaya kesalahan
+     * pengurai bisa menjelaskan frasa yang diharapkan.
+     */
+    private fun bacaFrasa(kataKedua: String, jenis: JenisToken, tulisan: String): Token? {
+        val simpanPosisi = posisi
+        var p = posisi
+        while (p < sumber.length && (sumber[p] == ' ' || sumber[p] == '\t')) p++
+        val awalKedua = p
+        while (p < sumber.length && (sumber[p].isLetterOrDigit() || sumber[p] == '_')) p++
+        val kedua = sumber.substring(awalKedua, p).lowercase()
+        if (kedua != kataKedua) {
+            posisi = simpanPosisi
+            return null
+        }
+        posisi = p
+        return Token(jenis, tulisan, null, baris, mulai - awalBaris + 1)
+    }
+
+    private fun tambah(jenis: JenisToken, nilai: Any? = null) {
+        token += Token(
+            jenis = jenis,
+            tulisan = sumber.substring(mulai, posisi),
+            nilai = nilai,
+            baris = baris,
+            kolom = mulai - awalBaris + 1
+        )
+    }
+
+    private fun maju(): Char = sumber[posisi++]
+    private fun habis(): Boolean = posisi >= sumber.length
+    private fun lihat(): Char = if (habis()) '\u0000' else sumber[posisi]
+    private fun lihatBerikutnya(): Char =
+        if (posisi + 1 >= sumber.length) '\u0000' else sumber[posisi + 1]
+
+    private fun kolom(): Int = posisi - awalBaris + 1
+
+    private fun salah(pesan: String, perbaikan: String): Nothing {
+        throw BahasaError(baris, pesan, perbaikan)
+    }
+}
+
+// ---------------------------------------------------------------------
+// Pohon sintaks
+// ---------------------------------------------------------------------
+
+private sealed interface Perintah {
+    val baris: Int
+}
+
+private data class BuatNilai(
+    val nama: Token,
+    val nilai: Ungkapan,
+    val tetap: Boolean,
+    override val baris: Int = nama.baris
+) : Perintah
+
+private data class Jika(
+    val syarat: Ungkapan,
+    val cabangBenar: List<Perintah>,
+    val cabangSalah: List<Perintah>,
+    override val baris: Int
+) : Perintah
+
+private data class UlangiKali(
+    val jumlah: Ungkapan,
+    val isi: List<Perintah>,
+    override val baris: Int
+) : Perintah
+
+private data class UlangiSelama(
+    val syarat: Ungkapan,
+    val isi: List<Perintah>,
+    override val baris: Int
+) : Perintah
+
+private data class UntukSetiap(
+    val nama: Token,
+    val daftar: Ungkapan,
+    val isi: List<Perintah>,
+    override val baris: Int
+) : Perintah
+
+private data class BuatFungsi(
+    val nama: Token,
+    val masukan: List<Token>,
+    val isi: List<Perintah>,
+    override val baris: Int = nama.baris
+) : Perintah
+
+private data class Kembali(
+    val nilai: Ungkapan?,
+    override val baris: Int
+) : Perintah
+
+private data class Ucapkan(
+    val nilai: Ungkapan,
+    override val baris: Int
+) : Perintah
+
+private data class UngkapanSaja(
+    val nilai: Ungkapan,
+    override val baris: Int
+) : Perintah
+
+private sealed interface Ungkapan {
+    val baris: Int
+}
+
+private data class NilaiTetap(val nilai: Any?, override val baris: Int) : Ungkapan
+private data class NamaNilai(val nama: Token, override val baris: Int = nama.baris) : Ungkapan
+private data class DaftarNilai(val isi: List<Ungkapan>, override val baris: Int) : Ungkapan
+private data class Kelompok(val isi: Ungkapan, override val baris: Int) : Ungkapan
+private data class Bukan(val isi: Ungkapan, override val baris: Int) : Ungkapan
+private data class DuaSisi(
+    val kiri: Ungkapan,
+    val operator: Token,
+    val kanan: Ungkapan,
+    override val baris: Int = operator.baris
+) : Ungkapan
+
+private data class PanggilFungsi(
+    val nama: Token,
+    val masukan: List<Ungkapan>,
+    override val baris: Int = nama.baris
+) : Ungkapan
+
+private data class TanyaNilai(
+    val pertanyaan: Ungkapan,
+    override val baris: Int
+) : Ungkapan
+
+// ---------------------------------------------------------------------
+// Pengurai: recursive descent, satu perintah satu baris
+// ---------------------------------------------------------------------
+
+private class Pengurai(private val token: List<Token>) {
+    private var posisi = 0
+
+    fun uraiProgram(): List<Perintah> {
+        val isi = mutableListOf<Perintah>()
+        lewatiBarisKosong()
+        while (!diAkhir()) {
+            isi += perintah()
+            lewatiBarisKosong()
+        }
+        return isi
+    }
+
+    private fun perintah(): Perintah {
+        val awal = lihat()
+        return when (awal.jenis) {
+            JenisToken.BUAT -> buatNilai(tetap = false)
+            JenisToken.TETAP -> buatNilai(tetap = true)
+            JenisToken.JIKA -> jika()
+            JenisToken.ULANGI -> ulangi()
+            JenisToken.UNTUK_SETIAP -> untukSetiap()
+            JenisToken.FUNGSI -> fungsi()
+            JenisToken.KEMBALI -> kembali()
+            JenisToken.UCAPKAN -> ucapkan()
+            JenisToken.KALAU_TIDAK -> salah(
+                awal,
+                "Kalau tidak muncul tanpa jika sebelumnya.",
+                "Tulis jika dan syaratnya dulu, lalu cabang kalau tidak, lalu selesai jika."
+            )
+            JenisToken.SELESAI -> salah(
+                awal,
+                "Penutup blok ini tidak punya pembuka.",
+                "Periksa pasangan jika, ulangi, atau fungsi sebelum baris ini."
+            )
+            JenisToken.NAMA -> {
+                when (awal.tulisan.lowercase()) {
+                    "berhenti", "lanjut" -> salah(
+                        awal,
+                        "Perintah ${awal.tulisan} belum tersedia pada aturan 0.1.",
+                        "Atur syarat ulangi selama supaya pengulangan berhenti pada waktunya."
+                    )
+                    "pakai", "bentuk" -> salah(
+                        awal,
+                        "Perintah ${awal.tulisan} belum tersedia pada aturan 0.1.",
+                        "Pakai fungsi dan daftar yang sudah tersedia pada versi ini."
+                    )
+                    else -> {
+                        val nilai = ungkapan()
+                        wajibAkhirBaris("perintah")
+                        UngkapanSaja(nilai, awal.baris)
+                    }
+                }
+            }
+            else -> {
+                val nilai = ungkapan()
+                wajibAkhirBaris("perintah")
+                UngkapanSaja(nilai, awal.baris)
+            }
+        }
+    }
+
+    private fun buatNilai(tetap: Boolean): Perintah {
+        val kata = maju()
+        val nama = wajibNama(
+            if (tetap) "sesudah tetap" else "sesudah buat",
+            if (tetap) "tetap ongkir sama dengan 2000" else "buat harga sama dengan 5000"
+        )
+        if (!cocok(JenisToken.SAMA_DENGAN)) {
+            salah(
+                lihat(),
+                "Sesudah nama ${nama.tulisan} harus ada kata sama dengan.",
+                "Tulis ${kata.tulisan.lowercase()} ${nama.tulisan} sama dengan lalu nilainya."
+            )
+        }
+        val nilai = ungkapan()
+        wajibAkhirBaris(if (tetap) "tetap" else "buat")
+        return BuatNilai(nama, nilai, tetap)
+    }
+
+    private fun jika(): Perintah {
+        val kata = maju()
+        val syarat = ungkapan()
+        wajibAkhirBaris("jika")
+        val benar = blok()
+        val salahCabang = if (cocok(JenisToken.KALAU_TIDAK)) {
+            wajibAkhirBaris("kalau tidak")
+            blok()
+        } else {
+            emptyList()
+        }
+        wajibPenutup("jika", kata.baris)
+        return Jika(syarat, benar, salahCabang, kata.baris)
+    }
+
+    private fun ulangi(): Perintah {
+        val kata = maju()
+        if (cocok(JenisToken.SELAMA)) {
+            val syarat = ungkapan()
+            wajibAkhirBaris("ulangi selama")
+            val isi = blok()
+            wajibPenutup("ulangi", kata.baris)
+            return UlangiSelama(syarat, isi, kata.baris)
+        }
+        val jumlah = ungkapan(bolehKali = false)
+        if (!cocok(JenisToken.KALI)) {
+            salah(
+                lihat(),
+                "Pengulangan hitung harus ditutup kata kali.",
+                "Tulis ulangi 3 kali, atau ulangi selama lalu syaratnya."
+            )
+        }
+        wajibAkhirBaris("ulangi kali")
+        val isi = blok()
+        wajibPenutup("ulangi", kata.baris)
+        return UlangiKali(jumlah, isi, kata.baris)
+    }
+
+    private fun untukSetiap(): Perintah {
+        val kata = maju()
+        val nama = wajibNama("sesudah untuk setiap", "untuk setiap nama dalam daftarNama")
+        if (!cocok(JenisToken.DALAM)) {
+            salah(
+                lihat(),
+                "Sesudah nama ${nama.tulisan} harus ada kata dalam.",
+                "Tulis untuk setiap ${nama.tulisan} dalam lalu nama daftarnya."
+            )
+        }
+        val daftar = ungkapan()
+        wajibAkhirBaris("untuk setiap")
+        val isi = blok()
+        wajibPenutup("ulangi", kata.baris)
+        return UntukSetiap(nama, daftar, isi, kata.baris)
+    }
+
+    private fun fungsi(): Perintah {
+        val kata = maju()
+        val nama = wajibNama("sesudah fungsi", "fungsi hitungTotal harga ongkir")
+        val masukan = mutableListOf<Token>()
+        while (lihat().jenis == JenisToken.NAMA) {
+            masukan += maju()
+        }
+        wajibAkhirBaris("fungsi")
+        val isi = blok()
+        wajibPenutup("fungsi", kata.baris)
+        return BuatFungsi(nama, masukan, isi)
+    }
+
+    private fun kembali(): Perintah {
+        val kata = maju()
+        val nilai = if (lihat().jenis == JenisToken.BARIS_BARU || diAkhir()) {
+            null
+        } else {
+            ungkapan()
+        }
+        wajibAkhirBaris("kembali")
+        return Kembali(nilai, kata.baris)
+    }
+
+    private fun ucapkan(): Perintah {
+        val kata = maju()
+        if (lihat().jenis == JenisToken.BARIS_BARU || diAkhir()) {
+            salah(
+                lihat(),
+                "Ucapkan belum punya nilai yang diucapkan.",
+                "Tulis ucapkan lalu teks atau nama nilai, misalnya ucapkan harga."
+            )
+        }
+        val nilai = ungkapan()
+        wajibAkhirBaris("ucapkan")
+        return Ucapkan(nilai, kata.baris)
+    }
+
+    private fun blok(): List<Perintah> {
+        val isi = mutableListOf<Perintah>()
+        lewatiBarisKosong()
+        while (!diAkhir() &&
+            lihat().jenis != JenisToken.KALAU_TIDAK &&
+            lihat().jenis != JenisToken.SELESAI
+        ) {
+            isi += perintah()
+            lewatiBarisKosong()
+        }
+        return isi
+    }
+
+    private fun wajibPenutup(namaBlok: String, barisPembuka: Int) {
+        val selesai = lihat()
+        if (selesai.jenis != JenisToken.SELESAI) {
+            salah(
+                selesai,
+                "Blok $namaBlok dari baris $barisPembuka belum ditutup.",
+                "Tambahkan baris selesai $namaBlok sesudah isi bloknya."
+            )
+        }
+        maju()
+        val penutup = lihat()
+        val cocokNama = when (namaBlok) {
+            "jika" -> penutup.jenis == JenisToken.JIKA
+            "ulangi" -> penutup.jenis == JenisToken.ULANGI
+            "fungsi" -> penutup.jenis == JenisToken.FUNGSI
+            else -> false
+        }
+        if (!cocokNama) {
+            salah(
+                penutup,
+                "Penutup blok harus berbunyi selesai $namaBlok.",
+                "Ganti baris ini menjadi selesai $namaBlok."
+            )
+        }
+        maju()
+        wajibAkhirBaris("selesai $namaBlok")
+    }
+
+    private fun ungkapan(bolehKali: Boolean = true): Ungkapan = atau(bolehKali)
+
+    private fun atau(bolehKali: Boolean): Ungkapan {
+        var kiri = dan(bolehKali)
+        while (lihat().jenis == JenisToken.ATAU) {
+            val operator = maju()
+            kiri = DuaSisi(kiri, operator, dan(bolehKali))
+        }
+        return kiri
+    }
+
+    private fun dan(bolehKali: Boolean): Ungkapan {
+        var kiri = bukan(bolehKali)
+        while (lihat().jenis == JenisToken.DAN) {
+            val operator = maju()
+            kiri = DuaSisi(kiri, operator, bukan(bolehKali))
+        }
+        return kiri
+    }
+
+    private fun bukan(bolehKali: Boolean): Ungkapan {
+        if (lihat().jenis == JenisToken.BUKAN) {
+            val kata = maju()
+            return Bukan(bukan(bolehKali), kata.baris)
+        }
+        return banding(bolehKali)
+    }
+
+    private fun banding(bolehKali: Boolean): Ungkapan {
+        var kiri = tambahKurang(bolehKali)
+        while (lihat().jenis in setOf(
+                JenisToken.SAMA_DENGAN,
+                JenisToken.LEBIH_DARI,
+                JenisToken.KURANG_DARI
+            )
+        ) {
+            val operator = maju()
+            kiri = DuaSisi(kiri, operator, tambahKurang(bolehKali))
+        }
+        return kiri
+    }
+
+    private fun tambahKurang(bolehKali: Boolean): Ungkapan {
+        var kiri = kaliBagi(bolehKali)
+        while (lihat().jenis == JenisToken.TAMBAH || lihat().jenis == JenisToken.KURANG) {
+            val operator = maju()
+            kiri = DuaSisi(kiri, operator, kaliBagi(bolehKali))
+        }
+        return kiri
+    }
+
+    private fun kaliBagi(bolehKali: Boolean): Ungkapan {
+        var kiri = utama()
+        while ((bolehKali && lihat().jenis == JenisToken.KALI) ||
+            lihat().jenis == JenisToken.BAGI
+        ) {
+            val operator = maju()
+            kiri = DuaSisi(kiri, operator, utama())
+        }
+        return kiri
+    }
+
+    /**
+     * Nilai utama dan panggilan fungsi tanpa kurung. Masukan fungsi
+     * adalah nilai sederhana berurutan, misalnya hitungTotal harga
+     * ongkir. Ungkapan hitung sebagai masukan dibungkus kurung biasa,
+     * misalnya hitungTotal (harga tambah 1000) ongkir, supaya batas
+     * masukan selalu terdengar jelas.
+     */
+    private fun utama(): Ungkapan {
+        val token = lihat()
+        return when (token.jenis) {
+            JenisToken.ANGKA -> {
+                maju()
+                NilaiTetap(token.nilai, token.baris)
+            }
+            JenisToken.TEKS -> {
+                maju()
+                NilaiTetap(token.nilai, token.baris)
+            }
+            JenisToken.DAFTAR -> daftar()
+            JenisToken.TANYA -> {
+                maju()
+                if (!mulaiNilaiSederhana(lihat())) {
+                    salah(
+                        lihat(),
+                        "Tanya belum punya pertanyaan.",
+                        "Tulis tanya lalu pertanyaan dalam tanda kutip."
+                    )
+                }
+                TanyaNilai(nilaiSederhana(), token.baris)
+            }
+            JenisToken.KURUNG_BUKA -> {
+                maju()
+                val isi = ungkapan()
+                if (!cocok(JenisToken.KURUNG_TUTUP)) {
+                    salah(
+                        lihat(),
+                        "Kurung buka dari baris ${token.baris} belum ditutup.",
+                        "Tambahkan kurung tutup pada baris yang sama."
+                    )
+                }
+                Kelompok(isi, token.baris)
+            }
+            JenisToken.NAMA -> {
+                val nama = maju()
+                val masukan = mutableListOf<Ungkapan>()
+                while (mulaiNilaiSederhana(lihat())) {
+                    masukan += nilaiSederhana()
+                }
+                if (masukan.isEmpty()) {
+                    NamaNilai(nama)
+                } else {
+                    PanggilFungsi(nama, masukan)
+                }
+            }
+            JenisToken.BARIS_BARU, JenisToken.AKHIR -> salah(
+                token,
+                "Nilai belum ditulis.",
+                "Tulis angka, teks, nama nilai, daftar, atau panggilan fungsi."
+            )
+            else -> salah(
+                token,
+                "Kata ${token.tulisan} tidak bisa memulai nilai.",
+                "Periksa urutan kata pada baris ini. Nilai dimulai angka, teks, nama, daftar, tanya, atau kurung buka."
+            )
+        }
+    }
+
+    private fun nilaiSederhana(): Ungkapan {
+        val token = lihat()
+        return when (token.jenis) {
+            JenisToken.ANGKA, JenisToken.TEKS, JenisToken.DAFTAR,
+            JenisToken.TANYA, JenisToken.KURUNG_BUKA -> utama()
+            JenisToken.NAMA -> {
+                val nama = maju()
+                NamaNilai(nama)
+            }
+            else -> salah(
+                token,
+                "Masukan fungsi tidak sah di dekat kata ${token.tulisan}.",
+                "Masukan fungsi berupa angka, teks, nama nilai, daftar, atau ungkapan dalam kurung."
+            )
+        }
+    }
+
+    private fun daftar(): Ungkapan {
+        val kata = maju()
+        if (!mulaiNilaiSederhana(lihat())) {
+            return DaftarNilai(emptyList(), kata.baris)
+        }
+        val isi = mutableListOf<Ungkapan>()
+        isi += nilaiSederhana()
+        while (cocok(JenisToken.KOMA)) {
+            if (!mulaiNilaiSederhana(lihat())) {
+                salah(
+                    lihat(),
+                    "Sesudah koma daftar harus ada nilai berikutnya.",
+                    "Tulis nilai berikutnya atau hapus koma terakhir."
+                )
+            }
+            isi += nilaiSederhana()
+        }
+        return DaftarNilai(isi, kata.baris)
+    }
+
+    private fun mulaiNilaiSederhana(token: Token): Boolean =
+        token.jenis in setOf(
+            JenisToken.ANGKA,
+            JenisToken.TEKS,
+            JenisToken.NAMA,
+            JenisToken.DAFTAR,
+            JenisToken.TANYA,
+            JenisToken.KURUNG_BUKA
+        )
+
+    private fun wajibNama(tempat: String, contoh: String): Token {
+        val token = lihat()
+        if (token.jenis != JenisToken.NAMA) {
+            salah(
+                token,
+                "Nama belum ditulis $tempat.",
+                "Tulis nama satu kata, misalnya $contoh."
+            )
+        }
+        return maju()
+    }
+
+    private fun wajibAkhirBaris(namaPerintah: String) {
+        if (diAkhir()) return
+        if (cocok(JenisToken.BARIS_BARU)) return
+        val token = lihat()
+        salah(
+            token,
+            "Perintah $namaPerintah sudah selesai, tetapi masih ada kata ${token.tulisan}.",
+            "Satu perintah satu baris. Pindahkan kata berikutnya ke baris baru atau periksa operatornya."
+        )
+    }
+
+    private fun lewatiBarisKosong() {
+        while (cocok(JenisToken.BARIS_BARU)) {
+            // Baris kosong hanya pemisah yang enak didengar.
+        }
+    }
+
+    private fun cocok(jenis: JenisToken): Boolean {
+        if (lihat().jenis != jenis) return false
+        maju()
+        return true
+    }
+
+    private fun maju(): Token {
+        val token = lihat()
+        if (posisi < token.size - 1) posisi++
+        return token
+    }
+
+    private fun lihat(): Token = token[posisi]
+    private fun diAkhir(): Boolean = lihat().jenis == JenisToken.AKHIR
+
+    private fun salah(token: Token, pesan: String, perbaikan: String): Nothing {
+        throw BahasaError(token.baris, pesan, perbaikan)
+    }
+}
+
+// ---------------------------------------------------------------------
+// Pemeriksa makna sebelum program berjalan
+// ---------------------------------------------------------------------
+
+private data class KeteranganNama(
+    val tetap: Boolean = false,
+    val fungsi: Boolean = false,
+    val masukanMinimum: Int? = null,
+    val masukanMaksimum: Int? = null
+)
+
+private class LingkupPemeriksa(val induk: LingkupPemeriksa? = null) {
+    val nama = mutableMapOf<String, KeteranganNama>()
+
+    fun cari(namaDicari: String): KeteranganNama? =
+        nama[namaDicari] ?: induk?.cari(namaDicari)
+
+    fun semuaNama(): Set<String> {
+        val hasil = mutableSetOf<String>()
+        var lingkup: LingkupPemeriksa? = this
+        while (lingkup != null) {
+            hasil += lingkup.nama.keys
+            lingkup = lingkup.induk
+        }
+        return hasil
+    }
+}
+
+private val MASUKAN_FUNGSI_BAWAAN: Map<String, IntRange> = mapOf(
+    "panjang" to 1..1,
+    "ambil" to 2..2,
+    "tambahKe" to 2..2,
+    "ubahIsi" to 3..3,
+    "hapusIsi" to 2..2,
+    "sisaBagi" to 2..2,
+    "acak" to 2..2,
+    "angka" to 1..1,
+    "teks" to 1..1,
+    "bulatkan" to 1..2,
+    "rupiah" to 1..1,
+    "hurufBesar" to 1..1,
+    "hurufKecil" to 1..1,
+    "gabung" to 1..2,
+    "jenis" to 1..1,
+    "akar" to 1..1,
+    "pangkat" to 2..2
+)
+
+private class Pemeriksa {
+    private val global = LingkupPemeriksa()
+    private var namaGlobalMendatang: Set<String> = emptySet()
+
+    init {
+        BahasaSpesifikasi.NILAI_BAWAAN.forEach { nama ->
+            global.nama[nama] = KeteranganNama(tetap = true)
+        }
+        MASUKAN_FUNGSI_BAWAAN.forEach { (nama, rentang) ->
+            global.nama[nama] = KeteranganNama(
+                tetap = true,
+                fungsi = true,
+                masukanMinimum = rentang.first,
+                masukanMaksimum = rentang.last
+            )
+        }
+    }
+
+    fun periksa(program: List<Perintah>) {
+        // Fungsi tingkat atas boleh dipanggil sebelum baris
+        // pembuatannya, seperti fungsi bantuan yang ditulis di bawah.
+        program.filterIsInstance<BuatFungsi>().forEach { fungsi ->
+            daftarkanFungsi(global, fungsi, tingkatAtas = true)
+        }
+        // Badan fungsi boleh membaca nilai global yang ditulis sesudah
+        // fungsi, karena fungsi baru berjalan ketika dipanggil.
+        namaGlobalMendatang = program.filterIsInstance<BuatNilai>()
+            .map { it.nama.tulisan }
+            .toSet()
+        periksaBlok(program, global, dalamFungsi = false, tingkatAtas = true)
+    }
+
+    private fun periksaBlok(
+        isi: List<Perintah>,
+        lingkup: LingkupPemeriksa,
+        dalamFungsi: Boolean,
+        tingkatAtas: Boolean = false
+    ) {
+        isi.filterIsInstance<BuatFungsi>().forEach { fungsi ->
+            if (!tingkatAtas || lingkup !== global) {
+                daftarkanFungsi(lingkup, fungsi, tingkatAtas = false)
+            }
+        }
+        isi.forEach { perintah ->
+            periksaPerintah(perintah, lingkup, dalamFungsi)
+        }
+    }
+
+    private fun daftarkanFungsi(
+        lingkup: LingkupPemeriksa,
+        fungsi: BuatFungsi,
+        tingkatAtas: Boolean
+    ) {
+        val nama = fungsi.nama.tulisan
+        larangNamaBawaan(fungsi.nama)
+        val lama = lingkup.nama[nama]
+        if (lama != null && !(tingkatAtas && lama.fungsi &&
+                lama.masukanMinimum == fungsi.masukan.size)
+        ) {
+            salah(
+                fungsi.nama,
+                "Nama $nama sudah dipakai pada lingkup ini.",
+                "Pilih nama fungsi lain yang belum dipakai."
+            )
+        }
+        lingkup.nama[nama] = KeteranganNama(
+            tetap = true,
+            fungsi = true,
+            masukanMinimum = fungsi.masukan.size,
+            masukanMaksimum = fungsi.masukan.size
+        )
+    }
+
+    private fun periksaPerintah(
+        perintah: Perintah,
+        lingkup: LingkupPemeriksa,
+        dalamFungsi: Boolean
+    ) {
+        when (perintah) {
+            is BuatNilai -> {
+                periksaUngkapan(perintah.nilai, lingkup)
+                val nama = perintah.nama.tulisan
+                larangNamaBawaan(perintah.nama)
+                val lama = lingkup.cari(nama)
+                if (perintah.tetap) {
+                    if (lama != null) {
+                        salah(
+                            perintah.nama,
+                            "Nilai tetap $nama tidak bisa dibuat karena nama itu sudah dipakai.",
+                            "Pilih nama lain, atau pakai buat bila nilainya memang boleh berubah."
+                        )
+                    }
+                    lingkup.nama[nama] = KeteranganNama(tetap = true)
+                } else {
+                    if (lama?.tetap == true) {
+                        salah(
+                            perintah.nama,
+                            "Nilai $nama bersifat tetap dan tidak bisa diubah.",
+                            "Buat nama baru untuk nilai yang berubah."
+                        )
+                    }
+                    if (lama?.fungsi == true) {
+                        salah(
+                            perintah.nama,
+                            "Nama $nama sudah dipakai fungsi.",
+                            "Pilih nama nilai lain."
+                        )
+                    }
+                    if (lama == null) {
+                        lingkup.nama[nama] = KeteranganNama()
+                    }
+                }
+            }
+            is Jika -> {
+                periksaUngkapan(perintah.syarat, lingkup)
+                periksaBlok(perintah.cabangBenar, LingkupPemeriksa(lingkup), dalamFungsi)
+                periksaBlok(perintah.cabangSalah, LingkupPemeriksa(lingkup), dalamFungsi)
+            }
+            is UlangiKali -> {
+                periksaUngkapan(perintah.jumlah, lingkup)
+                periksaBlok(perintah.isi, LingkupPemeriksa(lingkup), dalamFungsi)
+            }
+            is UlangiSelama -> {
+                periksaUngkapan(perintah.syarat, lingkup)
+                periksaBlok(perintah.isi, LingkupPemeriksa(lingkup), dalamFungsi)
+            }
+            is UntukSetiap -> {
+                periksaUngkapan(perintah.daftar, lingkup)
+                larangNamaBawaan(perintah.nama)
+                val anak = LingkupPemeriksa(lingkup)
+                anak.nama[perintah.nama.tulisan] = KeteranganNama()
+                periksaBlok(perintah.isi, anak, dalamFungsi)
+            }
+            is BuatFungsi -> {
+                val anak = LingkupPemeriksa(lingkup)
+                namaGlobalMendatang.forEach { nama ->
+                    if (anak.cari(nama) == null) {
+                        anak.nama[nama] = KeteranganNama()
+                    }
+                }
+                val terlihat = mutableSetOf<String>()
+                perintah.masukan.forEach { masukan ->
+                    larangNamaBawaan(masukan)
+                    if (!terlihat.add(masukan.tulisan)) {
+                        salah(
+                            masukan,
+                            "Masukan ${masukan.tulisan} ditulis dua kali.",
+                            "Setiap masukan fungsi harus punya nama berbeda."
+                        )
+                    }
+                    anak.nama[masukan.tulisan] = KeteranganNama()
+                }
+                periksaBlok(perintah.isi, anak, dalamFungsi = true)
+            }
+            is Kembali -> {
+                if (!dalamFungsi) {
+                    throw BahasaError(
+                        perintah.baris,
+                        "Kembali hanya boleh ditulis di dalam fungsi.",
+                        "Pindahkan kembali ke dalam blok fungsi, atau pakai ucapkan untuk mengeluarkan hasil."
+                    )
+                }
+                perintah.nilai?.let { periksaUngkapan(it, lingkup) }
+            }
+            is Ucapkan -> periksaUngkapan(perintah.nilai, lingkup)
+            is UngkapanSaja -> periksaUngkapan(perintah.nilai, lingkup)
+        }
+    }
+
+    private fun periksaUngkapan(ungkapan: Ungkapan, lingkup: LingkupPemeriksa) {
+        when (ungkapan) {
+            is NilaiTetap -> Unit
+            is NamaNilai -> {
+                val nama = ungkapan.nama.tulisan
+                if (lingkup.cari(nama) == null) {
+                    val mirip = namaMirip(nama, lingkup.semuaNama())
+                    throw BahasaError(
+                        ungkapan.baris,
+                        "Nama $nama belum dibuat.",
+                        if (mirip != null) {
+                            "Mungkin maksud Bos $mirip. Periksa ejaannya, atau buat dulu dengan buat $nama sama dengan lalu nilainya."
+                        } else {
+                            "Buat dulu dengan buat $nama sama dengan lalu nilainya."
+                        }
+                    )
+                }
+            }
+            is DaftarNilai -> ungkapan.isi.forEach { periksaUngkapan(it, lingkup) }
+            is Kelompok -> periksaUngkapan(ungkapan.isi, lingkup)
+            is Bukan -> periksaUngkapan(ungkapan.isi, lingkup)
+            is DuaSisi -> {
+                periksaUngkapan(ungkapan.kiri, lingkup)
+                periksaUngkapan(ungkapan.kanan, lingkup)
+            }
+            is TanyaNilai -> periksaUngkapan(ungkapan.pertanyaan, lingkup)
+            is PanggilFungsi -> {
+                val nama = ungkapan.nama.tulisan
+                val keterangan = lingkup.cari(nama)
+                    ?: throw BahasaError(
+                        ungkapan.baris,
+                        "Fungsi $nama belum dibuat.",
+                        namaMirip(nama, lingkup.semuaNama())?.let {
+                            "Mungkin maksud Bos $it. Periksa ejaannya."
+                        } ?: "Buat dulu dengan fungsi $nama, atau periksa ejaan nama fungsinya."
+                    )
+                // Nilai boleh berisi fungsi, misalnya buat f sama
+                // dengan panjang. Jenis pastinya diperiksa penafsir
+                // saat panggilan berjalan.
+                val minimum = keterangan.masukanMinimum
+                val maksimum = keterangan.masukanMaksimum
+                if (minimum != null && maksimum != null &&
+                    ungkapan.masukan.size !in minimum..maksimum
+                ) {
+                    val kebutuhan = if (minimum == maksimum) {
+                        "$minimum masukan"
+                    } else {
+                        "$minimum sampai $maksimum masukan"
+                    }
+                    throw BahasaError(
+                        ungkapan.baris,
+                        "Fungsi $nama butuh $kebutuhan, tetapi diberi ${ungkapan.masukan.size} masukan.",
+                        "Periksa jumlah nilai sesudah nama $nama."
+                    )
+                }
+                ungkapan.masukan.forEach { periksaUngkapan(it, lingkup) }
+            }
+        }
+    }
+
+    private fun larangNamaBawaan(nama: Token) {
+        if (nama.tulisan in BahasaSpesifikasi.NILAI_BAWAAN ||
+            nama.tulisan in MASUKAN_FUNGSI_BAWAAN
+        ) {
+            salah(
+                nama,
+                "Nama ${nama.tulisan} sudah dipakai bahasa kita.",
+                "Pilih nama lain supaya arti ${nama.tulisan} tidak berubah."
+            )
+        }
+    }
+
+    private fun namaMirip(nama: String, pilihan: Set<String>): String? {
+        return pilihan
+            .map { it to jarakKata(nama.lowercase(), it.lowercase()) }
+            .filter { (_, jarak) -> jarak <= 2 }
+            .minByOrNull { it.second }
+            ?.first
+    }
+
+    private fun jarakKata(a: String, b: String): Int {
+        val biaya = Array(a.length + 1) { it }
+        for (j in 1..b.length) {
+            var sebelumnya = biaya[0]
+            biaya[0] = j
+            for (i in 1..a.length) {
+                val simpan = biaya[i]
+                biaya[i] = minOf(
+                    biaya[i] + 1,
+                    biaya[i - 1] + 1,
+                    sebelumnya + if (a[i - 1] == b[j - 1]) 0 else 1
+                )
+                sebelumnya = simpan
+            }
+        }
+        return biaya[a.length]
+    }
+
+    private fun salah(token: Token, pesan: String, perbaikan: String): Nothing {
+        throw BahasaError(token.baris, pesan, perbaikan)
+    }
+}
+
+// ---------------------------------------------------------------------
+// Penafsir pohon
+// ---------------------------------------------------------------------
+
+class BahasaDibatalkan : RuntimeException("Program dihentikan")
+
+private class KembaliDariFungsi(val nilai: Any?) : RuntimeException()
+
+private class Lingkungan(
+    val induk: Lingkungan? = null,
+    val batasFungsi: Boolean = false
+) {
+    val nilai = mutableMapOf<String, Any?>()
+    val tetap = mutableSetOf<String>()
+
+    fun buatTetap(nama: String, isi: Any?, baris: Int) {
+        if (nilai.containsKey(nama)) {
+            throw BahasaError(
+                baris,
+                "Nama $nama sudah dipakai pada lingkup ini.",
+                "Pilih nama lain untuk nilai tetap ini."
+            )
+        }
+        nilai[nama] = isi
+        tetap += nama
+    }
+
+    fun buatAtauUbah(nama: String, isi: Any?, baris: Int) {
+        var lingkup: Lingkungan? = this
+        while (lingkup != null) {
+            if (lingkup.nilai.containsKey(nama)) {
+                if (nama in lingkup.tetap) {
+                    throw BahasaError(
+                        baris,
+                        "Nilai $nama bersifat tetap dan tidak bisa diubah.",
+                        "Buat nama baru untuk nilai yang berubah."
+                    )
+                }
+                lingkup.nilai[nama] = isi
+                return
+            }
+            if (lingkup.batasFungsi) break
+            lingkup = lingkup.induk
+        }
+        nilai[nama] = isi
+    }
+
+    fun ambil(nama: String, baris: Int): Any? {
+        var lingkup: Lingkungan? = this
+        while (lingkup != null) {
+            if (lingkup.nilai.containsKey(nama)) return lingkup.nilai[nama]
+            lingkup = lingkup.induk
+        }
+        throw BahasaError(
+            baris,
+            "Nama $nama belum dibuat.",
+            "Buat dulu dengan buat $nama sama dengan lalu nilainya."
+        )
+    }
+}
+
+private data class FungsiPengguna(
+    val deklarasi: BuatFungsi,
+    val lingkungan: Lingkungan
+)
+
+private data class FungsiBawaan(
+    val nama: String,
+    val jalan: (List<Any?>, Int) -> Any?
+)
+
+private class Penafsir(
+    private val host: BahasaHost,
+    private val pilihan: PilihanBahasa
+) {
+    private val global = Lingkungan(batasFungsi = true)
+    private val keluaran = mutableListOf<String>()
+    private var langkah = 0
+    private var kedalamanPanggilan = 0
+    private var mulaiMilis = 0L
+
+    init {
+        global.buatTetap("benar", true, 0)
+        global.buatTetap("salah", false, 0)
+        global.buatTetap("kosong", null, 0)
+        daftarkanFungsiBawaan()
+    }
+
+    fun jalankan(program: List<Perintah>): HasilBahasa {
+        mulaiMilis = System.currentTimeMillis()
+        jalankanBlok(program, global)
+        return HasilBahasa(keluaran.toList())
+    }
+
+    private fun jalankanBlok(isi: List<Perintah>, lingkungan: Lingkungan) {
+        // Fungsi dalam satu blok dikenal sebelum perintah lain di blok
+        // itu berjalan, sehingga urutan tulisnya lentur untuk telinga.
+        isi.filterIsInstance<BuatFungsi>().forEach { fungsi ->
+            lingkungan.buatTetap(
+                fungsi.nama.tulisan,
+                FungsiPengguna(fungsi, lingkungan),
+                fungsi.baris
+            )
+        }
+        isi.forEach { perintah ->
+            if (perintah !is BuatFungsi) jalankanPerintah(perintah, lingkungan)
+        }
+    }
+
+    private fun jalankanPerintah(perintah: Perintah, lingkungan: Lingkungan) {
+        hitungLangkah(perintah.baris)
+        when (perintah) {
+            is BuatNilai -> {
+                val nilai = nilaiUngkapan(perintah.nilai, lingkungan)
+                if (perintah.tetap) {
+                    lingkungan.buatTetap(perintah.nama.tulisan, nilai, perintah.baris)
+                } else {
+                    lingkungan.buatAtauUbah(perintah.nama.tulisan, nilai, perintah.baris)
+                }
+            }
+            is Jika -> {
+                val syarat = wajibBenarSalah(
+                    nilaiUngkapan(perintah.syarat, lingkungan),
+                    perintah.baris,
+                    "syarat jika"
+                )
+                val cabang = if (syarat) perintah.cabangBenar else perintah.cabangSalah
+                jalankanBlok(cabang, Lingkungan(lingkungan))
+            }
+            is UlangiKali -> {
+                val jumlahNilai = wajibAngka(
+                    nilaiUngkapan(perintah.jumlah, lingkungan),
+                    perintah.baris,
+                    "jumlah ulangi"
+                )
+                if (jumlahNilai < 0 || jumlahNilai != floor(jumlahNilai)) {
+                    throw BahasaError(
+                        perintah.baris,
+                        "Jumlah ulangi harus angka bulat nol atau lebih.",
+                        "Tulis misalnya ulangi 3 kali."
+                    )
+                }
+                var ke = 0L
+                while (ke < jumlahNilai.toLong()) {
+                    hitungLangkah(perintah.baris)
+                    jalankanBlok(perintah.isi, Lingkungan(lingkungan))
+                    ke++
+                }
+            }
+            is UlangiSelama -> {
+                while (true) {
+                    hitungLangkah(perintah.baris)
+                    val syarat = wajibBenarSalah(
+                        nilaiUngkapan(perintah.syarat, lingkungan),
+                        perintah.baris,
+                        "syarat ulangi selama"
+                    )
+                    if (!syarat) break
+                    jalankanBlok(perintah.isi, Lingkungan(lingkungan))
+                }
+            }
+            is UntukSetiap -> {
+                val daftar = wajibDaftar(
+                    nilaiUngkapan(perintah.daftar, lingkungan),
+                    perintah.baris,
+                    "nilai sesudah dalam"
+                )
+                // Salinan dipakai supaya menambah isi daftar di dalam
+                // pengulangan tidak membuat program berputar tanpa akhir.
+                daftar.toList().forEach { isi ->
+                    hitungLangkah(perintah.baris)
+                    val anak = Lingkungan(lingkungan)
+                    anak.nilai[perintah.nama.tulisan] = isi
+                    jalankanBlok(perintah.isi, anak)
+                }
+            }
+            is BuatFungsi -> Unit // sudah didaftarkan oleh jalankanBlok
+            is Kembali -> {
+                throw KembaliDariFungsi(
+                    perintah.nilai?.let { nilaiUngkapan(it, lingkungan) }
+                )
+            }
+            is Ucapkan -> {
+                val teks = formatNilai(nilaiUngkapan(perintah.nilai, lingkungan))
+                keluaran += teks
+                try {
+                    host.ucapkan(teks)
+                } catch (e: BahasaDibatalkan) {
+                    throw e
+                } catch (e: Exception) {
+                    throw BahasaError(
+                        perintah.baris,
+                        "Suara keluaran tidak bisa dimainkan.",
+                        "Periksa mesin teks ke suara di HP, lalu jalankan lagi."
+                    )
+                }
+            }
+            is UngkapanSaja -> nilaiUngkapan(perintah.nilai, lingkungan)
+        }
+    }
+
+    private fun nilaiUngkapan(ungkapan: Ungkapan, lingkungan: Lingkungan): Any? {
+        hitungLangkah(ungkapan.baris)
+        return when (ungkapan) {
+            is NilaiTetap -> ungkapan.nilai
+            is NamaNilai -> lingkungan.ambil(ungkapan.nama.tulisan, ungkapan.baris)
+            is DaftarNilai -> ungkapan.isi
+                .map { nilaiUngkapan(it, lingkungan) }
+                .toMutableList()
+            is Kelompok -> nilaiUngkapan(ungkapan.isi, lingkungan)
+            is Bukan -> !wajibBenarSalah(
+                nilaiUngkapan(ungkapan.isi, lingkungan),
+                ungkapan.baris,
+                "nilai sesudah bukan"
+            )
+            is TanyaNilai -> {
+                val pertanyaan = formatNilai(nilaiUngkapan(ungkapan.pertanyaan, lingkungan))
+                try {
+                    host.tanya(pertanyaan)
+                } catch (e: BahasaDibatalkan) {
+                    throw e
+                } catch (e: Exception) {
+                    throw BahasaError(
+                        ungkapan.baris,
+                        "Jawaban pertanyaan tidak diterima.",
+                        "Jalankan lagi dan isi jawabannya, atau batalkan program."
+                    )
+                }
+            }
+            is PanggilFungsi -> panggil(ungkapan, lingkungan)
+            is DuaSisi -> duaSisi(ungkapan, lingkungan)
+        }
+    }
+
+    private fun duaSisi(ungkapan: DuaSisi, lingkungan: Lingkungan): Any? {
+        val operator = ungkapan.operator
+        if (operator.jenis == JenisToken.DAN) {
+            val kiri = wajibBenarSalah(
+                nilaiUngkapan(ungkapan.kiri, lingkungan),
+                operator.baris,
+                "nilai sebelum dan"
+            )
+            if (!kiri) return false
+            return wajibBenarSalah(
+                nilaiUngkapan(ungkapan.kanan, lingkungan),
+                operator.baris,
+                "nilai sesudah dan"
+            )
+        }
+        if (operator.jenis == JenisToken.ATAU) {
+            val kiri = wajibBenarSalah(
+                nilaiUngkapan(ungkapan.kiri, lingkungan),
+                operator.baris,
+                "nilai sebelum atau"
+            )
+            if (kiri) return true
+            return wajibBenarSalah(
+                nilaiUngkapan(ungkapan.kanan, lingkungan),
+                operator.baris,
+                "nilai sesudah atau"
+            )
+        }
+
+        val kiri = nilaiUngkapan(ungkapan.kiri, lingkungan)
+        val kanan = nilaiUngkapan(ungkapan.kanan, lingkungan)
+        return when (operator.jenis) {
+            JenisToken.TAMBAH -> tambah(kiri, kanan, operator.baris)
+            JenisToken.KURANG -> wajibAngka(kiri, operator.baris, "nilai sebelum kurang") -
+                wajibAngka(kanan, operator.baris, "nilai sesudah kurang")
+            JenisToken.KALI -> wajibAngka(kiri, operator.baris, "nilai sebelum kali") *
+                wajibAngka(kanan, operator.baris, "nilai sesudah kali")
+            JenisToken.BAGI -> {
+                val pembagi = wajibAngka(kanan, operator.baris, "nilai sesudah bagi")
+                if (pembagi == 0.0) {
+                    throw BahasaError(
+                        operator.baris,
+                        "Pembagian dengan nol tidak bisa dilakukan.",
+                        "Periksa nilai sesudah kata bagi, jangan sampai nol."
+                    )
+                }
+                wajibAngka(kiri, operator.baris, "nilai sebelum bagi") / pembagi
+            }
+            JenisToken.SAMA_DENGAN -> samaNilai(kiri, kanan)
+            JenisToken.LEBIH_DARI -> bandingkan(kiri, kanan, operator.baris) > 0
+            JenisToken.KURANG_DARI -> bandingkan(kiri, kanan, operator.baris) < 0
+            else -> throw BahasaError(
+                operator.baris,
+                "Operator ${operator.tulisan} tidak dikenal.",
+                "Pakai tambah, kurang, kali, bagi, sama dengan, lebih dari, atau kurang dari."
+            )
+        }
+    }
+
+    private fun tambah(kiri: Any?, kanan: Any?, baris: Int): Any {
+        if (kiri is Double && kanan is Double) return kiri + kanan
+        if (kiri is String || kanan is String) {
+            return formatNilai(kiri) + formatNilai(kanan)
+        }
+        if (kiri is List<*> && kanan is List<*>) {
+            return (kiri + kanan).toMutableList()
+        }
+        throw BahasaError(
+            baris,
+            "Tambah hanya untuk dua angka, teks, atau dua daftar. Nilai kiri ${jenisNilai(kiri)}, nilai kanan ${jenisNilai(kanan)}.",
+            "Ubah salah satu nilai menjadi angka atau teks lebih dulu."
+        )
+    }
+
+    private fun bandingkan(kiri: Any?, kanan: Any?, baris: Int): Int {
+        if (kiri is Double && kanan is Double) return kiri.compareTo(kanan)
+        if (kiri is String && kanan is String) return kiri.compareTo(kanan)
+        throw BahasaError(
+            baris,
+            "Perbandingan hanya untuk dua angka atau dua teks. Nilai kiri ${jenisNilai(kiri)}, nilai kanan ${jenisNilai(kanan)}.",
+            "Samakan jenis kedua nilai sebelum dibandingkan."
+        )
+    }
+
+    private fun samaNilai(kiri: Any?, kanan: Any?): Boolean {
+        if (kiri is List<*> && kanan is List<*>) {
+            return kiri.size == kanan.size &&
+                kiri.indices.all { samaNilai(kiri[it], kanan[it]) }
+        }
+        return kiri == kanan
+    }
+
+    private fun panggil(panggilan: PanggilFungsi, lingkungan: Lingkungan): Any? {
+        val calon = lingkungan.ambil(panggilan.nama.tulisan, panggilan.baris)
+        val masukan = panggilan.masukan.map { nilaiUngkapan(it, lingkungan) }
+        return when (calon) {
+            is FungsiBawaan -> calon.jalan(masukan, panggilan.baris)
+            is FungsiPengguna -> {
+                val deklarasi = calon.deklarasi
+                if (masukan.size != deklarasi.masukan.size) {
+                    throw BahasaError(
+                        panggilan.baris,
+                        "Fungsi ${deklarasi.nama.tulisan} butuh ${deklarasi.masukan.size} masukan, tetapi diberi ${masukan.size}.",
+                        "Periksa jumlah nilai sesudah nama ${deklarasi.nama.tulisan}."
+                    )
+                }
+                if (kedalamanPanggilan >= pilihan.kedalamanPanggilanMaksimum) {
+                    throw BahasaError(
+                        panggilan.baris,
+                        "Fungsi memanggil dirinya terlalu dalam.",
+                        "Periksa syarat berhenti pada fungsi ${deklarasi.nama.tulisan}."
+                    )
+                }
+                val anak = Lingkungan(calon.lingkungan, batasFungsi = true)
+                deklarasi.masukan.zip(masukan).forEach { (nama, nilai) ->
+                    anak.nilai[nama.tulisan] = nilai
+                }
+                kedalamanPanggilan++
+                try {
+                    jalankanBlok(deklarasi.isi, anak)
+                    null
+                } catch (kembali: KembaliDariFungsi) {
+                    kembali.nilai
+                } finally {
+                    kedalamanPanggilan--
+                }
+            }
+            else -> throw BahasaError(
+                panggilan.baris,
+                "${panggilan.nama.tulisan} adalah ${jenisNilai(calon)}, bukan fungsi.",
+                "Hapus masukan sesudah ${panggilan.nama.tulisan}, atau panggil fungsi yang benar."
+            )
+        }
+    }
+
+    private fun hitungLangkah(baris: Int) {
+        langkah++
+        if (pilihan.dibatalkan()) throw BahasaDibatalkan()
+        if (langkah > pilihan.langkahMaksimum) {
+            throw BahasaError(
+                baris,
+                "Program berjalan terlalu lama dan dihentikan demi keamanan.",
+                "Periksa pengulangan yang tidak pernah berhenti, lalu jalankan lagi."
+            )
+        }
+        if (langkah % 1000 == 0 &&
+            System.currentTimeMillis() - mulaiMilis > pilihan.batasWaktuMilis
+        ) {
+            throw BahasaError(
+                baris,
+                "Program melewati batas waktu dan dihentikan.",
+                "Periksa pengulangan yang terlalu panjang, lalu jalankan lagi."
+            )
+        }
+    }
+
+    private fun daftarkanFungsiBawaan() {
+        fun daftar(nama: String, jalan: (List<Any?>, Int) -> Any?) {
+            global.buatTetap(nama, FungsiBawaan(nama, jalan), 0)
+        }
+
+        daftar("panjang") { masukan, baris ->
+            when (val nilai = masukan[0]) {
+                is String -> nilai.length.toDouble()
+                is List<*> -> nilai.size.toDouble()
+                else -> throw BahasaError(
+                    baris,
+                    "Panjang hanya untuk teks atau daftar, bukan ${jenisNilai(nilai)}.",
+                    "Beri teks atau daftar kepada panjang."
+                )
+            }
+        }
+        daftar("ambil") { masukan, baris ->
+            val nomor = wajibNomorIsi(masukan[1], baris)
+            when (val nilai = masukan[0]) {
+                is List<*> -> {
+                    periksaNomorIsi(nomor, nilai.size, baris)
+                    nilai[nomor - 1]
+                }
+                is String -> {
+                    periksaNomorIsi(nomor, nilai.length, baris)
+                    nilai[nomor - 1].toString()
+                }
+                else -> throw BahasaError(
+                    baris,
+                    "Ambil hanya untuk daftar atau teks, bukan ${jenisNilai(nilai)}.",
+                    "Beri daftar atau teks, lalu nomor isinya mulai dari 1."
+                )
+            }
+        }
+        daftar("tambahKe") { masukan, baris ->
+            @Suppress("UNCHECKED_CAST")
+            val daftar = wajibDaftar(masukan[0], baris, "masukan pertama tambahKe")
+                as MutableList<Any?>
+            daftar += masukan[1]
+            daftar
+        }
+        daftar("ubahIsi") { masukan, baris ->
+            @Suppress("UNCHECKED_CAST")
+            val daftar = wajibDaftar(masukan[0], baris, "masukan pertama ubahIsi")
+                as MutableList<Any?>
+            val nomor = wajibNomorIsi(masukan[1], baris)
+            periksaNomorIsi(nomor, daftar.size, baris)
+            daftar[nomor - 1] = masukan[2]
+            daftar
+        }
+        daftar("hapusIsi") { masukan, baris ->
+            @Suppress("UNCHECKED_CAST")
+            val daftar = wajibDaftar(masukan[0], baris, "masukan pertama hapusIsi")
+                as MutableList<Any?>
+            val nomor = wajibNomorIsi(masukan[1], baris)
+            periksaNomorIsi(nomor, daftar.size, baris)
+            daftar.removeAt(nomor - 1)
+        }
+        daftar("sisaBagi") { masukan, baris ->
+            val pembagi = wajibAngka(masukan[1], baris, "masukan kedua sisaBagi")
+            if (pembagi == 0.0) {
+                throw BahasaError(
+                    baris,
+                    "Sisa bagi dengan nol tidak bisa dilakukan.",
+                    "Masukan kedua sisaBagi jangan sampai nol."
+                )
+            }
+            wajibAngka(masukan[0], baris, "masukan pertama sisaBagi") % pembagi
+        }
+        daftar("acak") { masukan, baris ->
+            val minimum = wajibAngka(masukan[0], baris, "masukan pertama acak")
+            val maksimum = wajibAngka(masukan[1], baris, "masukan kedua acak")
+            if (maksimum < minimum) {
+                throw BahasaError(
+                    baris,
+                    "Batas atas acak lebih kecil dari batas bawahnya.",
+                    "Tulis acak lalu batas bawah dan batas atas, misalnya acak 1 10."
+                )
+            }
+            try {
+                host.acak(minimum, maksimum)
+            } catch (e: BahasaDibatalkan) {
+                throw e
+            } catch (e: Exception) {
+                throw BahasaError(
+                    baris,
+                    "Angka acak tidak bisa dibuat.",
+                    "Jalankan program lagi."
+                )
+            }
+        }
+        daftar("angka") { masukan, baris -> ubahJadiAngka(masukan[0], baris) }
+        daftar("teks") { masukan, _ -> formatNilai(masukan[0]) }
+        daftar("bulatkan") { masukan, baris ->
+            val nilai = wajibAngka(masukan[0], baris, "masukan bulatkan")
+            val digit = if (masukan.size == 2) {
+                wajibNomorIsi(masukan[1], baris, bolehNol = true)
+            } else {
+                0
+            }
+            if (digit > 6) {
+                throw BahasaError(
+                    baris,
+                    "Digit bulatkan paling banyak 6.",
+                    "Pakai digit 0 sampai 6."
+                )
+            }
+            val pengali = 10.0.pow(digit)
+            round(nilai * pengali) / pengali
+        }
+        daftar("rupiah") { masukan, baris ->
+            formatRupiah(wajibAngka(masukan[0], baris, "masukan rupiah"))
+        }
+        daftar("hurufBesar") { masukan, baris ->
+            wajibTeks(masukan[0], baris, "masukan hurufBesar").uppercase()
+        }
+        daftar("hurufKecil") { masukan, baris ->
+            wajibTeks(masukan[0], baris, "masukan hurufKecil").lowercase()
+        }
+        daftar("gabung") { masukan, baris ->
+            val daftar = wajibDaftar(masukan[0], baris, "masukan pertama gabung")
+            val pemisah = if (masukan.size == 2) {
+                wajibTeks(masukan[1], baris, "masukan kedua gabung")
+            } else {
+                ", "
+            }
+            daftar.joinToString(pemisah) { formatNilai(it) }
+        }
+        daftar("jenis") { masukan, _ -> jenisNilai(masukan[0]) }
+        daftar("akar") { masukan, baris ->
+            val nilai = wajibAngka(masukan[0], baris, "masukan akar")
+            if (nilai < 0) {
+                throw BahasaError(
+                    baris,
+                    "Akar angka negatif tidak bisa dihitung.",
+                    "Beri angka nol atau positif kepada akar."
+                )
+            }
+            sqrt(nilai)
+        }
+        daftar("pangkat") { masukan, baris ->
+            wajibAngka(masukan[0], baris, "masukan pertama pangkat")
+                .pow(wajibAngka(masukan[1], baris, "masukan kedua pangkat"))
+        }
+    }
+
+    private fun ubahJadiAngka(nilai: Any?, baris: Int): Double {
+        if (nilai is Double) return nilai
+        val teksAsli = wajibTeks(nilai, baris, "masukan angka")
+        var teks = teksAsli.trim()
+            .removePrefix("Rp")
+            .removePrefix("rp")
+            .trim()
+            .replace(" ", "")
+        if (teks.contains(',') && teks.contains('.')) {
+            teks = teks.replace(".", "").replace(',', '.')
+        } else if (teks.contains(',')) {
+            teks = teks.replace(',', '.')
+        } else if (teks.count { it == '.' } > 1 ||
+            (teks.contains('.') && teks.substringAfter('.').length == 3 &&
+                teks.substringBefore('.').length in 1..3)
+        ) {
+            // Tulisan uang Indonesia: 12.000 berarti dua belas ribu.
+            teks = teks.replace(".", "")
+        }
+        return teks.toDoubleOrNull() ?: throw BahasaError(
+            baris,
+            "Teks \"$teksAsli\" tidak bisa diubah menjadi angka.",
+            "Isi jawaban dengan angka saja, misalnya 5000 atau 3,14."
+        )
+    }
+
+    private fun wajibAngka(nilai: Any?, baris: Int, tempat: String): Double {
+        return nilai as? Double ?: throw BahasaError(
+            baris,
+            "$tempat harus angka, tetapi isinya ${jenisNilai(nilai)}.",
+            "Ubah nilai itu menjadi angka dengan fungsi angka bila berasal dari jawaban tanya."
+        )
+    }
+
+    private fun wajibTeks(nilai: Any?, baris: Int, tempat: String): String {
+        return nilai as? String ?: throw BahasaError(
+            baris,
+            "$tempat harus teks, tetapi isinya ${jenisNilai(nilai)}.",
+            "Bungkus teks dengan tanda kutip atau ubah nilai dengan fungsi teks."
+        )
+    }
+
+    private fun wajibBenarSalah(nilai: Any?, baris: Int, tempat: String): Boolean {
+        return nilai as? Boolean ?: throw BahasaError(
+            baris,
+            "$tempat harus benar atau salah, tetapi isinya ${jenisNilai(nilai)}.",
+            "Pakai perbandingan seperti nilai lebih dari 0, sama dengan, atau kurang dari."
+        )
+    }
+
+    private fun wajibDaftar(nilai: Any?, baris: Int, tempat: String): List<Any?> {
+        @Suppress("UNCHECKED_CAST")
+        return nilai as? List<Any?> ?: throw BahasaError(
+            baris,
+            "$tempat harus daftar, tetapi isinya ${jenisNilai(nilai)}.",
+            "Buat daftar dengan kata daftar, misalnya daftar \"beras\", \"gula\"."
+        )
+    }
+
+    private fun wajibNomorIsi(
+        nilai: Any?,
+        baris: Int,
+        bolehNol: Boolean = false
+    ): Int {
+        val angka = wajibAngka(nilai, baris, "nomor isi")
+        if (angka != floor(angka) || angka < if (bolehNol) 0 else 1 ||
+            angka > Int.MAX_VALUE
+        ) {
+            throw BahasaError(
+                baris,
+                "Nomor isi harus angka bulat ${if (bolehNol) "nol" else "1"} atau lebih.",
+                "Nomor isi daftar dimulai dari 1."
+            )
+        }
+        return angka.toInt()
+    }
+
+    private fun periksaNomorIsi(nomor: Int, jumlah: Int, baris: Int) {
+        if (nomor > jumlah) {
+            throw BahasaError(
+                baris,
+                "Nomor $nomor melewati isi yang hanya ada $jumlah.",
+                "Pakai nomor 1 sampai $jumlah."
+            )
+        }
+    }
+}
+
+private fun jenisNilai(nilai: Any?): String = when (nilai) {
+    null -> "kosong"
+    is Double -> "angka"
+    is String -> "teks"
+    is Boolean -> "benar salah"
+    is List<*> -> "daftar"
+    is FungsiPengguna, is FungsiBawaan -> "fungsi"
+    else -> "nilai"
+}
+
+private fun formatNilai(nilai: Any?): String = when (nilai) {
+    null -> "kosong"
+    is Boolean -> if (nilai) "benar" else "salah"
+    is Double -> formatAngka(nilai)
+    is String -> nilai
+    is List<*> -> nilai.joinToString(", ") { formatNilai(it) }
+    is FungsiPengguna -> "fungsi ${nilai.deklarasi.nama.tulisan}"
+    is FungsiBawaan -> "fungsi ${nilai.nama}"
+    else -> nilai.toString()
+}
+
+private fun formatAngka(nilai: Double): String {
+    if (!nilai.isFinite()) return if (nilai > 0) "tak hingga" else "negatif tak hingga"
+    if (abs(nilai - round(nilai)) < 0.000000001 && abs(nilai) < 1e15) {
+        return round(nilai).toLong().toString()
+    }
+    return nilai.toString().replace('.', ',')
+}
+
+private fun formatRupiah(nilai: Double): String {
+    val negatif = nilai < 0
+    val mutlak = abs(nilai)
+    val bulat = floor(mutlak).toLong()
+    val sen = round((mutlak - bulat) * 100).toInt()
+    val kelompok = bulat.toString()
+        .reversed()
+        .chunked(3)
+        .joinToString(".")
+        .reversed()
+    val hasil = if (sen == 0) {
+        "Rp$kelompok"
+    } else {
+        "Rp$kelompok,${sen.toString().padStart(2, '0')}"
+    }
+    return if (negatif) "-$hasil" else hasil
+}
