@@ -119,7 +119,7 @@ jobs:
           PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
         run: |
           export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
-          export PLA_VERSION_NAME="0.2.$((GITHUB_RUN_NUMBER - 17))"
+          export PLA_VERSION_NAME="0.2.$((GITHUB_RUN_NUMBER - 18))"
           echo "Versi Nusantara: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE), mode $MODE_TANDA_TANGAN"
           if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
             tugas="testDebugUnitTest lintDebug assembleRelease"
@@ -173,7 +173,7 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           MODE_TANDA_TANGAN: ${{ steps.tanda_tangan.outputs.mode }}
         run: |
-          VERSI="0.2.$((GITHUB_RUN_NUMBER - 17))"
+          VERSI="0.2.$((GITHUB_RUN_NUMBER - 18))"
           if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
             SUMBER="app/build/outputs/apk/release/app-release.apk"
             ASET="Nusantara-v$VERSI.apk"
@@ -236,13 +236,17 @@ jobs:
             fi
           } >> /tmp/catatan-rilis.md
           sha256sum "$ASET_APK" > "$ASET_APK.sha256"
+          # Tangkapan layar render ikut diterbitkan sebagai bukti
+          # tampilan yang bisa diperiksa langsung.
+          BUKTI=(app/build/tangkapan-layar/*.png)
+          if [ ! -e "${BUKTI[0]}" ]; then BUKTI=(); fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ASET_APK" "$ASET_APK.sha256" --clobber
+            gh release upload "$TAG" "$ASET_APK" "$ASET_APK.sha256" "${BUKTI[@]}" --clobber
             gh release edit "$TAG" \
               --title "Nusantara $TAG" \
               --notes-file /tmp/catatan-rilis.md
           else
-            gh release create "$TAG" "$ASET_APK" "$ASET_APK.sha256" \
+            gh release create "$TAG" "$ASET_APK" "$ASET_APK.sha256" "${BUKTI[@]}" \
               --title "Nusantara $TAG" \
               --notes-file /tmp/catatan-rilis.md
           fi
