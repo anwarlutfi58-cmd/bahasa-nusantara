@@ -8,10 +8,10 @@ import org.junit.Test
 class BahasaIntiTest {
 
     @Test
-    fun kataKunciVersi02TigaPuluhDua() {
-        assertEquals("0.2", BahasaSpesifikasi.VERSI_ATURAN)
-        assertEquals(32, BahasaSpesifikasi.KATA_KUNCI.size)
-        assertEquals(8, BahasaSpesifikasi.KATA_TAMPILAN.size)
+    fun kataKunciVersi03TigaPuluhTujuh() {
+        assertEquals("0.3", BahasaSpesifikasi.VERSI_ATURAN)
+        assertEquals(37, BahasaSpesifikasi.KATA_KUNCI.size)
+        assertEquals(13, BahasaSpesifikasi.KATA_TAMPILAN.size)
         assertTrue(BahasaSpesifikasi.KATA_KUNCI.containsAll(BahasaSpesifikasi.KATA_TAMPILAN))
         assertEquals(
             BahasaSpesifikasi.KATA_KUNCI.size,
@@ -22,9 +22,9 @@ class BahasaIntiTest {
     }
 
     @Test
-    fun empatBelasProgramContohBerjalanPersis() {
-        assertEquals(14, ContohProgramBahasa.semua.size)
-        assertEquals(2, ContohProgramBahasa.semua.count { it.adaLayar })
+    fun enamBelasProgramContohBerjalanPersis() {
+        assertEquals(16, ContohProgramBahasa.semua.size)
+        assertEquals(4, ContohProgramBahasa.semua.count { it.adaLayar })
         ContohProgramBahasa.semua.forEach { contoh ->
             val host = BahasaHostSederhana(
                 masukan = contoh.masukanUji,

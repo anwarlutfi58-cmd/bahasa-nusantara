@@ -3,30 +3,29 @@
 Bahasa Nusantara adalah bahasa pemrograman buatan kita sendiri,
 dengan nama resmi yang diputuskan Bos rasa pada 15 Desember 2026.
 
-Rilis ini menyelesaikan tahap kata tampilan deklaratif. Aturan
-bahasa naik ke 0.2 dengan 32 kata kunci Indonesia. Delapan kata
-barunya adalah layar, judul, tulisan, baris menu, isian, tombol,
-ketuk, dan ubah. Satu baris program menjadi satu unsur layar,
-dan blok layar ditutup dengan selesai layar.
+Rilis ini menyelesaikan tahap keadaan dan peristiwa lanjutan.
+Aturan bahasa naik ke 0.3 dengan 37 kata kunci Indonesia. Lima
+kata barunya adalah daftar menu, centang, pilih satu, buka, dan
+tutup.
 
-Layar yang ditulis Nusantara menjadi layar nyata di aplikasi
-uji. Baris menu bisa diketuk, tombol menjalankan fungsi
-penangannya, isian bisa diisi dan dibaca program, dan tulisan
-keadaan berubah mengikuti nilai yang diubah perintah ubah.
-Hasil setiap ketukan ditampilkan dan dibacakan satu kali.
+Daftar menu sekarang lahir dari data program: satu baris
+daftar menu dalam nama daftar menjadi baris menu sebanyak isi
+daftar itu, dan menambah isi daftar langsung menambah barisnya.
+Centang terikat nama nilai benar salah dan pilih satu terikat
+nama nilai teks, keduanya dibaca program dari penangan ketuk.
+Satu program boleh punya banyak layar; buka layar pindah ke
+layar lain dan tutup layar kembali, dan tombol kembali HP
+menutup layar program dulu sebelum keluar.
 
-Keamanan tampilan ditanam sejak awal mengikuti aturan tetap
-Bos rasa. Setiap label unsur wajib ada dan cukup satu kali.
-Program ditolak sebelum layar dibuka bila label kosong, label
-dobel, label mengandung emoji, kata terbaca dua kali, tombol
-tanpa penangan ketuk, atau fungsi penangannya belum dibuat.
-Pesan kesalahannya berbahasa Indonesia, menyebut baris, dan
-menyebut perbaikannya. Periksa program di editor ikut memeriksa
-kata tampilan.
+Keamanan tampilan tetap hukum bahasa. Judul layar wajib berbeda,
+layar yang dibuka wajib ada, label dan pilihan cukup satu kali
+di layarnya, dan daftar menu wajib memakai daftar yang sudah
+dibuat. Pelanggaran ditolak sebelum layar dibuka dengan pesan
+Bahasa Indonesia menyebut baris dan perbaikannya.
 
-Dua program contoh layar ditambahkan di urutan terakhir daftar
-Program contoh, yaitu Warung Nusantara dan Layar PLA sederhana,
-sehingga jumlah contoh menjadi 14 program. Tatanan menu lama
+Dua program contoh ditambahkan di urutan terakhir daftar
+Program contoh, yaitu Belanja dinamis dan Pengaturan dua layar,
+sehingga jumlah contoh menjadi 16 program. Tatanan menu lama
 tidak berubah. Program berjalan penuh tanpa internet.
 
 Catatan tanda tangan ditulis workflow pada rilis: APK bertanda

@@ -230,22 +230,115 @@ class TampilanBahasaTest {
     }
 
     @Test
-    fun unsurDiLuarLayarDanDuaLayarDitolak() {
+    fun unsurDiLuarLayarDanJudulLayarDobelDitolak() {
         val diLuar = galatDari("tombol \"Pesan\" ketuk pesan")
         assertTrue(diLuar.message!!.contains("hanya boleh ditulis di dalam layar"))
 
-        val duaLayar = galatDari(
+        // Banyak layar sah sejak aturan 0.3, judulnya wajib beda.
+        val judulDobel = galatDari(
             """
             layar "Satu"
             judul "Isi satu"
             selesai layar
-            layar "Dua"
+            layar "Satu"
             judul "Isi dua"
             selesai layar
             """.trimIndent()
         )
-        assertEquals(4, duaLayar.baris)
-        assertTrue(duaLayar.message!!.contains("lebih dari satu layar"))
+        assertEquals(4, judulDobel.baris)
+        assertTrue(judulDobel.message!!.contains("sudah dipakai layar"))
+    }
+
+    @Test
+    fun daftarMenuDinamisBerubahDariData() {
+        val sesi = Bahasa.bukaSesi(
+            contoh("Belanja dinamis").kode,
+            BahasaHostSederhana()
+        )
+        val daftarMenu = sesi.layar!!.unsur
+            .filterIsInstance<DaftarMenuNusantara>().single()
+        assertEquals(
+            listOf("Beras", "Gula", "Kopi"),
+            sesi.isiDaftarMenu(daftarMenu.namaDaftar, daftarMenu.baris)
+        )
+        sesi.ubahIsian("barangBaru", "Susu")
+        val pengumuman = sesi.ketuk("tambahBarang", "Tambah barang", 1)
+        assertEquals(listOf("Susu ditambahkan ke belanja"), pengumuman)
+        assertEquals(
+            listOf("Beras", "Gula", "Kopi", "Susu"),
+            sesi.isiDaftarMenu(daftarMenu.namaDaftar, daftarMenu.baris)
+        )
+        assertEquals(
+            listOf("Barang dipilih: Susu"),
+            sesi.ketuk("pilihBarang", "Susu", 1)
+        )
+    }
+
+    @Test
+    fun centangDanPilihanDibacaPenangan() {
+        val sesi = Bahasa.bukaSesi(
+            contoh("Pengaturan dua layar").kode,
+            BahasaHostSederhana()
+        )
+        assertEquals(2, sesi.semuaLayar.size)
+        assertEquals(true, sesi.nilaiCentang("suaraAktif"))
+        assertEquals("Kecil", sesi.nilaiPilihan("ukuranSuara"))
+        sesi.ubahCentang("suaraAktif", false)
+        sesi.ubahPilihan("ukuranSuara", "Besar")
+        assertEquals(
+            listOf("Suara mati, ukuran Besar"),
+            sesi.ketuk("simpanPengaturan", "Simpan pengaturan", 1)
+        )
+    }
+
+    @Test
+    fun bukaDanTutupLayarBerpindah() {
+        val sesi = Bahasa.bukaSesi(
+            contoh("Pengaturan dua layar").kode,
+            BahasaHostSederhana()
+        )
+        assertEquals("Pengaturan Suara", sesi.layarSekarang()!!.judul)
+        assertEquals(false, sesi.kembaliLayar())
+        sesi.ketuk("bukaRincian", "Buka rincian", 1)
+        assertEquals("Rincian Pengaturan", sesi.layarSekarang()!!.judul)
+        sesi.ketuk("kembaliKePengaturan", "Kembali ke pengaturan", 1)
+        assertEquals("Pengaturan Suara", sesi.layarSekarang()!!.judul)
+    }
+
+    @Test
+    fun bukaLayarTidakAdaDanPilihanDobelDitolak() {
+        val tidakAda = galatDari(
+            """
+            layar "Satu"
+            tombol "Buka" ketuk bukaDua
+            selesai layar
+            fungsi bukaDua
+                buka layar "Dua"
+            selesai fungsi
+            """.trimIndent()
+        )
+        assertTrue(tidakAda.message!!.contains("tidak ada di program ini"))
+
+        val pilihanDobel = galatDari(
+            """
+            layar "Pengaturan"
+            pilih satu ukuran "Ukuran" "Besar" "Besar"
+            selesai layar
+            """.trimIndent()
+        )
+        assertTrue(pilihanDobel.message!!.contains("terbaca dobel"))
+
+        val daftarHilang = galatDari(
+            """
+            layar "Belanja"
+            daftar menu dalam belanja ketuk pilihBarang
+            selesai layar
+            fungsi pilihBarang barang
+                ucapkan barang
+            selesai fungsi
+            """.trimIndent()
+        )
+        assertTrue(daftarHilang.message!!.contains("belum dibuat"))
     }
 
     @Test

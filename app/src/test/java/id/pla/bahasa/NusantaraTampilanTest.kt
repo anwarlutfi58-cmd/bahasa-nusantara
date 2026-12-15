@@ -326,6 +326,123 @@ class NusantaraTampilanTest {
     }
 
     @Test
+    fun layarBelanjaDinamisBarisLahirDariData() {
+        bukaContohLayar("Belanja dinamis", "Daftar menu lahir dari data")
+        tungguTeks("Isi belanja")
+
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Belanja Hari Ini")
+                .fetchSemanticsNodes().size
+        )
+        for (barang in listOf("Beras", "Gula", "Kopi")) {
+            assertEquals(
+                "baris $barang harus tampil satu kali",
+                1,
+                composeRule.onAllNodes(hasContentDescription(barang))
+                    .fetchSemanticsNodes().size
+            )
+        }
+        periksaLabelKlikBersih()
+        simpanTangkapanLayar("layar-belanja-dinamis.png")
+
+        composeRule.onNodeWithContentDescription("Beras").performClick()
+        tungguTeks("Barang dipilih: Beras")
+
+        // Tambah data lewat isian: baris baru lahir di daftar menu.
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasSetTextAction())
+        composeRule.waitForIdle()
+        composeRule.onNode(hasSetTextAction()).performTextInput("Susu")
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Tambah barang"))
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Tambah barang")[0].performClick()
+        tungguTeks("Susu ditambahkan ke belanja")
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasContentDescription("Susu"))
+        composeRule.waitForIdle()
+        assertEquals(
+            1,
+            composeRule.onAllNodes(hasContentDescription("Susu"))
+                .fetchSemanticsNodes().size
+        )
+        periksaLabelKlikBersih()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Isi belanja"))
+        composeRule.waitForIdle()
+        simpanTangkapanLayar("layar-belanja-dinamis-sesudah-tambah.png")
+    }
+
+    @Test
+    fun layarPengaturanCentangPilihanDanPindahLayar() {
+        bukaContohLayar(
+            "Pengaturan dua layar",
+            "Centang, pilihan, pindah layar"
+        )
+        tungguTeks("Suara aplikasi")
+
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Pengaturan Suara")
+                .fetchSemanticsNodes().size
+        )
+        for (label in listOf("Suara aktif", "Ukuran suara", "Kecil", "Sedang", "Besar")) {
+            assertEquals(
+                "label $label harus tampil satu kali",
+                1,
+                composeRule.onAllNodes(hasContentDescription(label))
+                    .fetchSemanticsNodes().size +
+                    if (label == "Ukuran suara") {
+                        composeRule.onAllNodesWithText(label)
+                            .fetchSemanticsNodes().size
+                    } else {
+                        0
+                    }
+            )
+        }
+        periksaLabelKlikBersih()
+        simpanTangkapanLayar("layar-pengaturan-dua-layar.png")
+
+        // Matikan centang, pilih Besar, simpan: program membacanya.
+        composeRule.onNodeWithContentDescription("Suara aktif").performClick()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasContentDescription("Besar"))
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Besar").performClick()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Simpan pengaturan"))
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Simpan pengaturan")[0].performClick()
+        tungguTeks("Suara mati, ukuran Besar")
+
+        // Pindah ke layar kedua, lalu kembali.
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Buka rincian"))
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Buka rincian")[0].performClick()
+        tungguTeks("Rincian pilihan")
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Rincian Pengaturan")
+                .fetchSemanticsNodes().size
+        )
+        periksaLabelKlikBersih()
+        simpanTangkapanLayar("layar-rincian-pengaturan.png")
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Kembali ke pengaturan"))
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Kembali ke pengaturan")[0]
+            .performClick()
+        tungguTeks("Suara aplikasi")
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Pengaturan Suara")
+                .fetchSemanticsNodes().size
+        )
+    }
+
+    @Test
     fun bantuanNamaResmiSatuKali() {
         composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("Bantuan, Cara memakai")

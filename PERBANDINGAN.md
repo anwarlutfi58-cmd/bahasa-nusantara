@@ -179,12 +179,13 @@ Kelemahannya untuk tunanetra:
 
 Bagaimana Nusantara menyamai atau melampaui:
 
-- Cara deklaratifnya ditiru dan tahap pertamanya selesai:
-  tulisan keadaan mengikuti nilai yang diubah perintah ubah,
-  satu kata tampilan satu unsur, baris menu seragam. Mesinnya
-  meniru pola yang terbukti, aturannya identitas kita. Daftar
-  dinamis dari data dan pindah antar layar belum ada, masuk
-  peta jalan berikutnya.
+- Cara deklaratifnya ditiru dan tahap pertama serta kedua
+  selesai: tulisan keadaan mengikuti nilai yang diubah perintah
+  ubah, satu kata tampilan satu unsur, baris menu seragam,
+  daftar menu yang barisnya lahir dari isi daftar program,
+  centang dan pilih satu terikat nama nilai, dan pindah antar
+  layar dengan tumpukan layar milik program. Mesinnya meniru
+  pola yang terbukti, aturannya identitas kita.
 - Kata Indonesia dan penutup bernama membuat yang didengar
   hanya isi dan struktur, tanpa simbol dan tanpa kata asing.
 - Aturan aksesibilitas Bos rasa menjadi hukum bahasa, bukan
@@ -199,7 +200,7 @@ Bagaimana Nusantara menyamai atau melampaui:
 
 Sudah ada dan hijau di CI:
 
-- 32 kata kunci sintaks aturan 0.2, satu perintah satu baris,
+- 37 kata kunci sintaks aturan 0.3, satu perintah satu baris,
   penutup blok bernama termasuk selesai layar, pesan kesalahan
   Bahasa Indonesia.
 - Nilai angka, teks, benar salah, kosong, daftar, dan fungsi,
@@ -209,13 +210,19 @@ Sudah ada dan hijau di CI:
   menjadi layar nyata di aplikasi uji, ketukan menjalankan
   fungsi Nusantara dan hasilnya diumumkan, isian dibaca
   program, dan tulisan keadaan mengikuti nilai terbaru.
+- Keadaan lanjutan tahap kedua aturan 0.3: daftar menu dalam
+  nama daftar, centang, pilih satu, buka layar, dan tutup
+  layar. Baris daftar lahir dari data program dan bertambah
+  saat data ditambah, centang dan pilihan dibaca penangan,
+  dan satu program berpindah antar layar dengan tombol kembali
+  HP menutup layar program dulu.
 - Pemeriksaan keamanan tampilan sebelum layar dibuka: label
   kosong, label dobel, label beremoji, kata terbaca dua kali,
   tombol tanpa penangan, dan penangan yang belum dibuat
   ditolak dengan pesan Indonesia menyebut barisnya.
-- 44 uji otomatis lolos, termasuk 14 program contoh, uji mesin
-  tampilan dan penolakannya, uji semantik TalkBack layar hasil
-  render, dan tangkapan layar hasil render yang diperiksa
+- Uji otomatis lolos di CI, termasuk 16 program contoh, uji
+  mesin tampilan dan penolakannya, uji semantik TalkBack layar
+  hasil render, dan tangkapan layar hasil render yang diperiksa
   sebelum rilis.
 - Keamanan jalan sejak awal: batas langkah, batas kedalaman
   panggilan, batas waktu, tombol hentikan, tanpa izin
@@ -223,10 +230,9 @@ Sudah ada dan hijau di CI:
 
 Belum ada, dan tidak diklaim ada:
 
-- Daftar dinamis dari data, pindah antar layar, dan unsur
-  tampilan lanjutan seperti gambar, centang, dan pilihan.
-  Aplikasi uji hari ini kerangkanya masih ditulis Kotlin;
-  layar program contohnya yang ditulis Nusantara.
+- Unsur tampilan lanjutan seperti gambar dan tanggal. Aplikasi
+  uji hari ini kerangkanya masih ditulis Kotlin; layar program
+  contohnya yang ditulis Nusantara.
 - Jenis nilai yang diperiksa sebelum berjalan.
 - Pengelompokan data bernama, penanganan kesalahan
   terstruktur, keserempakan, dan pustaka besar.
@@ -243,12 +249,12 @@ yang membuktikannya, dan Bos bisa mencobanya di HP.
    Buktinya contoh Layar PLA sederhana dan Warung Nusantara
    membuka layar nyata, dengan uji semantik dan tangkapan
    layar hasil render di CI.
-2. Keadaan dan peristiwa lanjutan. Peristiwa ketuk, isian, dan
-   ubah keadaan dasar sudah selesai bersama tahap pertama.
-   Berikutnya daftar dinamis dari data, pindah antar layar,
-   dan unsur centang serta pilihan. Bukti selesai: layar
-   daftar yang isinya berubah dari data program, ditulis
-   Nusantara.
+2. Keadaan dan peristiwa lanjutan. Selesai pada aturan 0.3:
+   daftar menu yang barisnya lahir dari isi daftar program,
+   centang, pilih satu, buka layar, dan tutup layar. Buktinya
+   contoh Belanja dinamis dan Pengaturan dua layar, dengan uji
+   mesin, uji semantik TalkBack, dan tangkapan layar hasil
+   render di CI.
 3. Jenis nilai dan pemeriksaan sebelum jalan. Jenis dinyatakan
    dengan kata Indonesia, kesalahan jenis disebut sebelum
    program berjalan, tetap berbahasa Indonesia. Bukti selesai:
@@ -280,3 +286,5 @@ yang membuktikannya, dan Bos bisa mencobanya di HP.
   https://developer.android.com/codelabs/jetpack-compose-accessibility/index.html
 - Perbandingan empat kerangka deklaratif pada layar yang sama,
   November 2026: https://medium.com/@praveenpali89/same-feature-four-codebases-building-one-screen-in-swiftui-jetpack-compose-react-native-and-faa5f575cf1d
+- Keadaan dan daftar dinamis Jetpack Compose, Android
+  Developers: https://developer.android.com/develop/ui/compose/state-hoisting

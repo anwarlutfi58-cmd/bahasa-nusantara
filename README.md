@@ -27,7 +27,7 @@ Bahasa dirancang dari telinga tunanetra Indonesia:
 - kata Indonesia, bukan simbol;
 - operator berupa kata;
 - tanpa titik koma dan tanpa indentasi bermakna;
-- 32 kata kunci sintaks pada aturan 0.2, termasuk kata tampilan;
+- 37 kata kunci sintaks pada aturan 0.3, termasuk kata tampilan;
 - program berjalan penuh di HP tanpa internet.
 
 Contoh:
@@ -43,12 +43,16 @@ ucapkan hitungTotal harga ongkir
 
 Aturan 0.2 menambah kata tampilan deklaratif: `layar`, `judul`,
 `tulisan`, `baris menu`, `isian`, `tombol`, `ketuk`, dan `ubah`.
+Aturan 0.3 menambah keadaan lanjutan: `daftar menu` yang barisnya
+lahir dari isi daftar program, `centang`, `pilih satu`, serta
+`buka` dan `tutup` untuk pindah antar layar dalam satu program.
 Satu baris satu unsur, ditutup `selesai layar`. Label unsur wajib
-ada dan cukup satu kali; label kosong, label dobel, label
-beremoji, tombol tanpa penangan, dan penangan yang belum dibuat
-ditolak sebelum layar dibuka. Ketukan menjalankan fungsi
-Nusantara, isian dibaca program, dan tulisan keadaan mengikuti
-nilai yang diubah dengan `ubah`.
+ada dan cukup satu kali di layarnya; label kosong, label dobel,
+label beremoji, tombol tanpa penangan, penangan yang belum
+dibuat, dan layar tujuan yang tidak ada ditolak sebelum layar
+dibuka. Ketukan menjalankan fungsi Nusantara, isian, centang,
+dan pilihan dibaca program, dan tulisan keadaan mengikuti nilai
+yang diubah dengan `ubah`.
 
 ```text
 buat pilihan sama dengan "belum dipilih"
@@ -60,11 +64,12 @@ tombol "Pesan sekarang" ketuk pesanSekarang
 selesai layar
 ```
 
-Aplikasi uji Nusantara menyediakan 14 program contoh, editor,
+Aplikasi uji Nusantara menyediakan 16 program contoh, editor,
 daftar kata kunci, bantuan, keluaran yang ditampilkan dan
-dibacakan, serta dialog untuk perintah `tanya`. Dua contoh
+dibacakan, serta dialog untuk perintah `tanya`. Empat contoh
 terakhir adalah layar sungguhan yang ditulis Nusantara:
-Warung Nusantara dan Layar PLA sederhana.
+Warung Nusantara, Layar PLA sederhana, Belanja dinamis, dan
+Pengaturan dua layar.
 
 Aturan lengkap ada di [ATURAN-BAHASA.md](ATURAN-BAHASA.md).
 Perbandingan jujur dengan Java, XML, HTML, dan bahasa antarmuka

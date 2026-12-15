@@ -43,6 +43,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import id.pla.design.PlaCheckRow
+import id.pla.design.PlaChoiceRow
 import id.pla.design.PlaHairline
 import id.pla.design.PlaIcons
 import id.pla.design.PlaInfoRow
@@ -567,12 +569,15 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun LayarProgramNusantara() {
         val sesi = sesiProgram
-        val layarNusantara = sesi?.layar
-        BackHandler { layar = asalLayarProgram }
+        // Layar yang tampil mengikuti tumpukan layar program:
+        // buka layar dan tutup layar di program memindahkannya.
+        val penyegar = penyegarLayar
+        val layarNusantara = if (penyegar < 0) null else sesi?.layarSekarang()
+        BackHandler { kembaliDariLayarProgram() }
         Column(modifier = Modifier.fillMaxSize()) {
             PlaTopBar(
                 title = layarNusantara?.judul ?: "Layar program",
-                onBack = { layar = asalLayarProgram }
+                onBack = { kembaliDariLayarProgram() }
             )
             if (sesi == null || layarNusantara == null) {
                 Column(
@@ -703,6 +708,66 @@ class MainActivity : ComponentActivity() {
                         .padding(vertical = PlaSpacing.s)
                 )
             }
+            is DaftarMenuNusantara -> {
+                val isi = try {
+                    sesi.isiDaftarMenu(unsur.namaDaftar, unsur.baris)
+                } catch (e: BahasaError) {
+                    listOf(e.pesanSingkat)
+                }
+                if (isi.isEmpty()) {
+                    Text(
+                        "Daftar masih kosong",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(vertical = PlaSpacing.s)
+                    )
+                }
+                isi.forEachIndexed { nomorIsi, judulIsi ->
+                    PlaMenuRow(
+                        icon = PlaIcons.Open,
+                        title = judulIsi,
+                        subtitle = null,
+                        onClickLabel = "Pilih $judulIsi"
+                    ) {
+                        jalankanKetukan(
+                            sesi,
+                            unsur.penangan,
+                            judulIsi,
+                            unsur.baris
+                        )
+                    }
+                    if (nomorIsi < isi.lastIndex) {
+                        PlaHairline()
+                    }
+                }
+            }
+            is CentangNusantara -> {
+                PlaCheckRow(
+                    text = unsur.label,
+                    checked = sesi.nilaiCentang(unsur.nama)
+                ) { nilai ->
+                    sesi.ubahCentang(unsur.nama, nilai)
+                    penyegarLayar++
+                }
+            }
+            is PilihanNusantara -> {
+                Text(
+                    unsur.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(top = PlaSpacing.m, bottom = PlaSpacing.s)
+                        .semantics { heading() }
+                )
+                unsur.pilihan.forEach { satuPilihan ->
+                    PlaChoiceRow(
+                        text = satuPilihan,
+                        selected = sesi.nilaiPilihan(unsur.nama) == satuPilihan
+                    ) {
+                        sesi.ubahPilihan(unsur.nama, satuPilihan)
+                        penyegarLayar++
+                    }
+                }
+            }
             is TombolNusantara -> {
                 Spacer(Modifier.height(PlaSpacing.s))
                 if (unsur.baris == barisTombolPertama) {
@@ -735,6 +800,23 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    /**
+     * Tombol kembali: tutup layar program dulu bila layarnya
+     * bertumpuk, baru keluar ke layar asal aplikasi.
+     */
+    private fun kembaliDariLayarProgram() {
+        val sesi = sesiProgram
+        if (sesi != null && sesi.kembaliLayar()) {
+            penyegarLayar++
+            val judul = sesi.layarSekarang()?.judul
+            if (judul != null) {
+                umumkanStatus(judul, salah = false)
+            }
+        } else {
+            layar = asalLayarProgram
         }
     }
 
@@ -771,19 +853,26 @@ class MainActivity : ComponentActivity() {
         }
         sedangJalan = true
         dibatalkan.set(false)
+        val judulSebelum = sesi.layarSekarang()?.judul
         benangProgram = thread(name = "ketuk-nusantara", isDaemon = true) {
             try {
                 val pengumuman = sesi.ketuk(penangan, argumen, baris)
                 runOnUiThread {
                     sedangJalan = false
                     permintaanMasukan = null
-                    sesi.layar?.unsur
-                        ?.filterIsInstance<IsianNusantara>()
-                        ?.forEach { isian ->
+                    sesi.semuaLayar.flatMap { it.unsur }
+                        .filterIsInstance<IsianNusantara>()
+                        .forEach { isian ->
                             nilaiIsianLayar[isian.nama] = sesi.nilaiIsian(isian.nama)
                         }
                     penyegarLayar++
-                    if (pengumuman.isEmpty()) {
+                    val judulSesudah = sesi.layarSekarang()?.judul
+                    if (pengumuman.isEmpty() && judulSesudah != judulSebelum &&
+                        judulSesudah != null
+                    ) {
+                        umumkanStatus(judulSesudah, salah = false)
+                        bicarakan(judulSesudah, potongAntrean = false)
+                    } else if (pengumuman.isEmpty()) {
                         umumkanStatus("Selesai", salah = false)
                         bicarakan("Selesai", potongAntrean = false)
                     } else {
@@ -891,7 +980,7 @@ class MainActivity : ComponentActivity() {
                     """.trimIndent()
                 )
                 JudulBantuan("Layar tampilan")
-                TeksBantuan("Aturan 0.2 menambah kata tampilan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, isian, dan tombol. Contohnya ada di Program contoh urutan terakhir: Warung Nusantara dan Layar PLA sederhana. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
+                TeksBantuan("Aturan 0.3 memakai kata tampilan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, daftar menu dari data, isian, centang, pilih satu, dan tombol. Satu program boleh punya banyak layar; pindah dengan buka layar dan kembali dengan tutup layar. Contohnya ada di Program contoh urutan terakhir: Belanja dinamis dan Pengaturan dua layar. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
                 KotakKode(
                     """
                     buat pilihan sama dengan "belum dipilih"
@@ -904,7 +993,23 @@ class MainActivity : ComponentActivity() {
                     """.trimIndent()
                 )
                 JudulBantuan("Ketuk dan isian")
-                TeksBantuan("Tombol dan baris menu wajib punya ketuk dan nama fungsi penangannya, supaya ketukan tidak diam. Fungsi penangan boleh tanpa masukan, atau satu masukan berisi judul unsur yang diketuk. Isian terikat ke nama nilai: ketikan Bos dibaca program dari nama itu. Nilai keadaan diubah dengan ubah, dan tulisan yang berisi nama nilai keadaan ikut berubah di layar.")
+                TeksBantuan("Tombol, baris menu, dan daftar menu wajib punya ketuk dan nama fungsi penangannya, supaya ketukan tidak diam. Fungsi penangan boleh tanpa masukan, atau satu masukan berisi judul unsur yang diketuk. Isian, centang, dan pilih satu terikat ke nama nilai: isian dan pilihan dibaca program sebagai teks, centang sebagai benar atau salah. Nilai keadaan diubah dengan ubah, dan tulisan yang berisi nama nilai keadaan ikut berubah di layar. Daftar menu lahir dari isi daftar program, jadi menambah isi daftar dengan tambahKe langsung menambah barisnya.")
+                KotakKode(
+                    """
+                    buat belanja sama dengan daftar "beras", "gula"
+                    layar "Belanja"
+                    judul "Isi belanja"
+                    daftar menu dalam belanja ketuk pilihBarang
+                    centang suaraAktif "Suara aktif" benar
+                    pilih satu ukuranSuara "Ukuran suara" "Kecil" "Besar"
+                    tombol "Buka rincian" ketuk bukaRincian
+                    selesai layar
+                    layar "Rincian"
+                    tulisan "Ini layar kedua."
+                    tombol "Kembali" ketuk kembaliKeAwal
+                    selesai layar
+                    """.trimIndent()
+                )
                 JudulBantuan("Label wajib satu kali")
                 TeksBantuan("Setiap label unsur wajib ada dan cukup satu kali. Program ditolak sebelum layar dibuka bila label kosong, label dobel, label mengandung emoji, kata terbaca dua kali, tombol tanpa penangan, atau penangannya belum dibuat. Pesan kesalahannya menyebut baris dan perbaikannya. Periksa program di editor ikut memeriksa kata tampilan.")
                 JudulBantuan("Bertanya")
@@ -1041,7 +1146,8 @@ class MainActivity : ComponentActivity() {
                     val layarBaru = sesi.layar
                     if (layarBaru != null) {
                         nilaiIsianLayar.clear()
-                        layarBaru.unsur.filterIsInstance<IsianNusantara>()
+                        sesi.semuaLayar.flatMap { it.unsur }
+                            .filterIsInstance<IsianNusantara>()
                             .forEach { isian ->
                                 nilaiIsianLayar[isian.nama] = isian.nilaiAwal
                             }
@@ -1140,9 +1246,9 @@ class MainActivity : ComponentActivity() {
     private fun versiAplikasi(): String {
         return try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.2.0"
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.3.0"
         } catch (e: Exception) {
-            "0.2.0"
+            "0.3.0"
         }
     }
 
@@ -1183,7 +1289,12 @@ class MainActivity : ComponentActivity() {
             "isian" to "Isian teks berlabel di layar",
             "baris menu" to "Baris menu seragam di layar",
             "ketuk" to "Peristiwa ketuk tombol atau baris menu",
-            "ubah" to "Mengubah nilai keadaan yang sudah ada"
+            "ubah" to "Mengubah nilai keadaan yang sudah ada",
+            "daftar menu" to "Baris menu lahir dari isi daftar program",
+            "centang" to "Centang benar salah berlabel di layar",
+            "pilih satu" to "Pilihan satu dari beberapa di layar",
+            "buka" to "Membuka layar lain program ini",
+            "tutup" to "Menutup layar dan kembali ke layar sebelumnya"
         )
     }
 }

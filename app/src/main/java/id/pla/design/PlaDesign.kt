@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -930,6 +932,28 @@ fun PlaCheckRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Un
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
+        Spacer(Modifier.width(PlaSpacing.s))
+        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+    }
+}
+
+/**
+ * Baris pilihan satu: seluruh baris bisa diketuk, satu
+ * perhentian pembaca layar, keadaan terpilih diumumkan sebagai
+ * keadaan, bukan hanya warna.
+ */
+@Composable
+fun PlaChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = PlaSpacing.menuRow)
+            .selectable(selected = selected, role = Role.RadioButton) { onClick() }
+            .semantics(mergeDescendants = true) { contentDescription = text }
+            .padding(vertical = PlaSpacing.s),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(PlaSpacing.s))
         Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
     }

@@ -1,10 +1,11 @@
 package id.pla.bahasa
 
 /**
- * Empat belas program contoh Bahasa Nusantara aturan 0.2:
- * dua belas program perintah aturan 0.1, ditambah dua program
- * layar kata tampilan aturan 0.2 di urutan terakhir supaya
- * tatanan daftar contoh lama tidak berubah.
+ * Enam belas program contoh Bahasa Nusantara aturan 0.3:
+ * dua belas program perintah aturan 0.1, dua program layar kata
+ * tampilan aturan 0.2, dan dua program keadaan lanjutan aturan
+ * 0.3 di urutan terakhir supaya tatanan daftar contoh lama
+ * tidak berubah.
  *
  * Contoh ini bukan hiasan: uji otomatis menjalankan semuanya dan
  * memeriksa keluarannya persis. Bos bisa membuka, mendengar,
@@ -314,6 +315,78 @@ object ContohProgramBahasa {
                 selesai fungsi
                 fungsi ucapkanKeadaan
                     ucapkan statusPla
+                selesai fungsi
+            """.trimIndent(),
+            keluaranDiharapkan = emptyList(),
+            adaLayar = true
+        ),
+        ContohProgram(
+            judul = "Belanja dinamis",
+            keterangan = "Daftar menu lahir dari data",
+            kode = """
+                catatan Baris menu lahir dari isi daftar program
+                buat belanja sama dengan daftar "Beras", "Gula", "Kopi"
+                buat statusBelanja sama dengan "Ketuk barang untuk memilih"
+                layar "Belanja Hari Ini"
+                judul "Isi belanja"
+                tulisan "Baris di bawah lahir dari daftar program."
+                daftar menu dalam belanja ketuk pilihBarang
+                isian barangBaru "Barang baru"
+                tulisan statusBelanja
+                tombol "Tambah barang" ketuk tambahBarang
+                selesai layar
+                fungsi pilihBarang barangDipilih
+                    ubah statusBelanja sama dengan "Dipilih " tambah barangDipilih
+                    ucapkan "Barang dipilih: " tambah barangDipilih
+                selesai fungsi
+                fungsi tambahBarang
+                    jika barangBaru sama dengan ""
+                        ucapkan "Isi nama barang dulu"
+                    kalau tidak
+                        tambahKe belanja barangBaru
+                        ubah statusBelanja sama dengan barangBaru tambah " ditambahkan"
+                        ucapkan barangBaru tambah " ditambahkan ke belanja"
+                    selesai jika
+                selesai fungsi
+            """.trimIndent(),
+            keluaranDiharapkan = emptyList(),
+            adaLayar = true
+        ),
+        ContohProgram(
+            judul = "Pengaturan dua layar",
+            keterangan = "Centang, pilihan, pindah layar",
+            kode = """
+                catatan Centang, pilih satu, dan pindah antar layar
+                buat statusSuara sama dengan "Belum disimpan"
+                layar "Pengaturan Suara"
+                judul "Suara aplikasi"
+                centang suaraAktif "Suara aktif" benar
+                pilih satu ukuranSuara "Ukuran suara" "Kecil" "Sedang" "Besar"
+                tulisan statusSuara
+                tombol "Buka rincian" ketuk bukaRincian
+                tombol "Simpan pengaturan" ketuk simpanPengaturan
+                selesai layar
+                layar "Rincian Pengaturan"
+                judul "Rincian pilihan"
+                tulisan "Layar kedua ini dibuka dari layar pertama."
+                tulisan statusSuara
+                tombol "Kembali ke pengaturan" ketuk kembaliKePengaturan
+                selesai layar
+                fungsi simpanPengaturan
+                    jika suaraAktif
+                        ubah statusSuara sama dengan "Suara aktif, ukuran " tambah ukuranSuara
+                    kalau tidak
+                        ubah statusSuara sama dengan "Suara mati, ukuran " tambah ukuranSuara
+                    selesai jika
+                    ucapkan statusSuara
+                selesai fungsi
+                fungsi bukaRincian
+                    buka layar "Rincian Pengaturan"
+                    ucapkan "Rincian pengaturan terbuka"
+                selesai fungsi
+                fungsi kembaliKePengaturan
+                    tutup layar
+                    ucapkan "Kembali ke pengaturan suara"
                 selesai fungsi
             """.trimIndent(),
             keluaranDiharapkan = emptyList(),

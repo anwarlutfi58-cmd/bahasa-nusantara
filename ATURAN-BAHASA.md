@@ -1,10 +1,11 @@
-# Aturan Bahasa Nusantara 0.2
+# Aturan Bahasa Nusantara 0.3
 
 Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
-15 Desember 2026. Dokumen ini membekukan aturan tahap kata tampilan
+15 Desember 2026. Dokumen ini membekukan aturan tahap keadaan lanjutan
 supaya program contoh, penafsir, dan uji otomatis memakai aturan
 yang sama. Aturan 0.2 menambah kata tampilan deklaratif di atas
-kata perintah aturan 0.1.
+kata perintah aturan 0.1. Aturan 0.3 menambah daftar dinamis
+dari data, centang, pilih satu, dan pindah antar layar.
 
 ## Aturan tetap Bos rasa
 
@@ -35,7 +36,7 @@ kata perintah aturan 0.1.
 
 ## Kata kunci
 
-Aturan 0.2 memakai 32 kata kunci sintaks. Dua puluh empat kata
+Aturan 0.3 memakai 37 kata kunci sintaks. Dua puluh empat kata
 perintah aturan 0.1:
 
 `buat`, `tetap`, `jika`, `kalau tidak`, `selesai`, `ulangi`, `kali`,
@@ -47,6 +48,10 @@ Delapan kata tampilan dan peristiwa aturan 0.2:
 
 `layar`, `judul`, `tulisan`, `baris menu`, `isian`, `tombol`,
 `ketuk`, `ubah`.
+
+Lima kata keadaan lanjutan aturan 0.3:
+
+`daftar menu`, `centang`, `pilih satu`, `buka`, `tutup`.
 
 Frasa seperti `kalau tidak` dan `sama dengan` adalah satu kata kunci
 utuh. Nilai bawaan `benar`, `salah`, dan `kosong` selalu tersedia.
@@ -174,9 +179,10 @@ Sisa pembagian memakai fungsi `sisaBagi`.
 ## Layar tampilan
 
 Blok `layar` dibuka judul layarnya dan ditutup `selesai layar`.
-Satu baris di dalamnya adalah satu unsur. Satu program memakai
-satu layar pada aturan 0.2, dan layar hanya ditulis di tingkat
-atas program.
+Satu baris di dalamnya adalah satu unsur. Satu program boleh
+memakai banyak layar sejak aturan 0.3, judul setiap layar wajib
+berbeda, dan layar hanya ditulis di tingkat atas program. Layar
+pertama adalah layar yang dibuka pertama.
 
 ```text
 buat pilihan sama dengan "belum dipilih"
@@ -232,6 +238,54 @@ ubah pilihan sama dengan "Nasi ayam"
 lokal fungsi, sedangkan `ubah` mengubah nilai keadaan yang sudah
 dibuat. Nilai `tetap` tidak bisa diubah dengan `ubah`.
 
+## Daftar dinamis, centang, pilihan, dan pindah layar
+
+Aturan 0.3 menambah empat kemampuan keadaan lanjutan, meniru
+pola antarmuka deklaratif terbaru dengan kata kita sendiri:
+
+```text
+buat belanja sama dengan daftar "Beras", "Gula", "Kopi"
+layar "Belanja Hari Ini"
+judul "Isi belanja"
+daftar menu dalam belanja ketuk pilihBarang
+centang suaraAktif "Suara aktif" benar
+pilih satu ukuranSuara "Ukuran suara" "Kecil" "Sedang" "Besar"
+tombol "Buka rincian" ketuk bukaRincian
+selesai layar
+layar "Rincian"
+tulisan "Ini layar kedua."
+tombol "Kembali" ketuk kembaliKeAwal
+selesai layar
+fungsi bukaRincian
+    buka layar "Rincian"
+selesai fungsi
+fungsi kembaliKeAwal
+    tutup layar
+selesai fungsi
+```
+
+- `daftar menu dalam namaDaftar ketuk penangan`: baris menu
+  lahir dari isi daftar program saat layar digambar. Menambah
+  isi daftar dengan `tambahKe` langsung menambah barisnya
+  sesudah peristiwa berikutnya. Ketukan baris mengirim judul
+  baris itu ke fungsi penangan. Daftar kosong tampil sebagai
+  tulisan "Daftar masih kosong", bukan layar diam. Baris kosong
+  dan daftar melewati 200 baris ditolak dengan pesan Indonesia.
+- `centang nama "Label"` atau `centang nama "Label" benar`:
+  centang terikat nama nilai benar salah. Program membacanya
+  langsung, misalnya `jika suaraAktif`. Nilai awalnya `salah`
+  bila tidak ditulis.
+- `pilih satu nama "Label" "Kecil" "Sedang" "Besar"`: pilihan
+  satu terikat nama nilai teks, nilai awalnya pilihan pertama.
+  Paling sedikit dua pilihan, paling banyak sepuluh, dan setiap
+  pilihan cukup tampil satu kali di layarnya.
+- `buka layar "Judul"` membuka layar lain di atas tumpukan
+  layar program; `tutup layar` kembali ke layar sebelumnya.
+  Tombol kembali HP menutup layar program dulu sebelum keluar
+  dari layar program. Membuka layar yang tidak ada, judul layar
+  dobel, dan menutup layar pertama ditolak dengan pesan
+  Indonesia menyebut barisnya. Tumpukan layar dibatasi 20 lapis.
+
 ## Keamanan tampilan
 
 Aturan tampilan tetap Bos rasa menjadi hukum bahasa. Pemeriksa
@@ -245,9 +299,13 @@ menolak program sebelum layar dibuka bila:
 - tombol atau baris menu tanpa `ketuk`;
 - fungsi penangan ketuk belum dibuat atau masukannya lebih
   dari satu;
-- unsur ditulis di luar layar, atau program punya dua layar;
-- nama isian dipakai dua kali, sama dengan nama bawaan, atau
-  sama dengan nilai yang dibuat dengan `buat`;
+- unsur ditulis di luar layar, judul layar dobel, atau layar
+  yang dibuka tidak ada;
+- nama isian, centang, atau pilih satu dipakai dua kali, sama
+  dengan nama bawaan, atau sama dengan nilai yang dibuat dengan
+  `buat`;
+- daftar menu memakai daftar yang belum dibuat, pilihan pilih
+  satu dobel atau kurang dari dua;
 - layar kosong atau unsurnya melewati batas aman 200 unsur.
 
 Pesan penolakannya berbahasa Indonesia, menyebut baris, dan
@@ -269,5 +327,6 @@ Penafsir membatasi jumlah langkah, kedalaman panggilan fungsi, dan
 waktu jalan, termasuk pada setiap peristiwa ketuk. Pengulangan
 tanpa akhir dihentikan dengan pesan berbahasa Indonesia.
 Aplikasi juga menyediakan tombol hentikan. Layar dibatasi 200
-unsur dan label dibatasi panjangnya, supaya program tampilan
+unsur, daftar menu 200 baris, pilihan 10, tumpukan layar 20
+lapis, dan label dibatasi panjangnya, supaya program tampilan
 tidak bisa membuat layar yang tidak terbaca.
