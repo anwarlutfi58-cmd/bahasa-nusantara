@@ -23,7 +23,7 @@ class TampilanBahasaTest {
             contoh("Warung Nusantara").kode,
             BahasaHostSederhana()
         )
-        val layar = sesi.layar ?: fail("Layar warung harus terbuka")
+        val layar = sesi.layar ?: throw AssertionError("Layar warung harus terbuka")
         assertEquals("Warung Nusantara", layar.judul)
         assertEquals(
             listOf(
@@ -98,7 +98,7 @@ class TampilanBahasaTest {
             contoh("Layar PLA sederhana").kode,
             BahasaHostSederhana()
         )
-        val layar = sesi.layar ?: fail("Layar PLA harus terbuka")
+        val layar = sesi.layar ?: throw AssertionError("Layar PLA harus terbuka")
         assertEquals("PLA Sederhana", layar.judul)
         assertEquals(
             listOf("Deteksi Warna", "Deteksi Wajah", "Cek Uang", "Bantuan"),
