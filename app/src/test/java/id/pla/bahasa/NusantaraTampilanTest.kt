@@ -265,6 +265,11 @@ class NusantaraTampilanTest {
                 .fetchSemanticsNodes().size
         )
         periksaLabelKlikBersih()
+        // Bukti gambar diambil dari atas layar supaya tidak ada
+        // tulisan terpotong di tepi guliran.
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Menu hari ini"))
+        composeRule.waitForIdle()
         simpanTangkapanLayar("layar-warung-sesudah-pesan.png")
     }
 
