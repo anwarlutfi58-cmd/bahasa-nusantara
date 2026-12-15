@@ -1,11 +1,12 @@
-# Aturan Bahasa Nusantara 0.3
+# Aturan Bahasa Nusantara 0.4
 
 Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
-15 Desember 2026. Dokumen ini membekukan aturan tahap keadaan lanjutan
+15 Desember 2026. Dokumen ini membekukan aturan tahap jenis nilai
 supaya program contoh, penafsir, dan uji otomatis memakai aturan
 yang sama. Aturan 0.2 menambah kata tampilan deklaratif di atas
 kata perintah aturan 0.1. Aturan 0.3 menambah daftar dinamis
-dari data, centang, pilih satu, dan pindah antar layar.
+dari data, centang, pilih satu, dan pindah antar layar. Aturan
+0.4 menambah jenis nilai yang diperiksa sebelum program berjalan.
 
 ## Aturan tetap Bos rasa
 
@@ -36,7 +37,7 @@ dari data, centang, pilih satu, dan pindah antar layar.
 
 ## Kata kunci
 
-Aturan 0.3 memakai 37 kata kunci sintaks. Dua puluh empat kata
+Aturan 0.4 memakai 39 kata kunci sintaks. Dua puluh empat kata
 perintah aturan 0.1:
 
 `buat`, `tetap`, `jika`, `kalau tidak`, `selesai`, `ulangi`, `kali`,
@@ -52,6 +53,10 @@ Delapan kata tampilan dan peristiwa aturan 0.2:
 Lima kata keadaan lanjutan aturan 0.3:
 
 `daftar menu`, `centang`, `pilih satu`, `buka`, `tutup`.
+
+Dua kata jenis nilai aturan 0.4:
+
+`berjenis`, `menghasilkan`.
 
 Frasa seperti `kalau tidak` dan `sama dengan` adalah satu kata kunci
 utuh. Nilai bawaan `benar`, `salah`, dan `kosong` selalu tersedia.
@@ -77,6 +82,49 @@ buat harga sama dengan harga tambah 1000
 
 `buat` membuat nilai baru atau mengubah nilai lama. `tetap` membuat
 nilai yang tidak bisa diubah.
+
+## Jenis nilai
+
+Jenis nilai diperiksa sebelum program berjalan. Jenis dinyatakan
+dengan kata `berjenis` sesudah nama nilai:
+
+```text
+buat harga berjenis angka sama dengan 5000
+tetap ongkir berjenis angka sama dengan 2000
+buat belanja berjenis daftar teks sama dengan daftar "beras", "gula"
+buat suaraAktif berjenis benar salah sama dengan benar
+buat catatanTambahan berjenis teks atau kosong sama dengan kosong
+```
+
+Nama jenisnya: `angka`, `teks`, `benar salah`, `daftar` diikuti
+jenis isinya seperti `daftar teks` dan `daftar angka`, `kosong`,
+`fungsi`, dan `apa saja`. Tambahan `atau kosong` berarti nilai itu
+boleh kosong; tanpa tambahan itu, kosong ditolak masuk, meniru
+keamanan kosong Kotlin tanpa simbol tanda tanya.
+
+Bila jenis tidak ditulis, jenis disimpulkan dari nilai awalnya dan
+tetap dijaga, seperti Kotlin: `buat harga sama dengan 5000`
+membuat harga berjenis angka, dan mengubahnya menjadi teks
+ditolak sebelum program berjalan. Daftar kosong mengambil jenis
+dari pernyataannya, misalnya `buat belanja berjenis daftar teks
+sama dengan daftar`, lalu `tambahKe` hanya menerima teks. Daftar
+yang isinya dicampur, misalnya teks dan angka, berjenis daftar
+campuran dan tidak bisa menyamar menjadi daftar teks.
+
+Pemeriksa juga menjaga: syarat `jika` dan `ulangi selama` harus
+benar salah, jumlah `ulangi kali` harus angka, hitungan `kurang`,
+`kali`, dan `bagi` harus angka, perbandingan `sama dengan` antara
+dua jenis berbeda yang tidak akan pernah benar ditolak, isi
+`untuk setiap` mengikuti jenis isi daftarnya, masukan dan hasil
+fungsi bawaan, nilai keadaan layar harus teks, dan daftar menu
+harus daftar teks. Isian dan pilih satu berjenis teks, centang
+berjenis benar salah, dan masukan penangan ketuk berjenis teks.
+
+Masukan fungsi lama tanpa `berjenis` diperlakukan apa saja supaya
+program lama tetap berjalan. Begitu jenisnya dinyatakan atau bisa
+disimpulkan, pemeriksa menjaganya. Kesalahan jenis berbahasa
+Indonesia, menyebut baris dan perbaikannya, dan muncul pada
+Periksa program sebelum program berjalan.
 
 ## Pilihan
 
@@ -134,6 +182,22 @@ ucapkan hitungTotal (5000 tambah 1000) 2000
 Fungsi boleh memanggil dirinya sendiri. Nilai di dalam fungsi tidak
 mengubah nilai luar yang namanya sama, kecuali nilai luar itu memang
 dibaca saja.
+
+Masukan dan hasil fungsi bisa dinyatakan jenisnya. Masukan memakai
+`berjenis` sesudah namanya, hasil memakai `menghasilkan` sesudah
+masukan terakhir:
+
+```text
+fungsi hitungTotal harga berjenis angka ongkir berjenis angka menghasilkan angka
+    kembali harga tambah ongkir
+selesai fungsi
+```
+
+Panggilan dengan masukan salah jenis ditolak sebelum jalan.
+`kembali` dengan nilai salah jenis ditolak. Fungsi yang dinyatakan
+menghasilkan nilai bukan kosong wajib `kembali` pada setiap jalan;
+bila hasilnya boleh kosong, nyatakan `menghasilkan angka atau
+kosong`.
 
 ## Bertanya dan mengucapkan
 

@@ -3,30 +3,28 @@
 Bahasa Nusantara adalah bahasa pemrograman buatan kita sendiri,
 dengan nama resmi yang diputuskan Bos rasa pada 15 Desember 2026.
 
-Rilis ini menyelesaikan tahap keadaan dan peristiwa lanjutan.
-Aturan bahasa naik ke 0.3 dengan 37 kata kunci Indonesia. Lima
-kata barunya adalah daftar menu, centang, pilih satu, buka, dan
-tutup.
+Rilis ini menyelesaikan tahap jenis nilai dan pemeriksaan sebelum
+jalan. Aturan bahasa naik ke 0.4 dengan 39 kata kunci Indonesia.
+Dua kata barunya adalah berjenis dan menghasilkan.
 
-Daftar menu sekarang lahir dari data program: satu baris
-daftar menu dalam nama daftar menjadi baris menu sebanyak isi
-daftar itu, dan menambah isi daftar langsung menambah barisnya.
-Centang terikat nama nilai benar salah dan pilih satu terikat
-nama nilai teks, keduanya dibaca program dari penangan ketuk.
-Satu program boleh punya banyak layar; buka layar pindah ke
-layar lain dan tutup layar kembali, dan tombol kembali HP
-menutup layar program dulu sebelum keluar.
+Jenis nilai sekarang dinyatakan dengan kata Indonesia, misalnya
+buat harga berjenis angka sama dengan 5000, buat belanja
+berjenis daftar teks, dan fungsi hitungTotal harga berjenis
+angka ongkir berjenis angka menghasilkan angka. Bila jenis tidak
+ditulis, jenis disimpulkan dari nilai awalnya dan tetap dijaga.
+Kosong hanya boleh masuk bila dinyatakan terang dengan atau
+kosong. Kesalahan jenis ditolak sebelum program berjalan, dengan
+pesan Bahasa Indonesia menyebut baris dan perbaikannya, termasuk
+pada Periksa program di editor.
 
-Keamanan tampilan tetap hukum bahasa. Judul layar wajib berbeda,
-layar yang dibuka wajib ada, label dan pilihan cukup satu kali
-di layarnya, dan daftar menu wajib memakai daftar yang sudah
-dibuat. Pelanggaran ditolak sebelum layar dibuka dengan pesan
-Bahasa Indonesia menyebut baris dan perbaikannya.
+Pemeriksa menjaga syarat benar salah, hitungan angka, isi daftar,
+masukan dan hasil fungsi, nilai keadaan layar, dan daftar menu.
+Program lama tanpa pernyataan jenis tetap berjalan.
 
-Dua program contoh ditambahkan di urutan terakhir daftar
-Program contoh, yaitu Belanja dinamis dan Pengaturan dua layar,
-sehingga jumlah contoh menjadi 16 program. Tatanan menu lama
-tidak berubah. Program berjalan penuh tanpa internet.
+Satu program contoh ditambahkan di urutan terakhir daftar
+Program contoh, yaitu Jenis nilai terjaga, sehingga jumlah
+contoh menjadi 17 program. Tatanan menu lama tidak berubah.
+Program berjalan penuh tanpa internet.
 
 Catatan tanda tangan ditulis workflow pada rilis: APK bertanda
 tangan kunci bersama PLA bila secret lengkap, atau APK uji

@@ -979,8 +979,21 @@ class MainActivity : ComponentActivity() {
                     ucapkan harga tambah ongkir
                     """.trimIndent()
                 )
+                JudulBantuan("Jenis nilai")
+                TeksBantuan("Jenis nilai diperiksa sebelum program berjalan. Tulis berjenis sesudah nama nilai, misalnya buat harga berjenis angka sama dengan 5000. Jenisnya angka, teks, benar salah, daftar angka, daftar teks, kosong, fungsi, atau apa saja. Bila nilai boleh kosong, tulis berjenis teks atau kosong. Masukan fungsi juga bisa dinyatakan, dan hasil fungsi dinyatakan dengan menghasilkan, misalnya fungsi hitungTotal harga berjenis angka ongkir berjenis angka menghasilkan angka. Bila jenis tidak ditulis, jenis disimpulkan dari nilai awalnya dan tetap dijaga: nilai angka tidak bisa diubah menjadi teks. Kesalahan jenis dibacakan sebelum program berjalan, menyebut baris dan perbaikannya. Contohnya ada di Program contoh urutan terakhir: Jenis nilai terjaga.")
+                KotakKode(
+                    """
+                    fungsi hitungTotal harga berjenis angka ongkir berjenis angka menghasilkan angka
+                        kembali harga tambah ongkir
+                    selesai fungsi
+                    buat harga berjenis angka sama dengan 5000
+                    buat belanja berjenis daftar teks sama dengan daftar "beras", "gula"
+                    buat catatanTambahan berjenis teks atau kosong sama dengan kosong
+                    ucapkan hitungTotal harga 2000
+                    """.trimIndent()
+                )
                 JudulBantuan("Layar tampilan")
-                TeksBantuan("Aturan 0.3 memakai kata tampilan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, daftar menu dari data, isian, centang, pilih satu, dan tombol. Satu program boleh punya banyak layar; pindah dengan buka layar dan kembali dengan tutup layar. Contohnya ada di Program contoh urutan terakhir: Belanja dinamis dan Pengaturan dua layar. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
+                TeksBantuan("Kata tampilan membuat layar sungguhan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, daftar menu dari data, isian, centang, pilih satu, dan tombol. Satu program boleh punya banyak layar; pindah dengan buka layar dan kembali dengan tutup layar. Contohnya ada di Program contoh urutan terakhir: Belanja dinamis dan Pengaturan dua layar. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
                 KotakKode(
                     """
                     buat pilihan sama dengan "belum dipilih"
@@ -1246,9 +1259,9 @@ class MainActivity : ComponentActivity() {
     private fun versiAplikasi(): String {
         return try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.3.0"
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.4.0"
         } catch (e: Exception) {
-            "0.3.0"
+            "0.4.0"
         }
     }
 
@@ -1294,7 +1307,9 @@ class MainActivity : ComponentActivity() {
             "centang" to "Centang benar salah berlabel di layar",
             "pilih satu" to "Pilihan satu dari beberapa di layar",
             "buka" to "Membuka layar lain program ini",
-            "tutup" to "Menutup layar dan kembali ke layar sebelumnya"
+            "tutup" to "Menutup layar dan kembali ke layar sebelumnya",
+            "berjenis" to "Menyatakan jenis nilai atau masukan fungsi",
+            "menghasilkan" to "Menyatakan jenis hasil fungsi"
         )
     }
 }

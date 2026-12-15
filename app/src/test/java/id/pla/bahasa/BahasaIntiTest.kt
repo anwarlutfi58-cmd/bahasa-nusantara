@@ -8,9 +8,9 @@ import org.junit.Test
 class BahasaIntiTest {
 
     @Test
-    fun kataKunciVersi03TigaPuluhTujuh() {
-        assertEquals("0.3", BahasaSpesifikasi.VERSI_ATURAN)
-        assertEquals(37, BahasaSpesifikasi.KATA_KUNCI.size)
+    fun kataKunciVersi04TigaPuluhSembilan() {
+        assertEquals("0.4", BahasaSpesifikasi.VERSI_ATURAN)
+        assertEquals(39, BahasaSpesifikasi.KATA_KUNCI.size)
         assertEquals(13, BahasaSpesifikasi.KATA_TAMPILAN.size)
         assertTrue(BahasaSpesifikasi.KATA_KUNCI.containsAll(BahasaSpesifikasi.KATA_TAMPILAN))
         assertEquals(
@@ -19,12 +19,16 @@ class BahasaIntiTest {
         )
         assertTrue(BahasaSpesifikasi.KATA_KUNCI.contains("kalau tidak"))
         assertTrue(BahasaSpesifikasi.KATA_KUNCI.contains("sama dengan"))
+        assertTrue(BahasaSpesifikasi.KATA_KUNCI.contains("berjenis"))
+        assertTrue(BahasaSpesifikasi.KATA_KUNCI.contains("menghasilkan"))
+        assertTrue(BahasaSpesifikasi.JENIS_NILAI.contains("daftar"))
     }
 
     @Test
-    fun enamBelasProgramContohBerjalanPersis() {
-        assertEquals(16, ContohProgramBahasa.semua.size)
+    fun tujuhBelasProgramContohBerjalanPersis() {
+        assertEquals(17, ContohProgramBahasa.semua.size)
         assertEquals(4, ContohProgramBahasa.semua.count { it.adaLayar })
+        assertEquals("Jenis nilai terjaga", ContohProgramBahasa.semua.last().judul)
         ContohProgramBahasa.semua.forEach { contoh ->
             val host = BahasaHostSederhana(
                 masukan = contoh.masukanUji,
@@ -45,6 +49,167 @@ class BahasaIntiTest {
             }
             Bahasa.periksa(contoh.kode)
         }
+    }
+
+    @Test
+    fun jenisDinyatakanDanDisimpulkanDijagaSebelumJalan() {
+        val hasil = jalankan(
+            """
+            fungsi hitungTotal harga berjenis angka ongkir berjenis angka menghasilkan angka
+                kembali harga tambah ongkir
+            selesai fungsi
+            buat harga berjenis angka sama dengan 5000
+            buat belanja berjenis daftar teks sama dengan daftar "beras"
+            tambahKe belanja "gula"
+            buat catatanTambahan berjenis teks atau kosong sama dengan kosong
+            ucapkan hitungTotal harga 2000
+            ucapkan ambil belanja 2
+            ucapkan catatanTambahan sama dengan kosong
+            """.trimIndent()
+        )
+        assertEquals(listOf("7000", "gula", "benar"), hasil)
+
+        // Jenis disimpulkan dari nilai awal tetap dijaga.
+        val galatSimpulan = galatDari(
+            """
+            buat harga sama dengan 5000
+            buat harga sama dengan "lima ribu"
+            """.trimIndent()
+        )
+        assertEquals(2, galatSimpulan.baris)
+        assertTrue(galatSimpulan.message!!.contains("berjenis angka"))
+        assertTrue(galatSimpulan.message!!.contains("diberi teks"))
+
+        // Nilai awal yang tidak cocok dengan pernyataan ditolak.
+        val galatAwal = galatDari(
+            "buat harga berjenis angka sama dengan \"lima ribu\""
+        )
+        assertTrue(galatAwal.message!!.contains("dinyatakan berjenis angka"))
+        assertTrue(galatAwal.message!!.contains("nilai awalnya teks"))
+
+        // Kosong hanya masuk bila dinyatakan atau kosong.
+        val galatKosong = galatDari(
+            """
+            buat nama berjenis teks sama dengan kosong
+            """.trimIndent()
+        )
+        assertTrue(galatKosong.message!!.contains("nilai awalnya kosong"))
+    }
+
+    @Test
+    fun jenisMasukanDanHasilFungsiDiperiksaSebelumJalan() {
+        val galatMasukan = galatDari(
+            """
+            fungsi hitungTotal harga berjenis angka menghasilkan angka
+                kembali harga tambah 2000
+            selesai fungsi
+            ucapkan hitungTotal "lima ribu"
+            """.trimIndent()
+        )
+        assertEquals(4, galatMasukan.baris)
+        assertTrue(galatMasukan.message!!.contains("Masukan ke-1"))
+        assertTrue(galatMasukan.message!!.contains("berjenis angka"))
+
+        val galatHasil = galatDari(
+            """
+            fungsi sapa nama berjenis teks menghasilkan angka
+                kembali "Halo " tambah nama
+            selesai fungsi
+            ucapkan sapa "Rasa"
+            """.trimIndent()
+        )
+        assertTrue(galatHasil.message!!.contains("menghasilkan angka"))
+        assertTrue(galatHasil.message!!.contains("kembali memberi teks"))
+
+        val galatTanpaKembali = galatDari(
+            """
+            fungsi hitung harga berjenis angka menghasilkan angka
+                jika harga lebih dari 0
+                    kembali harga
+                selesai jika
+            selesai fungsi
+            ucapkan hitung 5000
+            """.trimIndent()
+        )
+        assertTrue(galatTanpaKembali.message!!.contains("tanpa kembali"))
+    }
+
+    @Test
+    fun jenisDaftarDanHitunganDiperiksaSebelumJalan() {
+        val galatIsiDaftar = galatDari(
+            """
+            buat belanja berjenis daftar teks sama dengan daftar "beras"
+            tambahKe belanja 5000
+            """.trimIndent()
+        )
+        assertTrue(galatIsiDaftar.message!!.contains("berisi teks"))
+        assertTrue(galatIsiDaftar.message!!.contains("diberi angka"))
+
+        val galatCampuran = galatDari(
+            """
+            buat belanja berjenis daftar teks sama dengan daftar "beras", 5000
+            """.trimIndent()
+        )
+        assertTrue(galatCampuran.message!!.contains("daftar campuran"))
+
+        val galatHitung = galatDari(
+            """
+            buat harga sama dengan "lima ribu"
+            ucapkan harga kurang 1000
+            """.trimIndent()
+        )
+        assertTrue(galatHitung.message!!.contains("harus angka"))
+
+        val galatBanding = galatDari(
+            """
+            buat harga sama dengan 5000
+            jika harga sama dengan "5000"
+                ucapkan "sama"
+            selesai jika
+            """.trimIndent()
+        )
+        assertTrue(galatBanding.message!!.contains("tidak akan pernah benar"))
+
+        // Daftar kosong mengambil jenis dari pernyataannya.
+        val hasil = jalankan(
+            """
+            buat belanja berjenis daftar teks sama dengan daftar
+            tambahKe belanja "beras"
+            ucapkan panjang belanja
+            """.trimIndent()
+        )
+        assertEquals(listOf("1"), hasil)
+    }
+
+    @Test
+    fun jenisNilaiLayarDiperiksaSebelumJalan() {
+        val galat = galatDari(
+            """
+            buat status sama dengan 5000
+            layar "Uji Jenis"
+            tulisan status
+            tombol "Tutup" ketuk tutupUji
+            selesai layar
+            fungsi tutupUji
+                ucapkan "tutup"
+            selesai fungsi
+            """.trimIndent()
+        )
+        assertTrue(galat.message!!.contains("harus teks"))
+        assertTrue(galat.message!!.contains("isinya angka"))
+
+        val galatDaftarMenu = galatDari(
+            """
+            buat harga sama dengan daftar 5000, 2000
+            layar "Uji Menu"
+            daftar menu dalam harga ketuk pilihHarga
+            selesai layar
+            fungsi pilihHarga dipilih
+                ucapkan dipilih
+            selesai fungsi
+            """.trimIndent()
+        )
+        assertTrue(galatDaftarMenu.message!!.contains("Isi daftar menu"))
     }
 
     @Test

@@ -119,7 +119,7 @@ jobs:
           PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
         run: |
           export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
-          export PLA_VERSION_NAME="0.3.$((GITHUB_RUN_NUMBER - 21))"
+          export PLA_VERSION_NAME="0.4.$((GITHUB_RUN_NUMBER - 25))"
           echo "Versi Nusantara: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE), mode $MODE_TANDA_TANGAN"
           if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
             tugas="testDebugUnitTest lintDebug assembleRelease"
@@ -173,7 +173,7 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
           MODE_TANDA_TANGAN: ${{ steps.tanda_tangan.outputs.mode }}
         run: |
-          VERSI="0.3.$((GITHUB_RUN_NUMBER - 21))"
+          VERSI="0.4.$((GITHUB_RUN_NUMBER - 25))"
           if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
             SUMBER="app/build/outputs/apk/release/app-release.apk"
             ASET="Nusantara-v$VERSI.apk"

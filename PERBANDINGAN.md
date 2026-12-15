@@ -68,9 +68,11 @@ Bagaimana Nusantara menyamai atau melampaui:
   `selesai ulangi`, `selesai fungsi`. Yang didengar adalah
   nama bloknya, bukan simbol.
 - Kesalahan berbahasa Indonesia, menyebut baris dan perbaikan.
-- Yang belum menyamai Java ditulis di peta jalan: jenis nilai
-  yang diperiksa, pengelompokan data, penanganan kesalahan
-  terstruktur, keserempakan, dan pustaka.
+- Jenis nilai diperiksa sebelum jalan sejak aturan 0.4, dengan
+  nama jenis kata Indonesia dan kosong yang dinyatakan terang.
+- Yang belum menyamai Java ditulis di peta jalan:
+  pengelompokan data, penanganan kesalahan terstruktur,
+  keserempakan, dan pustaka.
 
 ## XML
 
@@ -200,7 +202,7 @@ Bagaimana Nusantara menyamai atau melampaui:
 
 Sudah ada dan hijau di CI:
 
-- 37 kata kunci sintaks aturan 0.3, satu perintah satu baris,
+- 39 kata kunci sintaks aturan 0.4, satu perintah satu baris,
   penutup blok bernama termasuk selesai layar, pesan kesalahan
   Bahasa Indonesia.
 - Nilai angka, teks, benar salah, kosong, daftar, dan fungsi,
@@ -216,11 +218,17 @@ Sudah ada dan hijau di CI:
   saat data ditambah, centang dan pilihan dibaca penangan,
   dan satu program berpindah antar layar dengan tombol kembali
   HP menutup layar program dulu.
+- Jenis nilai tahap ketiga aturan 0.4: berjenis menyatakan
+  jenis nilai dan masukan fungsi, menghasilkan menyatakan jenis
+  hasil fungsi, jenis disimpulkan dari nilai awal, kosong hanya
+  masuk bila dinyatakan atau kosong, daftar menjaga jenis
+  isinya, dan kesalahan jenis ditolak sebelum program berjalan
+  dengan pesan Indonesia menyebut barisnya.
 - Pemeriksaan keamanan tampilan sebelum layar dibuka: label
   kosong, label dobel, label beremoji, kata terbaca dua kali,
   tombol tanpa penangan, dan penangan yang belum dibuat
   ditolak dengan pesan Indonesia menyebut barisnya.
-- Uji otomatis lolos di CI, termasuk 16 program contoh, uji
+- Uji otomatis lolos di CI, termasuk 17 program contoh, uji
   mesin tampilan dan penolakannya, uji semantik TalkBack layar
   hasil render, dan tangkapan layar hasil render yang diperiksa
   sebelum rilis.
@@ -233,7 +241,6 @@ Belum ada, dan tidak diklaim ada:
 - Unsur tampilan lanjutan seperti gambar dan tanggal. Aplikasi
   uji hari ini kerangkanya masih ditulis Kotlin; layar program
   contohnya yang ditulis Nusantara.
-- Jenis nilai yang diperiksa sebelum berjalan.
 - Pengelompokan data bernama, penanganan kesalahan
   terstruktur, keserempakan, dan pustaka besar.
 - Penyusun sendiri dan jalan di luar aplikasi uji.
@@ -255,10 +262,12 @@ yang membuktikannya, dan Bos bisa mencobanya di HP.
    contoh Belanja dinamis dan Pengaturan dua layar, dengan uji
    mesin, uji semantik TalkBack, dan tangkapan layar hasil
    render di CI.
-3. Jenis nilai dan pemeriksaan sebelum jalan. Jenis dinyatakan
-   dengan kata Indonesia, kesalahan jenis disebut sebelum
-   program berjalan, tetap berbahasa Indonesia. Bukti selesai:
-   uji menolak program salah jenis dengan pesan yang jelas.
+3. Jenis nilai dan pemeriksaan sebelum jalan. Selesai pada
+   aturan 0.4: berjenis dan menghasilkan dengan nama jenis kata
+   Indonesia, jenis disimpulkan dari nilai awal, kosong
+   dinyatakan terang dengan atau kosong, dan kesalahan jenis
+   ditolak sebelum jalan. Buktinya contoh Jenis nilai terjaga
+   dan uji penolakan salah jenis di CI.
 4. Data bernama dan kesalahan terstruktur. Kelompok data
    dengan nama isinya, dan blok coba tangani kesalahan dengan
    penutup bernama. Bukti selesai: program contoh memakai
@@ -288,3 +297,7 @@ yang membuktikannya, dan Bos bisa mencobanya di HP.
   November 2026: https://medium.com/@praveenpali89/same-feature-four-codebases-building-one-screen-in-swiftui-jetpack-compose-react-native-and-faa5f575cf1d
 - Keadaan dan daftar dinamis Jetpack Compose, Android
   Developers: https://developer.android.com/develop/ui/compose/state-hoisting
+- Jenis, nilai, dan variabel Java, Java Language Specification:
+  https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html
+- Keamanan kosong Kotlin, dokumentasi Kotlin:
+  https://kotlinlang.org/docs/null-safety.html

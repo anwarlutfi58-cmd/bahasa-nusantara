@@ -1,11 +1,11 @@
 package id.pla.bahasa
 
 /**
- * Enam belas program contoh Bahasa Nusantara aturan 0.3:
+ * Tujuh belas program contoh Bahasa Nusantara aturan 0.4:
  * dua belas program perintah aturan 0.1, dua program layar kata
- * tampilan aturan 0.2, dan dua program keadaan lanjutan aturan
- * 0.3 di urutan terakhir supaya tatanan daftar contoh lama
- * tidak berubah.
+ * tampilan aturan 0.2, dua program keadaan lanjutan aturan
+ * 0.3, dan satu program jenis nilai aturan 0.4 di urutan
+ * terakhir supaya tatanan daftar contoh lama tidak berubah.
  *
  * Contoh ini bukan hiasan: uji otomatis menjalankan semuanya dan
  * memeriksa keluarannya persis. Bos bisa membuka, mendengar,
@@ -391,6 +391,31 @@ object ContohProgramBahasa {
             """.trimIndent(),
             keluaranDiharapkan = emptyList(),
             adaLayar = true
+        ),
+        ContohProgram(
+            judul = "Jenis nilai terjaga",
+            keterangan = "Berjenis dan menghasilkan",
+            kode = """
+                catatan Jenis nilai diperiksa sebelum program berjalan
+                fungsi hitungTotal harga berjenis angka ongkir berjenis angka menghasilkan angka
+                    kembali harga tambah ongkir
+                selesai fungsi
+                buat harga berjenis angka sama dengan 5000
+                tetap ongkir berjenis angka sama dengan 2000
+                buat belanja berjenis daftar teks sama dengan daftar "beras", "gula"
+                tambahKe belanja "kopi"
+                buat catatanTambahan berjenis teks atau kosong sama dengan kosong
+                jika catatanTambahan sama dengan kosong
+                    ucapkan "Belum ada catatan tambahan"
+                selesai jika
+                ucapkan "Total belanja " tambah rupiah (hitungTotal harga ongkir)
+                ucapkan "Isi belanja ada " tambah panjang belanja tambah " macam"
+            """.trimIndent(),
+            keluaranDiharapkan = listOf(
+                "Belum ada catatan tambahan",
+                "Total belanja Rp7.000",
+                "Isi belanja ada 3 macam"
+            )
         )
     )
 }
