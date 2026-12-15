@@ -172,11 +172,20 @@ class NusantaraTampilanTest {
     private fun tungguTeks(teks: String) {
         // Pengumuman status hidup terbaca sebagai keterangan isi,
         // tulisan biasa terbaca sebagai teks; keduanya diterima.
-        composeRule.waitUntil(timeoutMillis = 10_000) {
-            composeRule.onAllNodesWithText(teks)
-                .fetchSemanticsNodes().isNotEmpty() ||
-                composeRule.onAllNodes(hasContentDescription(teks))
-                    .fetchSemanticsNodes().isNotEmpty()
+        try {
+            composeRule.waitUntil(timeoutMillis = 10_000) {
+                // Program berjalan di benang lain dan hasilnya
+                // dikirim ke benang utama; jalankan antreannya.
+                org.robolectric.Shadows.shadowOf(
+                    android.os.Looper.getMainLooper()
+                ).idle()
+                composeRule.onAllNodesWithText(teks)
+                    .fetchSemanticsNodes().isNotEmpty() ||
+                    composeRule.onAllNodes(hasContentDescription(teks))
+                        .fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: Throwable) {
+            throw AssertionError("Menunggu teks tidak muncul: $teks", e)
         }
         composeRule.waitForIdle()
     }
