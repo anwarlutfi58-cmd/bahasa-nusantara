@@ -38,17 +38,45 @@ class NusantaraTampilanTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     private fun simpanTangkapanLayar(namaBerkas: String) {
+        // Tangkapan layar adalah bukti pendukung. Pemeriksaan label
+        // tetap wajib dan tidak ikut gugur bila render gagal.
+        val gambar: Bitmap? = try {
+            composeRule.onRoot().captureToImage().asAndroidBitmap()
+        } catch (e: Throwable) {
+            println("captureToImage gagal, mencoba gambar jendela: ${e.message}")
+            try {
+                val akar = composeRule.activity.window.decorView
+                val lebar = if (akar.width > 0) akar.width else 1080
+                val tinggi = if (akar.height > 0) akar.height else 1920
+                akar.measure(
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        lebar, android.view.View.MeasureSpec.EXACTLY
+                    ),
+                    android.view.View.MeasureSpec.makeMeasureSpec(
+                        tinggi, android.view.View.MeasureSpec.EXACTLY
+                    )
+                )
+                akar.layout(0, 0, lebar, tinggi)
+                val bitmap = Bitmap.createBitmap(
+                    lebar, tinggi, Bitmap.Config.ARGB_8888
+                )
+                akar.draw(android.graphics.Canvas(bitmap))
+                bitmap
+            } catch (e2: Throwable) {
+                println("Tangkapan layar gagal dibuat: ${e2.message}")
+                null
+            }
+        }
+        if (gambar == null) return
         try {
-            val gambar = composeRule.onRoot().captureToImage().asAndroidBitmap()
             val folder = File("build/tangkapan-layar")
             folder.mkdirs()
             FileOutputStream(File(folder, namaBerkas)).use { aliran ->
                 gambar.compress(Bitmap.CompressFormat.PNG, 100, aliran)
             }
-        } catch (e: Exception) {
-            // Tangkapan layar adalah bukti pendukung. Pemeriksaan
-            // label di bawah tetap wajib dan tidak ikut gugur.
-            println("Tangkapan layar gagal dibuat: ${e.message}")
+            println("Tangkapan layar tersimpan: $namaBerkas")
+        } catch (e: Throwable) {
+            println("Tangkapan layar gagal disimpan: ${e.message}")
         }
     }
 
