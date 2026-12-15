@@ -382,11 +382,11 @@ object ContohProgramBahasa {
                 selesai fungsi
                 fungsi bukaRincian
                     buka layar "Rincian Pengaturan"
-                    ucapkan "Rincian pengaturan terbuka"
+                    ucapkan "Sudah pindah ke layar kedua"
                 selesai fungsi
                 fungsi kembaliKePengaturan
                     tutup layar
-                    ucapkan "Kembali ke pengaturan suara"
+                    ucapkan "Sudah kembali ke layar pertama"
                 selesai fungsi
             """.trimIndent(),
             keluaranDiharapkan = emptyList(),
