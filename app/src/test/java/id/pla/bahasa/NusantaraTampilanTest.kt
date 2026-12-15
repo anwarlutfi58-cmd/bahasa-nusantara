@@ -229,6 +229,9 @@ class NusantaraTampilanTest {
         composeRule.onNodeWithContentDescription("Nasi ayam, Rp15.000")
             .performClick()
         tungguTeks("Menu dipilih: Nasi ayam")
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Dipilih Nasi ayam"))
+        composeRule.waitForIdle()
         assertEquals(
             1,
             composeRule.onAllNodesWithText("Dipilih Nasi ayam")
@@ -307,6 +310,9 @@ class NusantaraTampilanTest {
         composeRule.onNodeWithContentDescription("Cek Uang, Kenali pecahan uang")
             .performClick()
         tungguTeks("Cek Uang siap dibuka")
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Menu Cek Uang dipilih"))
+        composeRule.waitForIdle()
         assertEquals(
             1,
             composeRule.onAllNodesWithText("Menu Cek Uang dipilih")

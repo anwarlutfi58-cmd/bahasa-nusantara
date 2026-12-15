@@ -596,6 +596,19 @@ class MainActivity : ComponentActivity() {
             val barisTombolPertama = layarNusantara.unsur
                 .filterIsInstance<TombolNusantara>()
                 .firstOrNull()?.baris
+            // Pengumuman hasil ketukan selalu terpasang di atas
+            // daftar supaya pembaca layar mendengarnya satu kali
+            // tanpa harus menggulir ke bawah.
+            Column(
+                modifier = Modifier.padding(
+                    horizontal = PlaSpacing.screenMargin
+                )
+            ) {
+                if (sedangJalan) {
+                    PlaLoading("Program berjalan")
+                }
+                PlaLiveStatus(status, isError = statusSalah)
+            }
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = PlaSpacing.screenMargin)
@@ -613,10 +626,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 item {
-                    if (sedangJalan) {
-                        PlaLoading("Program berjalan")
-                    }
-                    PlaLiveStatus(status, isError = statusSalah)
                     Spacer(Modifier.height(PlaSpacing.l))
                 }
             }
