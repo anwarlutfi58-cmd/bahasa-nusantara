@@ -170,9 +170,13 @@ class NusantaraTampilanTest {
     }
 
     private fun tungguTeks(teks: String) {
+        // Pengumuman status hidup terbaca sebagai keterangan isi,
+        // tulisan biasa terbaca sebagai teks; keduanya diterima.
         composeRule.waitUntil(timeoutMillis = 10_000) {
             composeRule.onAllNodesWithText(teks)
-                .fetchSemanticsNodes().isNotEmpty()
+                .fetchSemanticsNodes().isNotEmpty() ||
+                composeRule.onAllNodes(hasContentDescription(teks))
+                    .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
     }
