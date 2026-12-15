@@ -993,7 +993,7 @@ class MainActivity : ComponentActivity() {
                     """.trimIndent()
                 )
                 JudulBantuan("Layar tampilan")
-                TeksBantuan("Kata tampilan membuat layar sungguhan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, daftar menu dari data, isian, centang, pilih satu, dan tombol. Satu program boleh punya banyak layar; pindah dengan buka layar dan kembali dengan tutup layar. Contohnya ada di Program contoh urutan terakhir: Belanja dinamis dan Pengaturan dua layar. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
+                TeksBantuan("Kata tampilan membuat layar sungguhan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, daftar menu dari data, isian, centang, pilih satu, dan tombol. Satu program boleh punya banyak layar; pindah dengan buka layar dan kembali dengan tutup layar. Contohnya Belanja dinamis dan Pengaturan dua layar di Program contoh. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
                 KotakKode(
                     """
                     buat pilihan sama dengan "belum dipilih"
