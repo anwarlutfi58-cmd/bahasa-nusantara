@@ -126,9 +126,15 @@ class NusantaraTampilanTest {
             .fetchSemanticsNodes()
         assertTrue("harus ada simpul bisa diklik", simpulKlik.isNotEmpty())
         for (simpul in simpulKlik) {
-            val label = simpul.config.getOrElse(
+            // Label yang didengar TalkBack bisa berupa keterangan
+            // isi (baris menu) atau teks tombol itu sendiri.
+            val keteranganIsi = simpul.config.getOrElse(
                 SemanticsProperties.ContentDescription
-            ) { emptyList() }.joinToString(" ")
+            ) { emptyList() }
+            val teksSimpul = simpul.config.getOrElse(
+                SemanticsProperties.Text
+            ) { emptyList() }.map { it.text }
+            val label = (keteranganIsi + teksSimpul).joinToString(" ")
             assertTrue("simpul bisa diklik wajib berlabel", label.isNotBlank())
             assertFalse(
                 "label tidak boleh berisi kata emoji: $label",
