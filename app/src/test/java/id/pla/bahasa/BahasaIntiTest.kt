@@ -20,8 +20,8 @@ class BahasaIntiTest {
     }
 
     @Test
-    fun sepuluhProgramContohBerjalanPersis() {
-        assertEquals(10, ContohProgramBahasa.semua.size)
+    fun duaBelasProgramContohBerjalanPersis() {
+        assertEquals(12, ContohProgramBahasa.semua.size)
         ContohProgramBahasa.semua.forEach { contoh ->
             val host = BahasaHostSederhana(
                 masukan = contoh.masukanUji,

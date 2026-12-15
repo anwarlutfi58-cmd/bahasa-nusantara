@@ -132,4 +132,33 @@ class NusantaraTampilanTest {
 
         simpanTangkapanLayar("bantuan-nusantara.png")
     }
+
+    @Test
+    fun editorProfesionalLabelSatuKali() {
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("Tulis program, Editor dan jalankan")
+            .performClick()
+        composeRule.waitForIdle()
+
+        for (label in listOf(
+            "Posisi kursor",
+            "Jalankan program",
+            "Periksa program",
+            "Dengarkan program",
+            "Sisipkan kata kunci"
+        )) {
+            assertEquals(
+                "label $label harus tampil satu kali",
+                1,
+                composeRule.onAllNodesWithText(label).fetchSemanticsNodes().size
+            )
+        }
+        assertEquals(
+            0,
+            composeRule.onAllNodesWithText("PLA Bahasa", substring = true)
+                .fetchSemanticsNodes().size
+        )
+
+        simpanTangkapanLayar("editor-nusantara.png")
+    }
 }

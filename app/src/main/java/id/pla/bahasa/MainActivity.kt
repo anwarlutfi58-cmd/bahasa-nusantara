@@ -32,6 +32,11 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -87,7 +92,10 @@ class MainActivity : ComponentActivity() {
     )
 
     private var layar by mutableStateOf<Layar>(Layar.Beranda)
-    private var kodeEditor by mutableStateOf("")
+    private var isiEditor by mutableStateOf(TextFieldValue(""))
+    private val kodeEditor: String get() = isiEditor.text
+    private var ukuranHurufKode by mutableStateOf(17)
+    private var dialogKataKunci by mutableStateOf(false)
     private var sedangJalan by mutableStateOf(false)
     private var status by mutableStateOf<String?>(null)
     private var statusSalah by mutableStateOf(false)
@@ -102,9 +110,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        kodeEditor = getSharedPreferences(PREFS, MODE_PRIVATE)
+        val draf = getSharedPreferences(PREFS, MODE_PRIVATE)
             .getString(KUNCI_DRAF, null)
             ?: ContohProgramBahasa.semua.first().kode
+        isiEditor = TextFieldValue(draf, TextRange(draf.length))
+        ukuranHurufKode = getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getInt(KUNCI_UKURAN_HURUF, 17)
         siapkanSuara()
 
         setContent {
@@ -127,6 +138,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     DialogMasukan()
+                    DialogSisipKataKunci()
                 }
             }
         }
@@ -166,7 +178,7 @@ class MainActivity : ComponentActivity() {
                     PlaMenuRow(
                         icon = PlaIcons.Apps,
                         title = "Program contoh",
-                        subtitle = "10 program siap jalan",
+                        subtitle = "12 program siap jalan",
                         onClickLabel = "Buka Program contoh"
                     ) { layar = Layar.DaftarContoh }
                     PlaHairline()
@@ -283,9 +295,18 @@ class MainActivity : ComponentActivity() {
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = PlaSpacing.screenMargin)
             ) {
+                val jumlahBaris = kodeEditor.count { it == '\n' } + 1
+                val posisiKursor = isiEditor.selection.start
+                    .coerceIn(0, kodeEditor.length)
+                val barisKursor = kodeEditor.substring(0, posisiKursor)
+                    .count { it == '\n' } + 1
+                PlaInfoRow("Posisi kursor", "Baris $barisKursor dari $jumlahBaris")
                 OutlinedTextField(
-                    value = kodeEditor,
-                    onValueChange = { ubahKodeEditor(it) },
+                    value = isiEditor,
+                    onValueChange = { nilai ->
+                        isiEditor = nilai
+                        simpanDraf(nilai.text)
+                    },
                     label = { Text("Isi program") },
                     placeholder = { Text("ucapkan \"Halo\"") },
                     supportingText = { Text("Satu perintah satu baris") },
@@ -294,7 +315,9 @@ class MainActivity : ComponentActivity() {
                         .heightIn(min = 280.dp)
                         .semantics { contentDescription = "Isi program" },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        fontFamily = FontFamily.Monospace
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = ukuranHurufKode.sp,
+                        lineHeight = (ukuranHurufKode + 7).sp
                     ),
                     minLines = 10
                 )
@@ -304,6 +327,32 @@ class MainActivity : ComponentActivity() {
                     icon = PlaIcons.Check,
                     enabled = !sedangJalan && kodeEditor.isNotBlank(),
                     onClick = { jalankanProgram(kodeEditor, "Program Bos") }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Periksa program",
+                    icon = PlaIcons.Search,
+                    enabled = !sedangJalan && kodeEditor.isNotBlank(),
+                    onClick = { periksaProgram() }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Dengarkan program",
+                    icon = PlaIcons.Open,
+                    enabled = kodeEditor.isNotBlank(),
+                    onClick = { dengarkanProgram() }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Sisipkan kata kunci",
+                    icon = PlaIcons.Apps,
+                    onClick = { dialogKataKunci = true }
+                )
+                Spacer(Modifier.height(PlaSpacing.s))
+                PlaSecondaryButton(
+                    text = "Ukuran huruf kode: ${namaUkuranHuruf()}",
+                    icon = PlaIcons.Refresh,
+                    onClick = { gantiUkuranHuruf() }
                 )
                 Spacer(Modifier.height(PlaSpacing.s))
                 PlaSecondaryButton(
@@ -327,6 +376,101 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.height(PlaSpacing.l))
             }
         }
+    }
+
+    private fun namaUkuranHuruf(): String = when (ukuranHurufKode) {
+        14 -> "Kecil"
+        20 -> "Besar"
+        else -> "Sedang"
+    }
+
+    private fun gantiUkuranHuruf() {
+        ukuranHurufKode = when (ukuranHurufKode) {
+            14 -> 17
+            17 -> 20
+            else -> 14
+        }
+        getSharedPreferences(PREFS, MODE_PRIVATE)
+            .edit()
+            .putInt(KUNCI_UKURAN_HURUF, ukuranHurufKode)
+            .apply()
+        umumkanStatus("Ukuran huruf kode ${namaUkuranHuruf()}", salah = false)
+    }
+
+    /** Memeriksa tulisan program tanpa menjalankannya. */
+    private fun periksaProgram() {
+        try {
+            Bahasa.periksa(kodeEditor)
+            val pesan = "Program benar. Siap dijalankan."
+            umumkanStatus(pesan, salah = false)
+            bicarakan(pesan, potongAntrean = true)
+        } catch (e: BahasaError) {
+            val pesan = e.message ?: "Program belum benar"
+            umumkanStatus(pesan, salah = true)
+            bicarakan(pesan, potongAntrean = true)
+        }
+    }
+
+    /** Membacakan program baris demi baris dengan nomor barisnya. */
+    private fun dengarkanProgram() {
+        val baris = kodeEditor.lines()
+        bicarakan(
+            "Program ${baris.size} baris. " +
+                baris.mapIndexed { nomor, isi ->
+                    "Baris ${nomor + 1}: ${isi.trim().ifBlank { "kosong" }}."
+                }.joinToString(" "),
+            potongAntrean = true
+        )
+    }
+
+    /** Menyisipkan kata di posisi kursor editor. */
+    private fun sisipkanKata(kata: String) {
+        val teks = isiEditor.text
+        val awal = isiEditor.selection.start.coerceIn(0, teks.length)
+        val akhir = isiEditor.selection.end.coerceIn(awal, teks.length)
+        val sebelum = teks.substring(0, awal)
+        val sesudah = teks.substring(akhir)
+        val awalan = if (sebelum.isEmpty() || sebelum.endsWith(" ") ||
+            sebelum.endsWith("\n")
+        ) "" else " "
+        val sisipan = "$awalan$kata "
+        val baru = sebelum + sisipan + sesudah
+        isiEditor = TextFieldValue(
+            baru,
+            TextRange(sebelum.length + sisipan.length)
+        )
+        simpanDraf(baru)
+        umumkanStatus("Kata $kata disisipkan di editor", salah = false)
+    }
+
+    @Composable
+    private fun DialogSisipKataKunci() {
+        if (!dialogKataKunci) return
+        AlertDialog(
+            onDismissRequest = { dialogKataKunci = false },
+            title = { Text("Sisipkan kata kunci") },
+            text = {
+                LazyColumn {
+                    items(ARTI_KATA_KUNCI) { (kata, arti) ->
+                        PlaMenuRow(
+                            icon = PlaIcons.Open,
+                            title = kata,
+                            subtitle = arti,
+                            onClickLabel = "Sisipkan kata $kata"
+                        ) {
+                            dialogKataKunci = false
+                            sisipkanKata(kata)
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { dialogKataKunci = false }) {
+                    Text("Tutup")
+                }
+            }
+        )
     }
 
     @Composable
@@ -359,6 +503,27 @@ class MainActivity : ComponentActivity() {
                 )
                 PlaHairline(insetStart = false)
             }
+        }
+        if (keluaran.isNotEmpty()) {
+            val papanKlip = LocalClipboardManager.current
+            Spacer(Modifier.height(PlaSpacing.s))
+            PlaSecondaryButton(
+                text = "Salin keluaran",
+                icon = PlaIcons.FileApk,
+                onClick = {
+                    papanKlip.setText(AnnotatedString(keluaran.joinToString("\n")))
+                    umumkanStatus("Keluaran disalin", salah = false)
+                }
+            )
+            Spacer(Modifier.height(PlaSpacing.s))
+            PlaSecondaryButton(
+                text = "Bersihkan keluaran",
+                icon = PlaIcons.Trash,
+                onClick = {
+                    keluaran.clear()
+                    umumkanStatus("Keluaran dibersihkan", salah = false)
+                }
+            )
         }
         PlaLiveStatus(status, isError = statusSalah)
     }
@@ -393,13 +558,21 @@ class MainActivity : ComponentActivity() {
             ) {
                 item {
                     Text(
-                        "Aturan 0.1 memakai 24 kata kunci",
+                        "Aturan 0.1 memakai 24 kata kunci. Ketuk kata untuk menyisipkannya ke editor.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 items(ARTI_KATA_KUNCI) { (kata, arti) ->
-                    PlaInfoRow(kata, arti)
+                    PlaMenuRow(
+                        icon = PlaIcons.Open,
+                        title = kata,
+                        subtitle = arti,
+                        onClickLabel = "Sisipkan kata $kata ke editor"
+                    ) {
+                        sisipkanKata(kata)
+                        layar = Layar.Editor
+                    }
                     PlaHairline(insetStart = false)
                 }
                 item {
@@ -434,7 +607,7 @@ class MainActivity : ComponentActivity() {
                 JudulBantuan("Mencoba contoh")
                 TeksBantuan("Buka Program contoh, pilih satu, lalu ketuk Jalankan program. Keluarannya tampil dan dibacakan.")
                 JudulBantuan("Menulis program")
-                TeksBantuan("Satu perintah satu baris. Blok ditutup selesai jika, selesai ulangi, atau selesai fungsi.")
+                TeksBantuan("Satu perintah satu baris. Blok ditutup selesai jika, selesai ulangi, atau selesai fungsi. Di editor ada Periksa program untuk memeriksa tanpa menjalankan, Dengarkan program untuk mendengar baris demi baris, dan Sisipkan kata kunci supaya tidak perlu mengetik kata yang panjang.")
                 JudulBantuan("Contoh pendek")
                 KotakKode(
                     """
@@ -505,7 +678,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun ubahKodeEditor(kode: String) {
-        kodeEditor = kode
+        isiEditor = TextFieldValue(kode, TextRange(kode.length))
+        simpanDraf(kode)
+    }
+
+    private fun simpanDraf(kode: String) {
         getSharedPreferences(PREFS, MODE_PRIVATE)
             .edit()
             .putString(KUNCI_DRAF, kode)
@@ -666,6 +843,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val PREFS = "pla_bahasa"
         private const val KUNCI_DRAF = "draf_program"
+        private const val KUNCI_UKURAN_HURUF = "ukuran_huruf_kode"
 
         private val ARTI_KATA_KUNCI = listOf(
             "buat" to "Membuat atau mengubah nilai",

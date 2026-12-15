@@ -6,7 +6,7 @@ dengan nama resmi yang diputuskan Bos rasa pada 15 Desember 2026.
 - Satu bahasa untuk tampilan dan perintah, menggantikan XML dan Java
 - Aturan bahasa 0.1 dengan 24 kata kunci Indonesia
 - Penafsir buatan sendiri di dalam aplikasi
-- 10 program contoh siap jalan
+- 12 program contoh siap jalan
 - Editor untuk menulis dan menjalankan program
 - Keluaran ditampilkan dan dibacakan
 - Perintah tanya membuka kotak jawaban

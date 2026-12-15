@@ -1,7 +1,7 @@
 package id.pla.bahasa
 
 /**
- * Sepuluh program contoh Bahasa Nusantara aturan 0.1.
+ * Dua belas program contoh Bahasa Nusantara aturan 0.1.
  *
  * Contoh ini bukan hiasan: uji otomatis menjalankan semuanya dan
  * memeriksa keluarannya persis. Bos bisa membuka, mendengar,
@@ -214,6 +214,40 @@ object ContohProgramBahasa {
                 "Halo, Rasa. Selamat belajar Bahasa Nusantara"
             ),
             masukanUji = listOf("Rasa")
+        ),
+        ContohProgram(
+            judul = "Menu warung",
+            keterangan = "Daftar menu bernomor",
+            kode = """
+                buat menu sama dengan daftar "Nasi", "Ayam", "Teh"
+                buat nomor sama dengan 1
+                untuk setiap isi dalam menu
+                    ucapkan "Menu " tambah nomor tambah ": " tambah isi
+                    buat nomor sama dengan nomor tambah 1
+                selesai ulangi
+                ucapkan "Silakan pilih nomor menu"
+            """.trimIndent(),
+            keluaranDiharapkan = listOf(
+                "Menu 1: Nasi",
+                "Menu 2: Ayam",
+                "Menu 3: Teh",
+                "Silakan pilih nomor menu"
+            )
+        ),
+        ContohProgram(
+            judul = "Nilai tertinggi",
+            keterangan = "Mencari nilai paling besar",
+            kode = """
+                buat nilai sama dengan daftar 70, 85, 60, 92
+                buat tertinggi sama dengan ambil nilai 1
+                untuk setiap isi dalam nilai
+                    jika isi lebih dari tertinggi
+                        buat tertinggi sama dengan isi
+                    selesai jika
+                selesai ulangi
+                ucapkan "Nilai tertinggi " tambah tertinggi
+            """.trimIndent(),
+            keluaranDiharapkan = listOf("Nilai tertinggi 92")
         )
     )
 }

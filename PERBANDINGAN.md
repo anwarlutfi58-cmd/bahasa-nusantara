@@ -194,8 +194,8 @@ Sudah ada dan hijau di CI:
   penutup blok bernama, pesan kesalahan Bahasa Indonesia.
 - Nilai angka, teks, benar salah, kosong, daftar, dan fungsi,
   termasuk fungsi memanggil dirinya sendiri.
-- 17 uji mesin bahasa dan 6 uji akses lolos, termasuk 10
-  program contoh dengan keluaran persis.
+- 17 uji mesin bahasa dan 8 uji akses dan tampilan lolos,
+  termasuk 12 program contoh dengan keluaran persis.
 - Keamanan jalan sejak awal: batas langkah, batas kedalaman
   panggilan, batas waktu, tombol hentikan, tanpa izin
   internet.

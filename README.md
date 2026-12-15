@@ -41,7 +41,7 @@ tetap ongkir sama dengan 2000
 ucapkan hitungTotal harga ongkir
 ```
 
-Aplikasi uji Nusantara menyediakan 10 program contoh, editor,
+Aplikasi uji Nusantara menyediakan 12 program contoh, editor,
 daftar kata kunci, bantuan, keluaran yang ditampilkan dan
 dibacakan, serta dialog untuk perintah `tanya`.
 
