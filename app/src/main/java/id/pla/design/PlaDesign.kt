@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -674,7 +675,11 @@ fun PlaMenuRow(
             )
         }
         Spacer(Modifier.width(PlaSpacing.m))
-        Column(modifier = Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .clearAndSetSemantics {}
+        ) {
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
@@ -927,13 +932,19 @@ fun PlaCheckRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Un
             .fillMaxWidth()
             .heightIn(min = PlaSpacing.menuRow)
             .toggleable(value = checked, role = Role.Checkbox) { onCheckedChange(it) }
-            .semantics(mergeDescendants = true) {}
+            .semantics(mergeDescendants = true) { contentDescription = text }
             .padding(vertical = PlaSpacing.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
         Spacer(Modifier.width(PlaSpacing.s))
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .weight(1f)
+                .clearAndSetSemantics {}
+        )
     }
 }
 
@@ -949,12 +960,18 @@ fun PlaChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = PlaSpacing.menuRow)
             .selectable(selected = selected, role = Role.RadioButton) { onClick() }
-            .semantics(mergeDescendants = true) {}
+            .semantics(mergeDescendants = true) { contentDescription = text }
             .padding(vertical = PlaSpacing.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(selected = selected, onClick = null)
         Spacer(Modifier.width(PlaSpacing.s))
-        Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier
+                .weight(1f)
+                .clearAndSetSemantics {}
+        )
     }
 }
