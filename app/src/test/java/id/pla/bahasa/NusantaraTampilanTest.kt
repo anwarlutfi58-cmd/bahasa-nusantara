@@ -391,25 +391,19 @@ class NusantaraTampilanTest {
             assertEquals(
                 "label $label harus tampil satu kali",
                 1,
-                composeRule.onAllNodes(hasContentDescription(label))
-                    .fetchSemanticsNodes().size +
-                    if (label == "Ukuran suara") {
-                        composeRule.onAllNodesWithText(label)
-                            .fetchSemanticsNodes().size
-                    } else {
-                        0
-                    }
+                composeRule.onAllNodesWithText(label)
+                    .fetchSemanticsNodes().size
             )
         }
         periksaLabelKlikBersih()
         simpanTangkapanLayar("layar-pengaturan-dua-layar.png")
 
         // Matikan centang, pilih Besar, simpan: program membacanya.
-        composeRule.onNodeWithContentDescription("Suara aktif").performClick()
+        composeRule.onAllNodesWithText("Suara aktif")[0].performClick()
         composeRule.onNode(hasScrollAction())
-            .performScrollToNode(hasContentDescription("Besar"))
+            .performScrollToNode(hasText("Besar"))
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Besar").performClick()
+        composeRule.onAllNodesWithText("Besar")[0].performClick()
         composeRule.onNode(hasScrollAction())
             .performScrollToNode(hasText("Simpan pengaturan"))
         composeRule.waitForIdle()

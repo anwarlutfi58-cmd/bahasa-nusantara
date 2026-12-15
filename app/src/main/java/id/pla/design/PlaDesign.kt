@@ -927,7 +927,7 @@ fun PlaCheckRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Un
             .fillMaxWidth()
             .heightIn(min = PlaSpacing.menuRow)
             .toggleable(value = checked, role = Role.Checkbox) { onCheckedChange(it) }
-            .semantics(mergeDescendants = true) { contentDescription = text }
+            .semantics(mergeDescendants = true) {}
             .padding(vertical = PlaSpacing.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -949,7 +949,7 @@ fun PlaChoiceRow(text: String, selected: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = PlaSpacing.menuRow)
             .selectable(selected = selected, role = Role.RadioButton) { onClick() }
-            .semantics(mergeDescendants = true) { contentDescription = text }
+            .semantics(mergeDescendants = true) {}
             .padding(vertical = PlaSpacing.s),
         verticalAlignment = Alignment.CenterVertically
     ) {
