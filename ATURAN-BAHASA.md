@@ -1,9 +1,10 @@
-# Aturan Bahasa Nusantara 0.1
+# Aturan Bahasa Nusantara 0.2
 
 Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
-15 Desember 2026. Dokumen ini membekukan aturan tahap pertama
+15 Desember 2026. Dokumen ini membekukan aturan tahap kata tampilan
 supaya program contoh, penafsir, dan uji otomatis memakai aturan
-yang sama.
+yang sama. Aturan 0.2 menambah kata tampilan deklaratif di atas
+kata perintah aturan 0.1.
 
 ## Aturan tetap Bos rasa
 
@@ -25,21 +26,27 @@ yang sama.
 ## Prinsip
 
 1. Kata, bukan simbol, untuk struktur dan operator.
-2. Satu perintah satu baris.
+2. Satu perintah satu baris, dan satu baris satu unsur tampilan.
 3. Blok ditutup penutup bernama: `selesai jika`, `selesai ulangi`,
-   atau `selesai fungsi`.
+   `selesai fungsi`, atau `selesai layar`.
 4. Indentasi hanya membantu mata; artinya tidak bergantung spasi.
 5. Tanpa titik koma.
 6. Kesalahan berbahasa Indonesia, menyebut baris dan perbaikan.
 
 ## Kata kunci
 
-Aturan 0.1 memakai 24 kata kunci sintaks:
+Aturan 0.2 memakai 32 kata kunci sintaks. Dua puluh empat kata
+perintah aturan 0.1:
 
 `buat`, `tetap`, `jika`, `kalau tidak`, `selesai`, `ulangi`, `kali`,
 `selama`, `untuk setiap`, `dalam`, `fungsi`, `kembali`, `ucapkan`,
 `tanya`, `dan`, `atau`, `bukan`, `tambah`, `kurang`, `bagi`,
 `sama dengan`, `lebih dari`, `kurang dari`, `daftar`.
+
+Delapan kata tampilan dan peristiwa aturan 0.2:
+
+`layar`, `judul`, `tulisan`, `baris menu`, `isian`, `tombol`,
+`ketuk`, `ubah`.
 
 Frasa seperti `kalau tidak` dan `sama dengan` adalah satu kata kunci
 utuh. Nilai bawaan `benar`, `salah`, dan `kosong` selalu tersedia.
@@ -164,6 +171,89 @@ Sisa pembagian memakai fungsi `sisaBagi`.
 - `akar nilai`
 - `pangkat nilai pangkat`
 
+## Layar tampilan
+
+Blok `layar` dibuka judul layarnya dan ditutup `selesai layar`.
+Satu baris di dalamnya adalah satu unsur. Satu program memakai
+satu layar pada aturan 0.2, dan layar hanya ditulis di tingkat
+atas program.
+
+```text
+buat pilihan sama dengan "belum dipilih"
+buat statusPesanan sama dengan "Belum ada pesanan"
+layar "Warung Nusantara"
+judul "Menu hari ini"
+tulisan "Pilih menu, lalu isi nama pembeli."
+baris menu "Nasi ayam" "Rp15.000" ketuk pilihMenu
+baris menu "Teh manis" "Rp5.000" ketuk pilihMenu
+isian namaPembeli "Nama pembeli"
+tulisan statusPesanan
+tombol "Pesan sekarang" ketuk pesanSekarang
+selesai layar
+fungsi pilihMenu menuDipilih
+    ubah pilihan sama dengan menuDipilih
+    ubah statusPesanan sama dengan "Dipilih " tambah menuDipilih
+    ucapkan "Menu dipilih: " tambah menuDipilih
+selesai fungsi
+fungsi pesanSekarang
+    ucapkan "Pesanan diterima untuk " tambah namaPembeli
+selesai fungsi
+```
+
+Unsur layar:
+
+- `judul` adalah judul kelompok, dibaca pembaca layar sebagai
+  judul. Isinya teks tetap atau nama nilai keadaan.
+- `tulisan` adalah tulisan penjelasan. Isinya teks tetap atau
+  nama nilai keadaan; bila nama nilai, tulisan di layar berubah
+  mengikuti nilai itu sesudah setiap ketukan.
+- `baris menu` adalah baris menu seragam: judul, keterangan
+  pilihan, lalu `ketuk` dan nama fungsi penangan. Keterangan
+  boleh teks tetap atau nama nilai keadaan.
+- `isian` adalah isian teks terikat nama nilai, dengan label
+  tetap dan nilai awal pilihan. Ketikan pengguna dibaca program
+  dari nama nilai itu.
+- `tombol` adalah tombol berlabel tetap, lalu `ketuk` dan nama
+  fungsi penangan.
+
+Peristiwa `ketuk` wajib pada tombol dan baris menu, supaya
+ketukan tidak diam. Fungsi penangan boleh tanpa masukan, atau
+satu masukan berisi judul unsur yang diketuk. Pengumuman
+`ucapkan` dari penangan ditampilkan dan dibacakan satu kali.
+
+Perintah `ubah` mengubah nilai yang sudah ada, termasuk nilai
+keadaan layar dari dalam fungsi penangan:
+
+```text
+ubah pilihan sama dengan "Nasi ayam"
+```
+
+`ubah` berbeda dari `buat`: `buat` di dalam fungsi membuat nilai
+lokal fungsi, sedangkan `ubah` mengubah nilai keadaan yang sudah
+dibuat. Nilai `tetap` tidak bisa diubah dengan `ubah`.
+
+## Keamanan tampilan
+
+Aturan tampilan tetap Bos rasa menjadi hukum bahasa. Pemeriksa
+menolak program sebelum layar dibuka bila:
+
+- label unsur kosong atau terlalu panjang;
+- label sama dengan judul layar atau label unsur lain, sehingga
+  nama terbaca dobel;
+- label mengandung emoji atau kata yang terbaca dua kali;
+- keterangan baris menu sama dengan judul barisnya;
+- tombol atau baris menu tanpa `ketuk`;
+- fungsi penangan ketuk belum dibuat atau masukannya lebih
+  dari satu;
+- unsur ditulis di luar layar, atau program punya dua layar;
+- nama isian dipakai dua kali, sama dengan nama bawaan, atau
+  sama dengan nilai yang dibuat dengan `buat`;
+- layar kosong atau unsurnya melewati batas aman 200 unsur.
+
+Pesan penolakannya berbahasa Indonesia, menyebut baris, dan
+menyebut perbaikannya. Periksa program ikut memeriksa kata
+tampilan tanpa menjalankan program.
+
 ## Catatan
 
 Baris yang diawali `catatan` adalah penjelasan dan tidak dijalankan.
@@ -176,5 +266,8 @@ ucapkan "Halo"
 ## Keamanan jalan
 
 Penafsir membatasi jumlah langkah, kedalaman panggilan fungsi, dan
-waktu jalan. Pengulangan tanpa akhir dihentikan dengan pesan
-berbahasa Indonesia. Aplikasi juga menyediakan tombol hentikan.
+waktu jalan, termasuk pada setiap peristiwa ketuk. Pengulangan
+tanpa akhir dihentikan dengan pesan berbahasa Indonesia.
+Aplikasi juga menyediakan tombol hentikan. Layar dibatasi 200
+unsur dan label dibatasi panjangnya, supaya program tampilan
+tidak bisa membuat layar yang tidak terbaca.

@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
         data object DaftarContoh : Layar
         data class DetailContoh(val nomor: Int) : Layar
         data object Editor : Layar
+        data object LayarProgram : Layar
         data object KataKunci : Layar
         data object Bantuan : Layar
     }
@@ -102,6 +104,10 @@ class MainActivity : ComponentActivity() {
     private var permintaanMasukan by mutableStateOf<PermintaanMasukan?>(null)
     private var jawabanMasukan by mutableStateOf("")
     private val keluaran = mutableStateListOf<String>()
+    private var sesiProgram by mutableStateOf<SesiNusantara?>(null)
+    private var asalLayarProgram by mutableStateOf<Layar>(Layar.Beranda)
+    private val nilaiIsianLayar = mutableStateMapOf<String, String>()
+    private var penyegarLayar by mutableStateOf(0)
 
     private var mesinSuara: TextToSpeech? = null
     private var suaraSiap = false
@@ -132,6 +138,7 @@ class MainActivity : ComponentActivity() {
                                 Layar.DaftarContoh -> LayarDaftarContoh()
                                 is Layar.DetailContoh -> LayarDetailContoh(layarSekarang.nomor)
                                 Layar.Editor -> LayarEditor()
+                                Layar.LayarProgram -> LayarProgramNusantara()
                                 Layar.KataKunci -> LayarKataKunci()
                                 Layar.Bantuan -> LayarBantuan()
                             }
@@ -157,6 +164,7 @@ class MainActivity : ComponentActivity() {
         Layar.DaftarContoh -> "Program contoh"
         is Layar.DetailContoh -> ContohProgramBahasa.semua[layar.nomor].judul
         Layar.Editor -> "Tulis program"
+        Layar.LayarProgram -> sesiProgram?.layar?.judul ?: "Layar program"
         Layar.KataKunci -> "Kata kunci"
         Layar.Bantuan -> "Bantuan"
     }
@@ -178,7 +186,7 @@ class MainActivity : ComponentActivity() {
                     PlaMenuRow(
                         icon = PlaIcons.Apps,
                         title = "Program contoh",
-                        subtitle = "12 program siap jalan",
+                        subtitle = "${ContohProgramBahasa.semua.size} program siap jalan",
                         onClickLabel = "Buka Program contoh"
                     ) { layar = Layar.DaftarContoh }
                     PlaHairline()
@@ -196,7 +204,7 @@ class MainActivity : ComponentActivity() {
                     PlaMenuRow(
                         icon = PlaIcons.Search,
                         title = "Kata kunci",
-                        subtitle = "24 kata aturan 0.1",
+                        subtitle = "${ARTI_KATA_KUNCI.size} kata aturan ${BahasaSpesifikasi.VERSI_ATURAN}",
                         onClickLabel = "Buka Kata kunci"
                     ) { layar = Layar.KataKunci }
                     PlaHairline()
@@ -211,7 +219,7 @@ class MainActivity : ComponentActivity() {
                 }
                 item {
                     PlaSectionTitle("Keadaan")
-                    PlaInfoRow("Aturan bahasa", "Versi 0.1")
+                    PlaInfoRow("Aturan bahasa", "Versi ${BahasaSpesifikasi.VERSI_ATURAN}")
                     PlaInfoRow("Versi aplikasi", versiAplikasi())
                     PlaInfoRow("Internet", "Tidak perlu")
                     PlaLiveStatus(status, isError = statusSalah)
@@ -266,7 +274,7 @@ class MainActivity : ComponentActivity() {
                     text = "Jalankan program",
                     icon = PlaIcons.Check,
                     enabled = !sedangJalan,
-                    onClick = { jalankanProgram(contoh.kode, contoh.judul) }
+                    onClick = { jalankanProgram(contoh.kode, contoh.judul, Layar.DetailContoh(nomor)) }
                 )
                 Spacer(Modifier.height(PlaSpacing.s))
                 PlaSecondaryButton(
@@ -326,7 +334,7 @@ class MainActivity : ComponentActivity() {
                     text = "Jalankan program",
                     icon = PlaIcons.Check,
                     enabled = !sedangJalan && kodeEditor.isNotBlank(),
-                    onClick = { jalankanProgram(kodeEditor, "Program Bos") }
+                    onClick = { jalankanProgram(kodeEditor, "Program Bos", Layar.Editor) }
                 )
                 Spacer(Modifier.height(PlaSpacing.s))
                 PlaSecondaryButton(
@@ -547,6 +555,247 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Layar nyata hasil kata tampilan Nusantara. Setiap unsur
+     * program menjadi satu unsur antarmuka PLA yang seragam:
+     * baris menu satu perhentian pembaca layar, tombol berlabel
+     * satu kali, isian berlabel satu kali, judul sebagai judul.
+     * Judul layar hanya tampil di bilah atas, tidak diulang di
+     * isi layar. Hasil ketukan diumumkan satu kali lewat status
+     * dan suara, dan tulisan keadaan dibaca ulang dari sesi.
+     */
+    @Composable
+    private fun LayarProgramNusantara() {
+        val sesi = sesiProgram
+        val layarNusantara = sesi?.layar
+        BackHandler { layar = asalLayarProgram }
+        Column(modifier = Modifier.fillMaxSize()) {
+            PlaTopBar(
+                title = layarNusantara?.judul ?: "Layar program",
+                onBack = { layar = asalLayarProgram }
+            )
+            if (sesi == null || layarNusantara == null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = PlaSpacing.screenMargin)
+                ) {
+                    Text(
+                        "Layar program belum dibuka",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Spacer(Modifier.height(PlaSpacing.m))
+                    PlaPrimaryButton(
+                        text = "Kembali",
+                        icon = PlaIcons.Check,
+                        onClick = { layar = asalLayarProgram }
+                    )
+                }
+                return@Column
+            }
+            val barisTombolPertama = layarNusantara.unsur
+                .filterIsInstance<TombolNusantara>()
+                .firstOrNull()?.baris
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = PlaSpacing.screenMargin)
+            ) {
+                itemsIndexed(layarNusantara.unsur) { nomor, unsur ->
+                    // Keadaan penyegar dibaca di dalam unsur supaya
+                    // tulisan keadaan digambar ulang sesudah ketukan,
+                    // tanpa mengganti kunci unsur dan menghilangkan
+                    // fokus pembaca layar dari isian.
+                    val penyegar = penyegarLayar
+                    key(unsur.baris) {
+                        if (penyegar < 0) return@key
+                        when (unsur) {
+                            is JudulNusantara -> Text(
+                                teksUnsur(sesi, unsur.namaNilai, unsur.teks, unsur.baris),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .padding(top = PlaSpacing.m, bottom = PlaSpacing.s)
+                                    .semantics { heading() }
+                            )
+                            is TulisanNusantara -> Text(
+                                teksUnsur(sesi, unsur.namaNilai, unsur.teks, unsur.baris),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(vertical = PlaSpacing.xs)
+                            )
+                            is BarisMenuNusantara -> {
+                                val keterangan = if (
+                                    unsur.keterangan == null && unsur.namaKeterangan == null
+                                ) {
+                                    null
+                                } else {
+                                    teksUnsur(
+                                        sesi,
+                                        unsur.namaKeterangan,
+                                        unsur.keterangan,
+                                        unsur.baris
+                                    )
+                                }
+                                PlaMenuRow(
+                                    icon = PlaIcons.Open,
+                                    title = unsur.judul,
+                                    subtitle = keterangan,
+                                    onClickLabel = "Pilih ${unsur.judul}"
+                                ) {
+                                    jalankanKetukan(
+                                        sesi,
+                                        unsur.penangan,
+                                        unsur.judul,
+                                        unsur.baris
+                                    )
+                                }
+                                if (nomor < layarNusantara.unsur.lastIndex) {
+                                    PlaHairline()
+                                }
+                            }
+                            is IsianNusantara -> {
+                                OutlinedTextField(
+                                    value = nilaiIsianLayar[unsur.nama]
+                                        ?: unsur.nilaiAwal,
+                                    onValueChange = { nilai ->
+                                        nilaiIsianLayar[unsur.nama] = nilai
+                                        sesi.ubahIsian(unsur.nama, nilai)
+                                    },
+                                    label = { Text(unsur.label) },
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = PlaSpacing.s)
+                                )
+                            }
+                            is TombolNusantara -> {
+                                Spacer(Modifier.height(PlaSpacing.s))
+                                if (unsur.baris == barisTombolPertama) {
+                                    PlaPrimaryButton(
+                                        text = unsur.label,
+                                        icon = PlaIcons.Check,
+                                        enabled = !sedangJalan,
+                                        onClick = {
+                                            jalankanKetukan(
+                                                sesi,
+                                                unsur.penangan,
+                                                unsur.label,
+                                                unsur.baris
+                                            )
+                                        }
+                                    )
+                                } else {
+                                    PlaSecondaryButton(
+                                        text = unsur.label,
+                                        icon = PlaIcons.Open,
+                                        enabled = !sedangJalan,
+                                        onClick = {
+                                            jalankanKetukan(
+                                                sesi,
+                                                unsur.penangan,
+                                                unsur.label,
+                                                unsur.baris
+                                            )
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
+                    if (sedangJalan) {
+                        PlaLoading("Program berjalan")
+                    }
+                    PlaLiveStatus(status, isError = statusSalah)
+                    Spacer(Modifier.height(PlaSpacing.l))
+                }
+            }
+        }
+    }
+
+    private fun teksUnsur(
+        sesi: SesiNusantara,
+        namaNilai: String?,
+        teksTetap: String?,
+        baris: Int
+    ): String {
+        return try {
+            sesi.teksDari(namaNilai, teksTetap, baris)
+        } catch (e: BahasaError) {
+            e.message ?: "Tulisan belum bisa dibaca"
+        }
+    }
+
+    /**
+     * Menjalankan penangan ketuk di benang program supaya perintah
+     * tanya tetap bisa membuka dialog. Pengumuman penangan masuk
+     * keluaran, dibacakan suara, dan status terakhir ditampilkan
+     * satu kali. Ketukan saat program berjalan tetap dijawab,
+     * tidak diam.
+     */
+    private fun jalankanKetukan(
+        sesi: SesiNusantara,
+        penangan: String,
+        argumen: String,
+        baris: Int
+    ) {
+        if (sedangJalan) {
+            umumkanStatus("Program masih berjalan", salah = false)
+            bicarakan("Program masih berjalan", potongAntrean = false)
+            return
+        }
+        sedangJalan = true
+        dibatalkan.set(false)
+        benangProgram = thread(name = "ketuk-nusantara", isDaemon = true) {
+            try {
+                val pengumuman = sesi.ketuk(penangan, argumen, baris)
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    sesi.layar?.unsur
+                        ?.filterIsInstance<IsianNusantara>()
+                        ?.forEach { isian ->
+                            nilaiIsianLayar[isian.nama] = sesi.nilaiIsian(isian.nama)
+                        }
+                    penyegarLayar++
+                    if (pengumuman.isEmpty()) {
+                        umumkanStatus("Selesai", salah = false)
+                        bicarakan("Selesai", potongAntrean = false)
+                    } else {
+                        umumkanStatus(pengumuman.last(), salah = false)
+                    }
+                }
+            } catch (e: BahasaDibatalkan) {
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    penyegarLayar++
+                    umumkanStatus("Program dihentikan", salah = false)
+                    bicarakan("Program dihentikan", potongAntrean = true)
+                }
+            } catch (e: BahasaError) {
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    penyegarLayar++
+                    val pesan = e.message ?: "Program gagal"
+                    keluaran += pesan
+                    umumkanStatus(pesan, salah = true)
+                    bicarakan(pesan, potongAntrean = true)
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    sedangJalan = false
+                    permintaanMasukan = null
+                    penyegarLayar++
+                    val pesan = "Program gagal. Coba ketuk lagi."
+                    umumkanStatus(pesan, salah = true)
+                    bicarakan(pesan, potongAntrean = true)
+                }
+            }
+        }
+    }
+
     @Composable
     private fun LayarKataKunci() {
         BackHandler { layar = Layar.Beranda }
@@ -558,7 +807,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 item {
                     Text(
-                        "Aturan 0.1 memakai 24 kata kunci. Ketuk kata untuk menyisipkannya ke editor.",
+                        "Aturan ${BahasaSpesifikasi.VERSI_ATURAN} memakai ${ARTI_KATA_KUNCI.size} kata kunci, termasuk kata tampilan. Ketuk kata untuk menyisipkannya ke editor.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -607,7 +856,7 @@ class MainActivity : ComponentActivity() {
                 JudulBantuan("Mencoba contoh")
                 TeksBantuan("Buka Program contoh, pilih satu, lalu ketuk Jalankan program. Keluarannya tampil dan dibacakan.")
                 JudulBantuan("Menulis program")
-                TeksBantuan("Satu perintah satu baris. Blok ditutup selesai jika, selesai ulangi, atau selesai fungsi. Di editor ada Periksa program untuk memeriksa tanpa menjalankan, Dengarkan program untuk mendengar baris demi baris, dan Sisipkan kata kunci supaya tidak perlu mengetik kata yang panjang.")
+                TeksBantuan("Satu perintah satu baris. Blok ditutup selesai jika, selesai ulangi, selesai fungsi, atau selesai layar. Di editor ada Periksa program untuk memeriksa tanpa menjalankan, Dengarkan program untuk mendengar baris demi baris, dan Sisipkan kata kunci supaya tidak perlu mengetik kata yang panjang.")
                 JudulBantuan("Contoh pendek")
                 KotakKode(
                     """
@@ -616,6 +865,23 @@ class MainActivity : ComponentActivity() {
                     ucapkan harga tambah ongkir
                     """.trimIndent()
                 )
+                JudulBantuan("Layar tampilan")
+                TeksBantuan("Aturan 0.2 menambah kata tampilan. Blok layar dibuka kata layar dan judul layarnya, satu baris satu unsur, lalu ditutup selesai layar. Unsurnya judul, tulisan, baris menu, isian, dan tombol. Contohnya ada di Program contoh urutan terakhir: Warung Nusantara dan Layar PLA sederhana. Ketuk Jalankan program pada contoh itu, lalu layarnya terbuka dan bisa diketuk sungguhan.")
+                KotakKode(
+                    """
+                    buat pilihan sama dengan "belum dipilih"
+                    layar "Warung Nusantara"
+                    judul "Menu hari ini"
+                    baris menu "Nasi ayam" "Rp15.000" ketuk pilihMenu
+                    isian namaPembeli "Nama pembeli"
+                    tombol "Pesan sekarang" ketuk pesanSekarang
+                    selesai layar
+                    """.trimIndent()
+                )
+                JudulBantuan("Ketuk dan isian")
+                TeksBantuan("Tombol dan baris menu wajib punya ketuk dan nama fungsi penangannya, supaya ketukan tidak diam. Fungsi penangan boleh tanpa masukan, atau satu masukan berisi judul unsur yang diketuk. Isian terikat ke nama nilai: ketikan Bos dibaca program dari nama itu. Nilai keadaan diubah dengan ubah, dan tulisan yang berisi nama nilai keadaan ikut berubah di layar.")
+                JudulBantuan("Label wajib satu kali")
+                TeksBantuan("Setiap label unsur wajib ada dan cukup satu kali. Program ditolak sebelum layar dibuka bila label kosong, label dobel, label mengandung emoji, kata terbaca dua kali, tombol tanpa penangan, atau penangannya belum dibuat. Pesan kesalahannya menyebut baris dan perbaikannya. Periksa program di editor ikut memeriksa kata tampilan.")
                 JudulBantuan("Bertanya")
                 TeksBantuan("Perintah tanya membuka kotak jawaban. Jawaban berupa teks. Ubah menjadi angka dengan fungsi angka.")
                 JudulBantuan("Tanpa internet")
@@ -689,9 +955,10 @@ class MainActivity : ComponentActivity() {
             .apply()
     }
 
-    private fun jalankanProgram(kode: String, judul: String) {
+    private fun jalankanProgram(kode: String, judul: String, asal: Layar) {
         if (sedangJalan) return
         keluaran.clear()
+        sesiProgram = null
         status = null
         statusSalah = false
         sedangJalan = true
@@ -737,7 +1004,7 @@ class MainActivity : ComponentActivity() {
 
         benangProgram = thread(name = "program-nusantara", isDaemon = true) {
             try {
-                val hasil = Bahasa.jalankan(
+                val sesi = Bahasa.bukaSesi(
                     kode = kode,
                     host = host,
                     pilihan = PilihanBahasa(dibatalkan = { dibatalkan.get() })
@@ -745,9 +1012,23 @@ class MainActivity : ComponentActivity() {
                 runOnUiThread {
                     sedangJalan = false
                     permintaanMasukan = null
-                    umumkanStatus("Program selesai", salah = false)
-                    if (hasil.keluaran.isEmpty()) {
-                        bicarakan("Program selesai", potongAntrean = false)
+                    sesiProgram = sesi
+                    val layarBaru = sesi.layar
+                    if (layarBaru != null) {
+                        nilaiIsianLayar.clear()
+                        layarBaru.unsur.filterIsInstance<IsianNusantara>()
+                            .forEach { isian ->
+                                nilaiIsianLayar[isian.nama] = isian.nilaiAwal
+                            }
+                        asalLayarProgram = asal
+                        status = null
+                        penyegarLayar++
+                        layar = Layar.LayarProgram
+                    } else {
+                        umumkanStatus("Program selesai", salah = false)
+                        if (sesi.keluaranAwal.isEmpty()) {
+                            bicarakan("Program selesai", potongAntrean = false)
+                        }
                     }
                 }
             } catch (e: BahasaDibatalkan) {
@@ -834,9 +1115,9 @@ class MainActivity : ComponentActivity() {
     private fun versiAplikasi(): String {
         return try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.1.1"
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "0.2.0"
         } catch (e: Exception) {
-            "0.1.1"
+            "0.2.0"
         }
     }
 
@@ -869,7 +1150,15 @@ class MainActivity : ComponentActivity() {
             "sama dengan" to "Membuat nilai atau memeriksa kesamaan",
             "lebih dari" to "Memeriksa nilai lebih besar",
             "kurang dari" to "Memeriksa nilai lebih kecil",
-            "daftar" to "Membuat daftar nilai"
+            "daftar" to "Membuat daftar nilai",
+            "layar" to "Membuka layar tampilan",
+            "judul" to "Judul kelompok di layar",
+            "tulisan" to "Tulisan penjelasan di layar",
+            "tombol" to "Tombol berlabel di layar",
+            "isian" to "Isian teks berlabel di layar",
+            "baris menu" to "Baris menu seragam di layar",
+            "ketuk" to "Peristiwa ketuk tombol atau baris menu",
+            "ubah" to "Mengubah nilai keadaan yang sudah ada"
         )
     }
 }

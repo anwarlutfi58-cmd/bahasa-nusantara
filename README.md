@@ -27,7 +27,7 @@ Bahasa dirancang dari telinga tunanetra Indonesia:
 - kata Indonesia, bukan simbol;
 - operator berupa kata;
 - tanpa titik koma dan tanpa indentasi bermakna;
-- 24 kata kunci sintaks pada aturan 0.1;
+- 32 kata kunci sintaks pada aturan 0.2, termasuk kata tampilan;
 - program berjalan penuh di HP tanpa internet.
 
 Contoh:
@@ -41,9 +41,30 @@ tetap ongkir sama dengan 2000
 ucapkan hitungTotal harga ongkir
 ```
 
-Aplikasi uji Nusantara menyediakan 12 program contoh, editor,
+Aturan 0.2 menambah kata tampilan deklaratif: `layar`, `judul`,
+`tulisan`, `baris menu`, `isian`, `tombol`, `ketuk`, dan `ubah`.
+Satu baris satu unsur, ditutup `selesai layar`. Label unsur wajib
+ada dan cukup satu kali; label kosong, label dobel, label
+beremoji, tombol tanpa penangan, dan penangan yang belum dibuat
+ditolak sebelum layar dibuka. Ketukan menjalankan fungsi
+Nusantara, isian dibaca program, dan tulisan keadaan mengikuti
+nilai yang diubah dengan `ubah`.
+
+```text
+buat pilihan sama dengan "belum dipilih"
+layar "Warung Nusantara"
+judul "Menu hari ini"
+baris menu "Nasi ayam" "Rp15.000" ketuk pilihMenu
+isian namaPembeli "Nama pembeli"
+tombol "Pesan sekarang" ketuk pesanSekarang
+selesai layar
+```
+
+Aplikasi uji Nusantara menyediakan 14 program contoh, editor,
 daftar kata kunci, bantuan, keluaran yang ditampilkan dan
-dibacakan, serta dialog untuk perintah `tanya`.
+dibacakan, serta dialog untuk perintah `tanya`. Dua contoh
+terakhir adalah layar sungguhan yang ditulis Nusantara:
+Warung Nusantara dan Layar PLA sederhana.
 
 Aturan lengkap ada di [ATURAN-BAHASA.md](ATURAN-BAHASA.md).
 Perbandingan jujur dengan Java, XML, HTML, dan bahasa antarmuka

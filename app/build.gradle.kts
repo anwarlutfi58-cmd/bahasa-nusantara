@@ -5,7 +5,7 @@ plugins {
 
 // Workflow mengisi versi dari nomor run. Nilai dasar hanya untuk uji lokal.
 val plaVersionCode = System.getenv("PLA_VERSION_CODE")?.toIntOrNull() ?: 10001
-val plaVersionName = System.getenv("PLA_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.1"
+val plaVersionName = System.getenv("PLA_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.2.0"
 
 android {
     namespace = "id.pla.bahasa"

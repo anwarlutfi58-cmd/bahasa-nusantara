@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 /**
- * Mesin bahasa pemrograman kita sendiri, versi aturan 0.1.
+ * Mesin bahasa pemrograman kita sendiri, versi aturan 0.2.
  *
  * Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
  * 15 Desember 2026. Satu bahasa untuk tampilan dan perintah,
@@ -22,11 +22,13 @@ import kotlin.random.Random
  * menyebut baris serta perbaikannya.
  */
 object BahasaSpesifikasi {
-    const val VERSI_ATURAN = "0.1"
+    const val VERSI_ATURAN = "0.2"
 
     /**
-     * Dua puluh empat kata kunci sintaks versi 0.1. Frasa seperti
-     * "kalau tidak" dan "sama dengan" adalah satu kata kunci utuh
+     * Tiga puluh dua kata kunci sintaks versi 0.2: dua puluh empat
+     * kata perintah aturan 0.1 ditambah delapan kata tampilan dan
+     * peristiwa aturan 0.2. Frasa seperti "kalau tidak",
+     * "sama dengan", dan "baris menu" adalah satu kata kunci utuh
      * karena selalu ditulis dan didengar sebagai satu kesatuan.
      */
     val KATA_KUNCI: List<String> = listOf(
@@ -53,7 +55,27 @@ object BahasaSpesifikasi {
         "sama dengan",
         "lebih dari",
         "kurang dari",
-        "daftar"
+        "daftar",
+        "layar",
+        "judul",
+        "tulisan",
+        "tombol",
+        "isian",
+        "baris menu",
+        "ketuk",
+        "ubah"
+    )
+
+    /** Kata tampilan dan peristiwa aturan 0.2, bagian dari kata kunci. */
+    val KATA_TAMPILAN: List<String> = listOf(
+        "layar",
+        "judul",
+        "tulisan",
+        "tombol",
+        "isian",
+        "baris menu",
+        "ketuk",
+        "ubah"
     )
 
     /** Nilai bawaan yang selalu tersedia, bukan kata kunci sintaks. */
@@ -139,6 +161,100 @@ data class PilihanBahasa(
     val dibatalkan: () -> Boolean = { false }
 )
 
+/**
+ * Unsur tampilan hasil kata tampilan Nusantara aturan 0.2.
+ *
+ * Satu baris program menjadi satu unsur. Label setiap unsur wajib
+ * ada, tidak kosong, tidak mengandung emoji, dan tidak dobel:
+ * pemeriksa menolak program yang melanggar sebelum layar dibuka,
+ * mengikuti aturan tampilan tetap Bos rasa. Judul dan tulisan
+ * boleh berisi teks tetap atau nama nilai keadaan; bila nama
+ * nilai, isinya dibaca ulang dari sesi sesudah setiap peristiwa
+ * ketuk, sehingga tampilan mengikuti keadaan secara deklaratif.
+ */
+sealed interface UnsurNusantara {
+    val baris: Int
+}
+
+data class JudulNusantara(
+    val teks: String?,
+    val namaNilai: String?,
+    override val baris: Int
+) : UnsurNusantara
+
+data class TulisanNusantara(
+    val teks: String?,
+    val namaNilai: String?,
+    override val baris: Int
+) : UnsurNusantara
+
+data class BarisMenuNusantara(
+    val judul: String,
+    val keterangan: String?,
+    val namaKeterangan: String?,
+    val penangan: String,
+    override val baris: Int
+) : UnsurNusantara
+
+data class TombolNusantara(
+    val label: String,
+    val penangan: String,
+    override val baris: Int
+) : UnsurNusantara
+
+data class IsianNusantara(
+    val nama: String,
+    val label: String,
+    val nilaiAwal: String,
+    override val baris: Int
+) : UnsurNusantara
+
+/** Satu layar penuh yang ditulis dengan kata tampilan Nusantara. */
+data class LayarNusantara(
+    val judul: String,
+    val unsur: List<UnsurNusantara>,
+    val baris: Int
+)
+
+/**
+ * Sesi program yang sedang hidup: keadaan nilai, isian, dan
+ * penangan peristiwa ketuk tetap tersimpan selama layar terbuka.
+ * Perintah awal program sudah dijalankan ketika sesi dibuka.
+ * Setiap ketuk menjalankan fungsi Nusantara penangannya dan
+ * mengembalikan pengumuman ucapkan dari fungsi itu, supaya
+ * aplikasi bisa menampilkan dan membacakannya satu kali.
+ */
+class SesiNusantara internal constructor(
+    val layar: LayarNusantara?,
+    val keluaranAwal: List<String>,
+    private val jalanKetuk: (String, String?, Int) -> List<String>,
+    private val bacaTeks: (String?, String?, Int) -> String,
+    private val tulisIsian: (String, String) -> Unit,
+    private val bacaIsian: (String) -> String
+) {
+    /**
+     * Menjalankan penangan ketuk. Argumen berisi judul baris menu
+     * atau label tombol yang diketuk, untuk penangan bermasukan
+     * satu. Mengembalikan pengumuman yang diucapkan penangan.
+     */
+    @Synchronized
+    fun ketuk(penangan: String, argumen: String? = null, baris: Int = 0): List<String> =
+        jalanKetuk(penangan, argumen, baris)
+
+    /** Membaca teks unsur saat ini, mengikuti keadaan terbaru. */
+    @Synchronized
+    fun teksDari(namaNilai: String?, teksTetap: String?, baris: Int): String =
+        bacaTeks(namaNilai, teksTetap, baris)
+
+    /** Menyimpan ketikan pengguna ke nilai isian program. */
+    @Synchronized
+    fun ubahIsian(nama: String, nilai: String) = tulisIsian(nama, nilai)
+
+    /** Membaca nilai isian saat ini, termasuk sesudah diubah program. */
+    @Synchronized
+    fun nilaiIsian(nama: String): String = bacaIsian(nama)
+}
+
 /** Pintu masuk publik mesin bahasa. */
 object Bahasa {
     fun jalankan(
@@ -149,6 +265,34 @@ object Bahasa {
         val pohon = Pengurai(Pemindai(kode).pindai()).uraiProgram()
         Pemeriksa().periksa(pohon)
         return Penafsir(host, pilihan).jalankan(pohon)
+    }
+
+    /**
+     * Membuka sesi program: memeriksa, menjalankan perintah awal,
+     * dan menyiapkan layar beserta penangan ketuknya. Program
+     * tanpa kata layar menghasilkan sesi dengan layar kosong.
+     */
+    fun bukaSesi(
+        kode: String,
+        host: BahasaHost,
+        pilihan: PilihanBahasa = PilihanBahasa()
+    ): SesiNusantara {
+        val pohon = Pengurai(Pemindai(kode).pindai()).uraiProgram()
+        Pemeriksa().periksa(pohon)
+        val penafsir = Penafsir(host, pilihan)
+        val keluaranAwal = penafsir.jalankanSesi(pohon)
+        return SesiNusantara(
+            layar = bangunModelLayar(pohon),
+            keluaranAwal = keluaranAwal,
+            jalanKetuk = { penangan, argumen, baris ->
+                penafsir.ketukPenangan(penangan, argumen, baris)
+            },
+            bacaTeks = { namaNilai, teksTetap, baris ->
+                penafsir.bacaTeksUnsur(namaNilai, teksTetap, baris)
+            },
+            tulisIsian = { nama, nilai -> penafsir.aturIsian(nama, nilai) },
+            bacaIsian = { nama -> penafsir.bacaIsian(nama) }
+        )
     }
 
     /** Memeriksa tulisan dan makna dasar tanpa menjalankan program. */
@@ -167,6 +311,7 @@ private enum class JenisToken {
     UNTUK_SETIAP, DALAM, FUNGSI, KEMBALI, UCAPKAN, TANYA,
     DAN, ATAU, BUKAN, TAMBAH, KURANG, BAGI,
     SAMA_DENGAN, LEBIH_DARI, KURANG_DARI, DAFTAR,
+    LAYAR, JUDUL, TULISAN, TOMBOL, ISIAN, BARIS_MENU, KETUK, UBAH,
     NAMA, ANGKA, TEKS, KURUNG_BUKA, KURUNG_TUTUP, KOMA,
     BARIS_BARU, AKHIR
 }
@@ -227,7 +372,7 @@ private class Pemindai(private val sumber: String) {
             c == '/' -> salah("Tanda bagi tidak dipakai.", "Tulis kata bagi.")
             c == '{' || c == '}' -> salah(
                 "Kurung kurawal tidak dipakai.",
-                "Tutup blok dengan selesai jika, selesai ulangi, atau selesai fungsi."
+                "Tutup blok dengan selesai jika, selesai ulangi, selesai fungsi, atau selesai layar."
             )
             c == '[' || c == ']' -> salah(
                 "Kurung siku tidak dipakai.",
@@ -309,6 +454,7 @@ private class Pemindai(private val sumber: String) {
             "lebih" -> bacaFrasa("dari", JenisToken.LEBIH_DARI, "lebih dari")
             "kurang" -> bacaFrasa("dari", JenisToken.KURANG_DARI, "kurang dari")
             "untuk" -> bacaFrasa("setiap", JenisToken.UNTUK_SETIAP, "untuk setiap")
+            "baris" -> bacaFrasa("menu", JenisToken.BARIS_MENU, "baris menu")
             else -> null
         }
         if (frasa != null) {
@@ -336,6 +482,13 @@ private class Pemindai(private val sumber: String) {
             "kurang" -> JenisToken.KURANG
             "bagi" -> JenisToken.BAGI
             "daftar" -> JenisToken.DAFTAR
+            "layar" -> JenisToken.LAYAR
+            "judul" -> JenisToken.JUDUL
+            "tulisan" -> JenisToken.TULISAN
+            "tombol" -> JenisToken.TOMBOL
+            "isian" -> JenisToken.ISIAN
+            "ketuk" -> JenisToken.KETUK
+            "ubah" -> JenisToken.UBAH
             else -> JenisToken.NAMA
         }
         tambah(jenis, if (jenis == JenisToken.NAMA) kata else null)
@@ -448,6 +601,59 @@ private data class UngkapanSaja(
     override val baris: Int
 ) : Perintah
 
+/** Mengubah nilai yang sudah ada, termasuk nilai keadaan layar. */
+private data class UbahNilai(
+    val nama: Token,
+    val nilai: Ungkapan,
+    override val baris: Int = nama.baris
+) : Perintah
+
+/** Blok layar: satu baris satu unsur, ditutup selesai layar. */
+private data class LayarBlok(
+    val judul: String,
+    val unsur: List<Unsur>,
+    override val baris: Int
+) : Perintah
+
+private sealed interface Unsur {
+    val baris: Int
+}
+
+/** Judul kelompok di dalam layar, dibaca sebagai judul. */
+private data class JudulUnsur(
+    val nilai: Ungkapan,
+    override val baris: Int
+) : Unsur
+
+/** Tulisan penjelasan di dalam layar. */
+private data class TulisanUnsur(
+    val nilai: Ungkapan,
+    override val baris: Int
+) : Unsur
+
+/** Baris menu seragam: judul, keterangan, penangan ketuk wajib. */
+private data class BarisMenuUnsur(
+    val judul: String,
+    val keterangan: Ungkapan?,
+    val penangan: Token,
+    override val baris: Int
+) : Unsur
+
+/** Tombol berlabel tetap dengan penangan ketuk wajib. */
+private data class TombolUnsur(
+    val label: String,
+    val penangan: Token,
+    override val baris: Int
+) : Unsur
+
+/** Isian teks yang terikat ke nama nilai program. */
+private data class IsianUnsur(
+    val nama: Token,
+    val label: String,
+    val nilaiAwal: String,
+    override val baris: Int = nama.baris
+) : Unsur
+
 private sealed interface Ungkapan {
     val baris: Int
 }
@@ -486,16 +692,38 @@ private class Pengurai(private val token: List<Token>) {
         val isi = mutableListOf<Perintah>()
         lewatiBarisKosong()
         while (!diAkhir()) {
-            isi += perintah()
+            isi += perintah(tingkatAtas = true)
             lewatiBarisKosong()
         }
         return isi
     }
 
-    private fun perintah(): Perintah {
+    private fun perintah(tingkatAtas: Boolean = false): Perintah {
         val awal = lihat()
         return when (awal.jenis) {
             JenisToken.BUAT -> buatNilai(tetap = false)
+            JenisToken.UBAH -> ubahNilai()
+            JenisToken.LAYAR -> {
+                if (!tingkatAtas) {
+                    salah(
+                        awal,
+                        "Layar hanya boleh ditulis di tingkat atas program.",
+                        "Pindahkan blok layar keluar dari fungsi, jika, dan ulangi, lalu tutup dengan selesai layar."
+                    )
+                }
+                layar()
+            }
+            JenisToken.JUDUL, JenisToken.TULISAN, JenisToken.TOMBOL,
+            JenisToken.ISIAN, JenisToken.BARIS_MENU -> salah(
+                awal,
+                "Unsur ${awal.tulisan.lowercase()} hanya boleh ditulis di dalam layar.",
+                "Tulis layar dan judul layarnya dulu, lalu unsur ini, lalu selesai layar."
+            )
+            JenisToken.KETUK -> salah(
+                awal,
+                "Kata ketuk hanya dipakai sesudah tombol atau baris menu.",
+                "Tulis tombol dan labelnya, lalu ketuk, lalu nama fungsi penangannya."
+            )
             JenisToken.TETAP -> buatNilai(tetap = true)
             JenisToken.JIKA -> jika()
             JenisToken.ULANGI -> ulangi()
@@ -517,12 +745,12 @@ private class Pengurai(private val token: List<Token>) {
                 when (awal.tulisan.lowercase()) {
                     "berhenti", "lanjut" -> salah(
                         awal,
-                        "Perintah ${awal.tulisan} belum tersedia pada aturan 0.1.",
+                        "Perintah ${awal.tulisan} belum tersedia pada aturan 0.2.",
                         "Atur syarat ulangi selama supaya pengulangan berhenti pada waktunya."
                     )
                     "pakai", "bentuk" -> salah(
                         awal,
-                        "Perintah ${awal.tulisan} belum tersedia pada aturan 0.1.",
+                        "Perintah ${awal.tulisan} belum tersedia pada aturan 0.2.",
                         "Pakai fungsi dan daftar yang sudah tersedia pada versi ini."
                     )
                     else -> {
@@ -651,6 +879,155 @@ private class Pengurai(private val token: List<Token>) {
         return Ucapkan(nilai, kata.baris)
     }
 
+    private fun ubahNilai(): Perintah {
+        val kata = maju()
+        val nama = wajibNama("sesudah ubah", "ubah pilihan sama dengan \"Nasi ayam\"")
+        if (!cocok(JenisToken.SAMA_DENGAN)) {
+            salah(
+                lihat(),
+                "Sesudah nama ${nama.tulisan} harus ada kata sama dengan.",
+                "Tulis ubah ${nama.tulisan} sama dengan lalu nilai barunya."
+            )
+        }
+        val nilai = ungkapan()
+        wajibAkhirBaris("ubah")
+        return UbahNilai(nama, nilai, kata.baris)
+    }
+
+    /**
+     * Blok layar aturan 0.2: satu baris satu unsur, ditutup
+     * selesai layar. Label unsur berupa teks tetap supaya yang
+     * didengar pembaca layar tidak berubah-ubah; judul, tulisan,
+     * dan keterangan baris menu boleh nama nilai keadaan.
+     */
+    private fun layar(): Perintah {
+        val kata = maju()
+        val judul = wajibTeksTetap(
+            "judul layar",
+            "layar \"Warung Nusantara\""
+        )
+        wajibAkhirBaris("layar")
+        val unsur = mutableListOf<Unsur>()
+        lewatiBarisKosong()
+        while (!diAkhir() && lihat().jenis != JenisToken.SELESAI) {
+            unsur += unsurLayar()
+            lewatiBarisKosong()
+        }
+        wajibPenutup("layar", kata.baris)
+        return LayarBlok(judul, unsur, kata.baris)
+    }
+
+    private fun unsurLayar(): Unsur {
+        val awal = lihat()
+        return when (awal.jenis) {
+            JenisToken.JUDUL -> {
+                maju()
+                val nilai = nilaiTeksUnsur("judul")
+                wajibAkhirBaris("judul")
+                JudulUnsur(nilai, awal.baris)
+            }
+            JenisToken.TULISAN -> {
+                maju()
+                val nilai = nilaiTeksUnsur("tulisan")
+                wajibAkhirBaris("tulisan")
+                TulisanUnsur(nilai, awal.baris)
+            }
+            JenisToken.TOMBOL -> {
+                maju()
+                val label = wajibTeksTetap(
+                    "label tombol",
+                    "tombol \"Pesan sekarang\" ketuk pesanSekarang"
+                )
+                val penangan = wajibPenanganKetuk("tombol", label)
+                wajibAkhirBaris("tombol")
+                TombolUnsur(label, penangan, awal.baris)
+            }
+            JenisToken.BARIS_MENU -> {
+                maju()
+                val judul = wajibTeksTetap(
+                    "judul baris menu",
+                    "baris menu \"Nasi ayam\" \"Rp15.000\" ketuk pilihMenu"
+                )
+                val keterangan = when (lihat().jenis) {
+                    JenisToken.TEKS, JenisToken.NAMA -> nilaiTeksUnsur("keterangan baris menu")
+                    else -> null
+                }
+                val penangan = wajibPenanganKetuk("baris menu", judul)
+                wajibAkhirBaris("baris menu")
+                BarisMenuUnsur(judul, keterangan, penangan, awal.baris)
+            }
+            JenisToken.ISIAN -> {
+                maju()
+                val nama = wajibNama(
+                    "sesudah isian",
+                    "isian namaPembeli \"Nama pembeli\""
+                )
+                val label = wajibTeksTetap(
+                    "label isian",
+                    "isian namaPembeli \"Nama pembeli\""
+                )
+                val nilaiAwal = if (lihat().jenis == JenisToken.TEKS) {
+                    maju().nilai as String
+                } else {
+                    ""
+                }
+                wajibAkhirBaris("isian")
+                IsianUnsur(nama, label, nilaiAwal, awal.baris)
+            }
+            else -> salah(
+                awal,
+                "Di dalam layar hanya boleh ada judul, tulisan, baris menu, isian, dan tombol.",
+                "Pindahkan perintah ${awal.tulisan} ke luar layar, atau ganti dengan unsur tampilan."
+            )
+        }
+    }
+
+    /** Teks tetap wajib untuk label yang tidak boleh berubah. */
+    private fun wajibTeksTetap(tempat: String, contoh: String): String {
+        val token = lihat()
+        if (token.jenis != JenisToken.TEKS) {
+            salah(
+                token,
+                "Label $tempat belum ditulis sebagai teks tetap.",
+                "Tulis label dalam tanda kutip, misalnya $contoh."
+            )
+        }
+        maju()
+        return token.nilai as String
+    }
+
+    /** Nilai unsur: teks tetap atau nama nilai keadaan. */
+    private fun nilaiTeksUnsur(tempat: String): Ungkapan {
+        val token = lihat()
+        return when (token.jenis) {
+            JenisToken.TEKS -> {
+                maju()
+                NilaiTetap(token.nilai, token.baris)
+            }
+            JenisToken.NAMA -> {
+                maju()
+                NamaNilai(token)
+            }
+            else -> salah(
+                token,
+                "Isi $tempat belum ditulis.",
+                "Tulis teks dalam tanda kutip atau nama nilai keadaan sesudah kata $tempat."
+            )
+        }
+    }
+
+    /** Penangan ketuk wajib: ketukan tidak boleh diam. */
+    private fun wajibPenanganKetuk(jenisUnsur: String, label: String): Token {
+        if (!cocok(JenisToken.KETUK)) {
+            salah(
+                lihat(),
+                "$jenisUnsur \"$label\" belum punya perintah ketuk, jadi ketukannya akan diam.",
+                "Tambahkan ketuk lalu nama fungsi penangannya, misalnya ketuk pilihMenu."
+            )
+        }
+        return wajibNama("sesudah ketuk", "ketuk pilihMenu")
+    }
+
     private fun blok(): List<Perintah> {
         val isi = mutableListOf<Perintah>()
         lewatiBarisKosong()
@@ -679,6 +1056,7 @@ private class Pengurai(private val token: List<Token>) {
             "jika" -> penutup.jenis == JenisToken.JIKA
             "ulangi" -> penutup.jenis == JenisToken.ULANGI
             "fungsi" -> penutup.jenis == JenisToken.FUNGSI
+            "layar" -> penutup.jenis == JenisToken.LAYAR
             else -> false
         }
         if (!cocokNama) {
@@ -968,6 +1346,8 @@ private val MASUKAN_FUNGSI_BAWAAN: Map<String, IntRange> = mapOf(
 private class Pemeriksa {
     private val global = LingkupPemeriksa()
     private var namaGlobalMendatang: Set<String> = emptySet()
+    private var fungsiTingkatAtas: Map<String, BuatFungsi> = emptyMap()
+    private val labelTerpakai = mutableMapOf<String, Int>()
 
     init {
         BahasaSpesifikasi.NILAI_BAWAAN.forEach { nama ->
@@ -994,6 +1374,9 @@ private class Pemeriksa {
         namaGlobalMendatang = program.filterIsInstance<BuatNilai>()
             .map { it.nama.tulisan }
             .toSet()
+        fungsiTingkatAtas = program.filterIsInstance<BuatFungsi>()
+            .associateBy { it.nama.tulisan }
+        daftarkanLayarDanIsian(program)
         periksaBlok(program, global, dalamFungsi = false, tingkatAtas = true)
     }
 
@@ -1131,6 +1514,29 @@ private class Pemeriksa {
             }
             is Ucapkan -> periksaUngkapan(perintah.nilai, lingkup)
             is UngkapanSaja -> periksaUngkapan(perintah.nilai, lingkup)
+            is UbahNilai -> {
+                periksaUngkapan(perintah.nilai, lingkup)
+                val nama = perintah.nama.tulisan
+                val keterangan = lingkup.cari(nama)
+                when {
+                    keterangan == null && nama !in namaGlobalMendatang -> salah(
+                        perintah.nama,
+                        "Nilai $nama belum dibuat, jadi belum bisa diubah.",
+                        "Buat dulu dengan buat $nama sama dengan lalu nilainya, atau periksa ejaannya."
+                    )
+                    keterangan?.tetap == true -> salah(
+                        perintah.nama,
+                        "Nilai $nama bersifat tetap dan tidak bisa diubah.",
+                        "Pakai buat untuk nilai keadaan yang boleh berubah, bukan tetap."
+                    )
+                    keterangan?.fungsi == true -> salah(
+                        perintah.nama,
+                        "Nama $nama adalah fungsi dan tidak bisa diubah menjadi nilai.",
+                        "Pilih nama nilai keadaan lain untuk diubah."
+                    )
+                }
+            }
+            is LayarBlok -> periksaLayar(perintah)
         }
     }
 
@@ -1191,6 +1597,225 @@ private class Pemeriksa {
                 }
                 ungkapan.masukan.forEach { periksaUngkapan(it, lingkup) }
             }
+        }
+    }
+
+    /**
+     * Mendaftarkan isian layar sebagai nilai global sebelum fungsi
+     * diperiksa, supaya penangan ketuk bisa membaca isian dan
+     * keadaan layar. Satu program satu layar pada aturan 0.2.
+     */
+    private fun daftarkanLayarDanIsian(program: List<Perintah>) {
+        val layarSemua = program.filterIsInstance<LayarBlok>()
+        if (layarSemua.size > 1) {
+            throw BahasaError(
+                layarSemua[1].baris,
+                "Program ini punya lebih dari satu layar.",
+                "Aturan 0.2 memakai satu layar per program. Hapus layar kedua atau gabungkan unsurnya."
+            )
+        }
+        val layar = layarSemua.firstOrNull() ?: return
+        layar.unsur.filterIsInstance<IsianUnsur>().forEach { isian ->
+            val nama = isian.nama.tulisan
+            larangNamaBawaan(isian.nama)
+            if (nama in namaGlobalMendatang) {
+                salah(
+                    isian.nama,
+                    "Nama isian $nama sudah dibuat dengan buat di program ini.",
+                    "Isian membuat nilainya sendiri. Hapus baris buat $nama, atau pilih nama isian lain."
+                )
+            }
+            if (global.nama.containsKey(nama)) {
+                salah(
+                    isian.nama,
+                    "Nama isian $nama dipakai dua kali.",
+                    "Setiap isian harus punya nama berbeda supaya nilainya tidak tertukar."
+                )
+            }
+            global.nama[nama] = KeteranganNama()
+        }
+    }
+
+    /**
+     * Pemeriksaan keamanan tampilan sejak awal, mengikuti aturan
+     * tetap Bos rasa: setiap nama dan label tampil dan terbaca
+     * satu kali. Label kosong, label dobel, label beremoji, kata
+     * yang terbaca dua kali, tombol tanpa penangan, dan penangan
+     * yang belum dibuat semuanya ditolak sebelum layar dibuka.
+     */
+    private fun periksaLayar(layar: LayarBlok) {
+        periksaLabel(layar.judul, layar.baris, "judul layar", 80)
+        if (layar.unsur.isEmpty()) {
+            throw BahasaError(
+                layar.baris,
+                "Layar \"${layar.judul}\" masih kosong.",
+                "Tambahkan judul, tulisan, baris menu, isian, atau tombol sebelum selesai layar."
+            )
+        }
+        if (layar.unsur.size > 200) {
+            throw BahasaError(
+                layar.baris,
+                "Layar ini punya ${layar.unsur.size} unsur, melewati batas aman 200 unsur.",
+                "Kurangi unsur layar ini atau pecah programnya menjadi lebih sederhana."
+            )
+        }
+        layar.unsur.forEach { unsur ->
+            when (unsur) {
+                is JudulUnsur -> periksaNilaiUnsur(unsur.nilai, "judul", 80)
+                is TulisanUnsur -> periksaNilaiUnsur(unsur.nilai, "tulisan", 500)
+                is BarisMenuUnsur -> {
+                    periksaLabel(unsur.judul, unsur.baris, "judul baris menu", 60)
+                    unsur.keterangan?.let { keterangan ->
+                        periksaNilaiUnsur(
+                            keterangan,
+                            "keterangan baris menu",
+                            80,
+                            daftarkanLabel = false
+                        )
+                        val teksKeterangan =
+                            (keterangan as? NilaiTetap)?.nilai as? String
+                        if (teksKeterangan != null &&
+                            teksKeterangan.trim().equals(unsur.judul.trim(), true)
+                        ) {
+                            throw BahasaError(
+                                unsur.baris,
+                                "Keterangan baris menu sama dengan judulnya, jadi terbaca dobel.",
+                                "Tulis keterangan yang menambah informasi, misalnya harganya, atau hapus keterangannya."
+                            )
+                        }
+                    }
+                    periksaPenangan(unsur.penangan)
+                }
+                is TombolUnsur -> {
+                    periksaLabel(unsur.label, unsur.baris, "label tombol", 40)
+                    periksaPenangan(unsur.penangan)
+                }
+                is IsianUnsur -> {
+                    periksaLabel(unsur.label, unsur.baris, "label isian", 60)
+                    if (unsur.nilaiAwal.length > 200) {
+                        throw BahasaError(
+                            unsur.baris,
+                            "Nilai awal isian \"${unsur.label}\" terlalu panjang.",
+                            "Nilai awal isian paling banyak 200 huruf."
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun periksaNilaiUnsur(
+        nilai: Ungkapan,
+        jenis: String,
+        panjangMaksimum: Int,
+        daftarkanLabel: Boolean = true
+    ) {
+        when (nilai) {
+            is NilaiTetap -> {
+                val teks = nilai.nilai as? String ?: throw BahasaError(
+                    nilai.baris,
+                    "Isi $jenis harus teks.",
+                    "Tulis isi $jenis dalam tanda kutip atau nama nilai keadaan."
+                )
+                if (daftarkanLabel) {
+                    periksaLabel(teks, nilai.baris, jenis, panjangMaksimum)
+                } else {
+                    periksaIsiLabel(teks, nilai.baris, jenis, panjangMaksimum)
+                }
+            }
+            is NamaNilai -> {
+                val nama = nilai.nama.tulisan
+                if (global.cari(nama) == null && nama !in namaGlobalMendatang) {
+                    throw BahasaError(
+                        nilai.baris,
+                        "Nilai keadaan $nama belum dibuat.",
+                        "Buat dulu dengan buat $nama sama dengan lalu teks keadaannya."
+                    )
+                }
+            }
+            else -> throw BahasaError(
+                nilai.baris,
+                "Isi $jenis hanya boleh teks tetap atau nama nilai keadaan.",
+                "Tulis teks dalam tanda kutip, atau nama nilai yang diubah dengan ubah."
+            )
+        }
+    }
+
+    private fun periksaLabel(
+        teks: String,
+        baris: Int,
+        jenis: String,
+        panjangMaksimum: Int
+    ) {
+        periksaIsiLabel(teks, baris, jenis, panjangMaksimum)
+        val kunci = teks.trim().lowercase().replace(Regex("\\s+"), " ")
+        val barisPertama = labelTerpakai[kunci]
+        if (barisPertama != null) {
+            throw BahasaError(
+                baris,
+                "Label \"${teks.trim()}\" sudah dipakai di baris $barisPertama, jadi nama itu terbaca dobel.",
+                "Setiap nama dan label cukup satu kali. Ganti label $jenis ini dengan nama lain."
+            )
+        }
+        labelTerpakai[kunci] = baris
+    }
+
+    private fun periksaIsiLabel(
+        teks: String,
+        baris: Int,
+        jenis: String,
+        panjangMaksimum: Int
+    ) {
+        if (teks.isBlank()) {
+            throw BahasaError(
+                baris,
+                "Label $jenis kosong, jadi pembaca layar tidak bisa menyebutnya.",
+                "Isi label $jenis dengan nama yang jelas dalam tanda kutip."
+            )
+        }
+        if (teks.trim().length > panjangMaksimum) {
+            throw BahasaError(
+                baris,
+                "Label $jenis terlalu panjang, ${teks.trim().length} huruf dari batas $panjangMaksimum huruf.",
+                "Pendekkan label $jenis supaya enak didengar, dan pindahkan penjelasan panjang ke tulisan."
+            )
+        }
+        if (teks.codePoints().anyMatch { titik ->
+                titik > 0xFFFF || titik in 0x2600..0x27BF || titik == 0xFE0F
+            }
+        ) {
+            throw BahasaError(
+                baris,
+                "Label $jenis mengandung emoji atau simbol gambar.",
+                "Hapus emoji dari label. Nama unsur cukup kata yang jelas, tanpa gambar."
+            )
+        }
+        val kata = teks.lowercase().split(Regex("[^\\p{L}\\p{N}]+"))
+            .filter { it.isNotEmpty() }
+        for (i in 0 until kata.size - 1) {
+            if (kata[i] == kata[i + 1]) {
+                throw BahasaError(
+                    baris,
+                    "Label $jenis terbaca dobel pada kata \"${kata[i]}\".",
+                    "Tulis kata ${kata[i]} satu kali saja pada label ini."
+                )
+            }
+        }
+    }
+
+    private fun periksaPenangan(penangan: Token) {
+        val fungsi = fungsiTingkatAtas[penangan.tulisan]
+            ?: salah(
+                penangan,
+                "Fungsi penangan ketuk ${penangan.tulisan} belum dibuat.",
+                "Buat dulu fungsi ${penangan.tulisan} di program ini, atau periksa ejaan nama penangannya."
+            )
+        if (fungsi.masukan.size > 1) {
+            salah(
+                penangan,
+                "Fungsi penangan ketuk ${penangan.tulisan} punya ${fungsi.masukan.size} masukan.",
+                "Penangan ketuk boleh tanpa masukan, atau satu masukan berisi judul unsur yang diketuk."
+            )
         }
     }
 
@@ -1284,6 +1909,34 @@ private class Lingkungan(
         nilai[nama] = isi
     }
 
+    /**
+     * Mengubah nilai yang sudah ada di lingkup mana pun, termasuk
+     * nilai keadaan global dari dalam fungsi penangan ketuk. Ini
+     * beda dari buat, yang membuat nilai lokal di dalam fungsi.
+     */
+    fun ubahYangAda(nama: String, isi: Any?, baris: Int) {
+        var lingkup: Lingkungan? = this
+        while (lingkup != null) {
+            if (lingkup.nilai.containsKey(nama)) {
+                if (nama in lingkup.tetap) {
+                    throw BahasaError(
+                        baris,
+                        "Nilai $nama bersifat tetap dan tidak bisa diubah.",
+                        "Pakai buat untuk nilai keadaan yang boleh berubah, bukan tetap."
+                    )
+                }
+                lingkup.nilai[nama] = isi
+                return
+            }
+            lingkup = lingkup.induk
+        }
+        throw BahasaError(
+            baris,
+            "Nilai $nama belum dibuat, jadi belum bisa diubah.",
+            "Buat dulu dengan buat $nama sama dengan lalu nilainya."
+        )
+    }
+
     fun ambil(nama: String, baris: Int): Any? {
         var lingkup: Lingkungan? = this
         while (lingkup != null) {
@@ -1327,9 +1980,76 @@ private class Penafsir(
 
     fun jalankan(program: List<Perintah>): HasilBahasa {
         mulaiMilis = System.currentTimeMillis()
+        daftarkanIsian(program)
         jalankanBlok(program, global)
         return HasilBahasa(keluaran.toList())
     }
+
+    /**
+     * Menjalankan perintah awal sesi layar. Nilai isian didaftarkan
+     * lebih dulu supaya perintah awal dan penangan ketuk bisa
+     * membacanya. Mengembalikan keluaran perintah awal.
+     */
+    fun jalankanSesi(program: List<Perintah>): List<String> {
+        mulaiMilis = System.currentTimeMillis()
+        daftarkanIsian(program)
+        jalankanBlok(program, global)
+        return keluaran.toList()
+    }
+
+    private fun daftarkanIsian(program: List<Perintah>) {
+        program.filterIsInstance<LayarBlok>().forEach { layar ->
+            layar.unsur.filterIsInstance<IsianUnsur>().forEach { isian ->
+                if (!global.nilai.containsKey(isian.nama.tulisan)) {
+                    global.nilai[isian.nama.tulisan] = isian.nilaiAwal
+                }
+            }
+        }
+    }
+
+    /**
+     * Menjalankan fungsi penangan ketuk pada sesi yang hidup dan
+     * mengembalikan pengumuman baru dari penangan itu saja.
+     */
+    fun ketukPenangan(penangan: String, argumen: String?, baris: Int): List<String> {
+        langkah = 0
+        mulaiMilis = System.currentTimeMillis()
+        val jumlahSebelum = keluaran.size
+        val calon = global.ambil(penangan, baris)
+        val deklarasi = (calon as? FungsiPengguna)?.deklarasi
+            ?: throw BahasaError(
+                baris,
+                "Fungsi penangan ketuk $penangan belum dibuat.",
+                "Buat dulu fungsi $penangan di program ini."
+            )
+        val masukan = if (deklarasi.masukan.isEmpty()) {
+            emptyList()
+        } else {
+            listOf<Ungkapan>(NilaiTetap(argumen ?: "", baris))
+        }
+        panggil(
+            PanggilFungsi(
+                Token(JenisToken.NAMA, penangan, null, baris, 1),
+                masukan,
+                baris
+            ),
+            global
+        )
+        return keluaran.drop(jumlahSebelum)
+    }
+
+    /** Membaca teks unsur dari teks tetap atau nilai keadaan kini. */
+    fun bacaTeksUnsur(namaNilai: String?, teksTetap: String?, baris: Int): String {
+        if (namaNilai == null) return teksTetap ?: ""
+        return formatNilai(global.ambil(namaNilai, baris))
+    }
+
+    fun aturIsian(nama: String, nilai: String) {
+        global.nilai[nama] = nilai
+    }
+
+    fun bacaIsian(nama: String): String =
+        formatNilai(global.nilai[nama] ?: "")
 
     private fun jalankanBlok(isi: List<Perintah>, lingkungan: Lingkungan) {
         // Fungsi dalam satu blok dikenal sebelum perintah lain di blok
@@ -1414,6 +2134,11 @@ private class Penafsir(
                 }
             }
             is BuatFungsi -> Unit // sudah didaftarkan oleh jalankanBlok
+            is UbahNilai -> {
+                val nilai = nilaiUngkapan(perintah.nilai, lingkungan)
+                lingkungan.ubahYangAda(perintah.nama.tulisan, nilai, perintah.baris)
+            }
+            is LayarBlok -> Unit // layar digambar aplikasi dari model sesi
             is Kembali -> {
                 throw KembaliDariFungsi(
                     perintah.nilai?.let { nilaiUngkapan(it, lingkungan) }
@@ -1906,4 +2631,49 @@ private fun formatRupiah(nilai: Double): String {
         "Rp$kelompok,${sen.toString().padStart(2, '0')}"
     }
     return if (negatif) "-$hasil" else hasil
+}
+
+/** Mengubah blok layar pohon sintaks menjadi model layar publik. */
+private fun bangunModelLayar(program: List<Perintah>): LayarNusantara? {
+    val layar = program.filterIsInstance<LayarBlok>().firstOrNull() ?: return null
+    fun teksTetap(nilai: Ungkapan?): String? =
+        ((nilai as? NilaiTetap)?.nilai as? String)
+    fun namaNilai(nilai: Ungkapan?): String? =
+        (nilai as? NamaNilai)?.nama?.tulisan
+    return LayarNusantara(
+        judul = layar.judul,
+        unsur = layar.unsur.map { unsur ->
+            when (unsur) {
+                is JudulUnsur -> JudulNusantara(
+                    teks = teksTetap(unsur.nilai),
+                    namaNilai = namaNilai(unsur.nilai),
+                    baris = unsur.baris
+                )
+                is TulisanUnsur -> TulisanNusantara(
+                    teks = teksTetap(unsur.nilai),
+                    namaNilai = namaNilai(unsur.nilai),
+                    baris = unsur.baris
+                )
+                is BarisMenuUnsur -> BarisMenuNusantara(
+                    judul = unsur.judul,
+                    keterangan = teksTetap(unsur.keterangan),
+                    namaKeterangan = namaNilai(unsur.keterangan),
+                    penangan = unsur.penangan.tulisan,
+                    baris = unsur.baris
+                )
+                is TombolUnsur -> TombolNusantara(
+                    label = unsur.label,
+                    penangan = unsur.penangan.tulisan,
+                    baris = unsur.baris
+                )
+                is IsianUnsur -> IsianNusantara(
+                    nama = unsur.nama.tulisan,
+                    label = unsur.label,
+                    nilaiAwal = unsur.nilaiAwal,
+                    baris = unsur.baris
+                )
+            }
+        },
+        baris = layar.baris
+    )
 }

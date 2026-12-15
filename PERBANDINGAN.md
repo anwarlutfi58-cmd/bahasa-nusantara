@@ -10,27 +10,31 @@ kosong.
 
 ## Ukuran contoh yang sama
 
-Program yang sama, menghitung total harga tambah ongkir lalu
-menampilkannya, diukur pada 15 Desember 2026:
+Layar yang sama, warung dengan judul layar, judul kelompok, dua
+baris menu berharga yang bisa diketuk, satu isian nama, tulisan
+keadaan, dan satu tombol pesan beserta penangan ketuknya, diukur
+ulang pada 15 Desember 2026 sesudah kata tampilan aturan 0.2
+selesai:
 
 | Bahasa | Baris | Huruf | Simbol struktur |
 | --- | ---: | ---: | ---: |
-| Nusantara | 6 | 169 | 0 |
-| Java | 10 | 277 | 21 |
-| XML Android | 15 | 549 | 46 |
-| HTML dan JavaScript | 15 | 440 | 68 |
+| Nusantara | 19 | 738 | 0 |
+| HTML dan JavaScript | 23 | 727 | 90 |
+| Jetpack Compose dan Kotlin | 21 | 837 | 66 |
+| XML Android dan Java | 35 | 1957 | 114 |
 
-Catatan jujur atas ukuran itu: contoh XML di atas baru tata
-letaknya saja, belum ada perintahnya. Contoh Java baru
-perintahnya saja, belum ada tampilannya. Contoh HTML harus
-memakai dua bahasa sekaligus, HTML untuk tampilan dan
-JavaScript untuk perintah. Contoh Nusantara baru perintahnya;
-kata tampilan Nusantara belum ada dan masuk peta jalan tahap
-berikutnya. Simbol struktur yang dihitung adalah kurung kurawal,
-kurung biasa, titik koma, tanda lebih kecil, lebih besar, sama
-dengan, tambah, dan petik ganda. Bagi pembaca layar, setiap
-simbol itu dibacakan atau harus dilewati satu per satu, jadi
-nol simbol berarti yang didengar hanya kata dan isinya.
+Catatan jujur atas ukuran itu: HTML dan JavaScript sedikit
+lebih pendek hurufnya, tetapi memakai dua bahasa dan 90 simbol
+struktur. Nusantara paling sedikit barisnya dan nol simbol
+struktur, dalam satu bahasa untuk tampilan dan perintah.
+Simbol struktur yang dihitung adalah kurung kurawal, kurung
+biasa, titik koma, tanda lebih kecil, lebih besar, sama dengan,
+tambah, dan dolar, di luar tanda kutip teks. Bagi pembaca
+layar, setiap simbol itu dibacakan atau harus dilewati satu per
+satu, jadi nol simbol berarti yang didengar hanya kata dan
+isinya. Contoh Nusantara yang diukur adalah program layar
+warung yang sama dengan contoh Warung Nusantara di aplikasi,
+dipadatkan menjadi dua baris menu.
 
 ## Java
 
@@ -58,8 +62,8 @@ Kelemahannya untuk tunanetra:
 
 Bagaimana Nusantara menyamai atau melampaui:
 
-- Satu bahasa kata Indonesia untuk perintah, dan kata tampilan
-  masuk tahap berikutnya dalam bahasa yang sama.
+- Satu bahasa kata Indonesia untuk perintah dan tampilan,
+  dibuktikan layar warung dan layar PLA sederhana aturan 0.2.
 - Blok ditutup penutup bernama: `selesai jika`,
   `selesai ulangi`, `selesai fungsi`. Yang didengar adalah
   nama bloknya, bukan simbol.
@@ -95,14 +99,16 @@ Kelemahannya untuk tunanetra:
 
 Bagaimana Nusantara menyamai atau melampaui:
 
-- Kata tampilan Nusantara dirancang satu baris satu unsur,
-  tanpa penanda pembuka dan penutup yang mengulang nama.
+- Kata tampilan Nusantara satu baris satu unsur sejak aturan
+  0.2, tanpa penanda pembuka dan penutup yang mengulang nama.
 - Label yang dibacakan TalkBack adalah bagian wajib dari kata
   tampilan, bukan atribut tambahan. Unsur tanpa label tidak
   lolos pemeriksaan, mengikuti aturan Bos: setiap nama dan
   label tampil dan terbaca satu kali.
 - Tampilan dan perintah dalam satu berkas dan satu bahasa,
-  jadi tidak ada dua bahasa yang harus dijaga cocok.
+  jadi tidak ada dua bahasa yang harus dijaga cocok. Ini sudah
+  berjalan: contoh Warung Nusantara dan Layar PLA sederhana
+  membuka layar nyata yang bisa diketuk dan diisi.
 
 ## HTML
 
@@ -127,9 +133,10 @@ Kelemahannya untuk tunanetra:
 
 Bagaimana Nusantara menyamai atau melampaui:
 
-- Pelajaran semantik HTML diambil: judul adalah judul, tombol
-  adalah tombol, daftar adalah daftar, dan peran itu dinyatakan
-  oleh kata tampilannya sendiri, bukan atribut terpisah.
+- Pelajaran semantik HTML diambil dan sudah berjalan: judul
+  adalah judul, tombol adalah tombol, baris menu adalah baris
+  menu, dan peran itu dinyatakan oleh kata tampilannya sendiri,
+  bukan atribut terpisah.
 - Satu bahasa menggantikan tiga: tampilan, gaya dasar, dan
   perintah ditulis dengan kata Indonesia yang sama.
 - Pemeriksaan aturan menolak tampilan tanpa label dan nama
@@ -172,10 +179,12 @@ Kelemahannya untuk tunanetra:
 
 Bagaimana Nusantara menyamai atau melampaui:
 
-- Cara deklaratifnya ditiru: tampilan adalah hasil dari
-  keadaan, satu kata tampilan satu unsur, daftar digambar
-  seperlunya. Mesinnya meniru pola yang terbukti, aturannya
-  identitas kita.
+- Cara deklaratifnya ditiru dan tahap pertamanya selesai:
+  tulisan keadaan mengikuti nilai yang diubah perintah ubah,
+  satu kata tampilan satu unsur, baris menu seragam. Mesinnya
+  meniru pola yang terbukti, aturannya identitas kita. Daftar
+  dinamis dari data dan pindah antar layar belum ada, masuk
+  peta jalan berikutnya.
 - Kata Indonesia dan penutup bernama membuat yang didengar
   hanya isi dan struktur, tanpa simbol dan tanpa kata asing.
 - Aturan aksesibilitas Bos rasa menjadi hukum bahasa, bukan
@@ -190,20 +199,34 @@ Bagaimana Nusantara menyamai atau melampaui:
 
 Sudah ada dan hijau di CI:
 
-- 24 kata kunci sintaks aturan 0.1, satu perintah satu baris,
-  penutup blok bernama, pesan kesalahan Bahasa Indonesia.
+- 32 kata kunci sintaks aturan 0.2, satu perintah satu baris,
+  penutup blok bernama termasuk selesai layar, pesan kesalahan
+  Bahasa Indonesia.
 - Nilai angka, teks, benar salah, kosong, daftar, dan fungsi,
   termasuk fungsi memanggil dirinya sendiri.
-- 17 uji mesin bahasa dan 8 uji akses dan tampilan lolos,
-  termasuk 12 program contoh dengan keluaran persis.
+- Kata tampilan deklaratif tahap pertama: layar, judul,
+  tulisan, baris menu, isian, tombol, ketuk, dan ubah. Layar
+  menjadi layar nyata di aplikasi uji, ketukan menjalankan
+  fungsi Nusantara dan hasilnya diumumkan, isian dibaca
+  program, dan tulisan keadaan mengikuti nilai terbaru.
+- Pemeriksaan keamanan tampilan sebelum layar dibuka: label
+  kosong, label dobel, label beremoji, kata terbaca dua kali,
+  tombol tanpa penangan, dan penangan yang belum dibuat
+  ditolak dengan pesan Indonesia menyebut barisnya.
+- 44 uji otomatis lolos, termasuk 14 program contoh, uji mesin
+  tampilan dan penolakannya, uji semantik TalkBack layar hasil
+  render, dan tangkapan layar hasil render yang diperiksa
+  sebelum rilis.
 - Keamanan jalan sejak awal: batas langkah, batas kedalaman
   panggilan, batas waktu, tombol hentikan, tanpa izin
   internet.
 
 Belum ada, dan tidak diklaim ada:
 
-- Kata tampilan. Aplikasi uji hari ini tampilannya masih
-  ditulis Kotlin, belum ditulis Nusantara.
+- Daftar dinamis dari data, pindah antar layar, dan unsur
+  tampilan lanjutan seperti gambar, centang, dan pilihan.
+  Aplikasi uji hari ini kerangkanya masih ditulis Kotlin;
+  layar program contohnya yang ditulis Nusantara.
 - Jenis nilai yang diperiksa sebelum berjalan.
 - Pengelompokan data bernama, penanganan kesalahan
   terstruktur, keserempakan, dan pustaka besar.
@@ -214,15 +237,18 @@ Belum ada, dan tidak diklaim ada:
 Setiap tahap selesai hanya bila hijau di CI, ada uji otomatis
 yang membuktikannya, dan Bos bisa mencobanya di HP.
 
-1. Kata tampilan deklaratif. Kata Indonesia untuk layar,
-   daftar, baris menu, tombol, teks, isian, dan judul, satu
+1. Kata tampilan deklaratif. Selesai pada aturan 0.2: kata
+   layar, judul, tulisan, baris menu, isian, dan tombol, satu
    baris satu unsur, label TalkBack wajib, nama satu kali.
-   Bukti selesai: satu layar aplikasi PLA sederhana ditulis
-   penuh dengan Nusantara dan terbaca benar oleh TalkBack.
-2. Keadaan dan peristiwa. Nilai keadaan yang mengubah
-   tampilan secara deklaratif, dan peristiwa ketuk yang
-   memanggil fungsi Nusantara. Bukti selesai: layar daftar
-   dengan tombol yang mengubah isi, ditulis Nusantara.
+   Buktinya contoh Layar PLA sederhana dan Warung Nusantara
+   membuka layar nyata, dengan uji semantik dan tangkapan
+   layar hasil render di CI.
+2. Keadaan dan peristiwa lanjutan. Peristiwa ketuk, isian, dan
+   ubah keadaan dasar sudah selesai bersama tahap pertama.
+   Berikutnya daftar dinamis dari data, pindah antar layar,
+   dan unsur centang serta pilihan. Bukti selesai: layar
+   daftar yang isinya berubah dari data program, ditulis
+   Nusantara.
 3. Jenis nilai dan pemeriksaan sebelum jalan. Jenis dinyatakan
    dengan kata Indonesia, kesalahan jenis disebut sebelum
    program berjalan, tetap berbahasa Indonesia. Bukti selesai:

@@ -8,9 +8,11 @@ import org.junit.Test
 class BahasaIntiTest {
 
     @Test
-    fun kataKunciVersi01DiBawahDuaPuluhLima() {
-        assertEquals("0.1", BahasaSpesifikasi.VERSI_ATURAN)
-        assertEquals(24, BahasaSpesifikasi.KATA_KUNCI.size)
+    fun kataKunciVersi02TigaPuluhDua() {
+        assertEquals("0.2", BahasaSpesifikasi.VERSI_ATURAN)
+        assertEquals(32, BahasaSpesifikasi.KATA_KUNCI.size)
+        assertEquals(8, BahasaSpesifikasi.KATA_TAMPILAN.size)
+        assertTrue(BahasaSpesifikasi.KATA_KUNCI.containsAll(BahasaSpesifikasi.KATA_TAMPILAN))
         assertEquals(
             BahasaSpesifikasi.KATA_KUNCI.size,
             BahasaSpesifikasi.KATA_KUNCI.toSet().size
@@ -20,16 +22,28 @@ class BahasaIntiTest {
     }
 
     @Test
-    fun duaBelasProgramContohBerjalanPersis() {
-        assertEquals(12, ContohProgramBahasa.semua.size)
+    fun empatBelasProgramContohBerjalanPersis() {
+        assertEquals(14, ContohProgramBahasa.semua.size)
+        assertEquals(2, ContohProgramBahasa.semua.count { it.adaLayar })
         ContohProgramBahasa.semua.forEach { contoh ->
             val host = BahasaHostSederhana(
                 masukan = contoh.masukanUji,
                 acakTetap = contoh.acakUji
             )
-            val hasil = Bahasa.jalankan(contoh.kode, host)
-            assertEquals(contoh.judul, contoh.keluaranDiharapkan, hasil.keluaran)
-            assertEquals(contoh.judul, contoh.keluaranDiharapkan, host.keluaran)
+            if (contoh.adaLayar) {
+                val sesi = Bahasa.bukaSesi(contoh.kode, host)
+                assertTrue(contoh.judul, sesi.layar != null)
+                assertEquals(
+                    contoh.judul,
+                    contoh.keluaranDiharapkan,
+                    sesi.keluaranAwal
+                )
+            } else {
+                val hasil = Bahasa.jalankan(contoh.kode, host)
+                assertEquals(contoh.judul, contoh.keluaranDiharapkan, hasil.keluaran)
+                assertEquals(contoh.judul, contoh.keluaranDiharapkan, host.keluaran)
+            }
+            Bahasa.periksa(contoh.kode)
         }
     }
 

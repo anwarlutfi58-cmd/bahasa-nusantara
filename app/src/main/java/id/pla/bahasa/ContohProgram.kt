@@ -1,7 +1,10 @@
 package id.pla.bahasa
 
 /**
- * Dua belas program contoh Bahasa Nusantara aturan 0.1.
+ * Empat belas program contoh Bahasa Nusantara aturan 0.2:
+ * dua belas program perintah aturan 0.1, ditambah dua program
+ * layar kata tampilan aturan 0.2 di urutan terakhir supaya
+ * tatanan daftar contoh lama tidak berubah.
  *
  * Contoh ini bukan hiasan: uji otomatis menjalankan semuanya dan
  * memeriksa keluarannya persis. Bos bisa membuka, mendengar,
@@ -13,7 +16,9 @@ data class ContohProgram(
     val kode: String,
     val keluaranDiharapkan: List<String>,
     val masukanUji: List<String> = emptyList(),
-    val acakUji: Double? = null
+    val acakUji: Double? = null,
+    /** Benar bila program membuka layar kata tampilan. */
+    val adaLayar: Boolean = false
 )
 
 object ContohProgramBahasa {
@@ -248,6 +253,71 @@ object ContohProgramBahasa {
                 ucapkan "Nilai tertinggi " tambah tertinggi
             """.trimIndent(),
             keluaranDiharapkan = listOf("Nilai tertinggi 92")
+        ),
+        ContohProgram(
+            judul = "Warung Nusantara",
+            keterangan = "Layar menu bisa diketuk",
+            kode = """
+                catatan Layar warung ditulis Nusantara
+                buat pilihan sama dengan "belum dipilih"
+                buat statusPesanan sama dengan "Belum ada pesanan"
+                layar "Warung Nusantara"
+                judul "Menu hari ini"
+                tulisan "Pilih menu, lalu isi nama pembeli."
+                baris menu "Nasi ayam" "Rp15.000" ketuk pilihMenu
+                baris menu "Mie goreng" "Rp12.000" ketuk pilihMenu
+                baris menu "Teh manis" "Rp5.000" ketuk pilihMenu
+                isian namaPembeli "Nama pembeli"
+                tulisan statusPesanan
+                tombol "Pesan sekarang" ketuk pesanSekarang
+                selesai layar
+                fungsi pilihMenu menuDipilih
+                    ubah pilihan sama dengan menuDipilih
+                    ubah statusPesanan sama dengan "Dipilih " tambah menuDipilih
+                    ucapkan "Menu dipilih: " tambah menuDipilih
+                selesai fungsi
+                fungsi pesanSekarang
+                    jika namaPembeli sama dengan ""
+                        ucapkan "Isi nama pembeli dulu"
+                    kalau tidak
+                        jika pilihan sama dengan "belum dipilih"
+                            ucapkan "Pilih menu dulu"
+                        kalau tidak
+                            ubah statusPesanan sama dengan "Pesanan " tambah pilihan tambah " untuk " tambah namaPembeli
+                            ucapkan "Pesanan diterima untuk " tambah namaPembeli
+                        selesai jika
+                    selesai jika
+                selesai fungsi
+            """.trimIndent(),
+            keluaranDiharapkan = emptyList(),
+            adaLayar = true
+        ),
+        ContohProgram(
+            judul = "Layar PLA sederhana",
+            keterangan = "Layar PLA ditulis Nusantara",
+            kode = """
+                catatan Satu layar PLA sederhana ditulis Nusantara
+                buat statusPla sama dengan "Pilih menu PLA"
+                layar "PLA Sederhana"
+                judul "Menu utama"
+                tulisan "Layar ini ditulis dengan kata tampilan Nusantara."
+                baris menu "Deteksi Warna" "Kenali warna benda" ketuk bukaMenu
+                baris menu "Deteksi Wajah" "Foto wajah otomatis" ketuk bukaMenu
+                baris menu "Cek Uang" "Kenali pecahan uang" ketuk bukaMenu
+                baris menu "Bantuan" "Cara memakai aplikasi" ketuk bukaMenu
+                tulisan statusPla
+                tombol "Ucapkan keadaan" ketuk ucapkanKeadaan
+                selesai layar
+                fungsi bukaMenu menuDipilih
+                    ubah statusPla sama dengan "Menu " tambah menuDipilih tambah " dipilih"
+                    ucapkan menuDipilih tambah " siap dibuka"
+                selesai fungsi
+                fungsi ucapkanKeadaan
+                    ucapkan statusPla
+                selesai fungsi
+            """.trimIndent(),
+            keluaranDiharapkan = emptyList(),
+            adaLayar = true
         )
     )
 }

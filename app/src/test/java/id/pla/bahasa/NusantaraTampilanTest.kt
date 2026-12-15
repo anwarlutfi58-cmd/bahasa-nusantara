@@ -6,6 +6,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -108,8 +115,13 @@ class NusantaraTampilanTest {
                 .fetchSemanticsNodes().size
         )
 
-        // Setiap simpul bisa diklik berlabel, dan tidak ada label
-        // yang terbaca dobel seperti "emoji emoji".
+        periksaLabelKlikBersih()
+
+        simpanTangkapanLayar("beranda-nusantara.png")
+    }
+
+    /** Setiap simpul bisa diklik berlabel bersih, tanpa dobel. */
+    private fun periksaLabelKlikBersih() {
         val simpulKlik = composeRule.onAllNodes(hasClickAction())
             .fetchSemanticsNodes()
         assertTrue("harus ada simpul bisa diklik", simpulKlik.isNotEmpty())
@@ -131,8 +143,156 @@ class NusantaraTampilanTest {
                 )
             }
         }
+    }
 
-        simpanTangkapanLayar("beranda-nusantara.png")
+    private fun bukaContohLayar(judulContoh: String, keterangan: String) {
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(
+            "Program contoh, ${ContohProgramBahasa.semua.size} program siap jalan"
+        ).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(
+                hasContentDescription("$judulContoh, $keterangan")
+            )
+        composeRule.onNodeWithContentDescription("$judulContoh, $keterangan")
+            .performClick()
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Jalankan program")[0]
+            .performScrollTo()
+            .performClick()
+    }
+
+    private fun tungguTeks(teks: String) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            composeRule.onAllNodesWithText(teks)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun layarWarungNusantaraNyataBisaDiketukDanDiisi() {
+        bukaContohLayar("Warung Nusantara", "Layar menu bisa diketuk")
+        tungguTeks("Menu hari ini")
+
+        // Nama layar tampil satu kali di bilah atas.
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Warung Nusantara")
+                .fetchSemanticsNodes().size
+        )
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.PaneTitle, "Warung Nusantara"
+            )
+        ).assertExists()
+        for (label in listOf(
+            "Menu hari ini",
+            "Pilih menu, lalu isi nama pembeli."
+        )) {
+            assertEquals(
+                "label $label harus tampil satu kali",
+                1,
+                composeRule.onAllNodesWithText(label).fetchSemanticsNodes().size
+            )
+        }
+        assertEquals(
+            1,
+            composeRule.onAllNodes(
+                hasContentDescription("Nasi ayam, Rp15.000")
+            ).fetchSemanticsNodes().size
+        )
+        periksaLabelKlikBersih()
+        simpanTangkapanLayar("layar-warung-nusantara.png")
+
+        // Ketuk baris menu: keadaan berubah dan hasil diumumkan.
+        composeRule.onNodeWithContentDescription("Nasi ayam, Rp15.000")
+            .performClick()
+        tungguTeks("Menu dipilih: Nasi ayam")
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Dipilih Nasi ayam")
+                .fetchSemanticsNodes().size
+        )
+
+        // Isi isian, lalu ketuk tombol: pesanan dibaca program.
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasSetTextAction())
+        composeRule.waitForIdle()
+        // Label isian tidak dobel: paling banyak satu simpul teks
+        // berlabel itu, dan kolomnya sendiri bisa diisi.
+        assertTrue(
+            composeRule.onAllNodesWithText("Nama pembeli")
+                .fetchSemanticsNodes().size <= 1
+        )
+        composeRule.onNode(hasSetTextAction()).performTextInput("Rasa")
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Pesan sekarang"))
+        composeRule.waitForIdle()
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Pesan sekarang")
+                .fetchSemanticsNodes().size
+        )
+        composeRule.onAllNodesWithText("Pesan sekarang")[0].performClick()
+        tungguTeks("Pesanan diterima untuk Rasa")
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Pesanan Nasi ayam untuk Rasa")
+                .fetchSemanticsNodes().size
+        )
+        periksaLabelKlikBersih()
+        simpanTangkapanLayar("layar-warung-sesudah-pesan.png")
+    }
+
+    @Test
+    fun layarPlaSederhanaNyataDariNusantara() {
+        bukaContohLayar("Layar PLA sederhana", "Layar PLA ditulis Nusantara")
+        tungguTeks("Menu utama")
+
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("PLA Sederhana")
+                .fetchSemanticsNodes().size
+        )
+        for (menu in listOf(
+            "Deteksi Warna, Kenali warna benda",
+            "Deteksi Wajah, Foto wajah otomatis",
+            "Cek Uang, Kenali pecahan uang"
+        )) {
+            assertEquals(
+                "baris $menu harus tampil satu kali",
+                1,
+                composeRule.onAllNodes(hasContentDescription(menu))
+                    .fetchSemanticsNodes().size
+            )
+        }
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(
+                hasContentDescription("Bantuan, Cara memakai aplikasi")
+            )
+        composeRule.waitForIdle()
+        assertEquals(
+            1,
+            composeRule.onAllNodes(
+                hasContentDescription("Bantuan, Cara memakai aplikasi")
+            ).fetchSemanticsNodes().size
+        )
+        composeRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Menu utama"))
+        composeRule.waitForIdle()
+        periksaLabelKlikBersih()
+        simpanTangkapanLayar("layar-pla-sederhana.png")
+
+        composeRule.onNodeWithContentDescription("Cek Uang, Kenali pecahan uang")
+            .performClick()
+        tungguTeks("Cek Uang siap dibuka")
+        assertEquals(
+            1,
+            composeRule.onAllNodesWithText("Menu Cek Uang dipilih")
+                .fetchSemanticsNodes().size
+        )
     }
 
     @Test
