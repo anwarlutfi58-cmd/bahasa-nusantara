@@ -600,107 +600,17 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = PlaSpacing.screenMargin)
             ) {
-                itemsIndexed(layarNusantara.unsur) { nomor, unsur ->
-                    // Keadaan penyegar dibaca di dalam unsur supaya
-                    // tulisan keadaan digambar ulang sesudah ketukan,
-                    // tanpa mengganti kunci unsur dan menghilangkan
-                    // fokus pembaca layar dari isian.
-                    val penyegar = penyegarLayar
-                    key(unsur.baris) {
-                        if (penyegar < 0) return@key
-                        when (unsur) {
-                            is JudulNusantara -> Text(
-                                teksUnsur(sesi, unsur.namaNilai, unsur.teks, unsur.baris),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier
-                                    .padding(top = PlaSpacing.m, bottom = PlaSpacing.s)
-                                    .semantics { heading() }
-                            )
-                            is TulisanNusantara -> Text(
-                                teksUnsur(sesi, unsur.namaNilai, unsur.teks, unsur.baris),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(vertical = PlaSpacing.xs)
-                            )
-                            is BarisMenuNusantara -> {
-                                val keterangan = if (
-                                    unsur.keterangan == null && unsur.namaKeterangan == null
-                                ) {
-                                    null
-                                } else {
-                                    teksUnsur(
-                                        sesi,
-                                        unsur.namaKeterangan,
-                                        unsur.keterangan,
-                                        unsur.baris
-                                    )
-                                }
-                                PlaMenuRow(
-                                    icon = PlaIcons.Open,
-                                    title = unsur.judul,
-                                    subtitle = keterangan,
-                                    onClickLabel = "Pilih ${unsur.judul}"
-                                ) {
-                                    jalankanKetukan(
-                                        sesi,
-                                        unsur.penangan,
-                                        unsur.judul,
-                                        unsur.baris
-                                    )
-                                }
-                                if (nomor < layarNusantara.unsur.lastIndex) {
-                                    PlaHairline()
-                                }
-                            }
-                            is IsianNusantara -> {
-                                OutlinedTextField(
-                                    value = nilaiIsianLayar[unsur.nama]
-                                        ?: unsur.nilaiAwal,
-                                    onValueChange = { nilai ->
-                                        nilaiIsianLayar[unsur.nama] = nilai
-                                        sesi.ubahIsian(unsur.nama, nilai)
-                                    },
-                                    label = { Text(unsur.label) },
-                                    singleLine = true,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = PlaSpacing.s)
-                                )
-                            }
-                            is TombolNusantara -> {
-                                Spacer(Modifier.height(PlaSpacing.s))
-                                if (unsur.baris == barisTombolPertama) {
-                                    PlaPrimaryButton(
-                                        text = unsur.label,
-                                        icon = PlaIcons.Check,
-                                        enabled = !sedangJalan,
-                                        onClick = {
-                                            jalankanKetukan(
-                                                sesi,
-                                                unsur.penangan,
-                                                unsur.label,
-                                                unsur.baris
-                                            )
-                                        }
-                                    )
-                                } else {
-                                    PlaSecondaryButton(
-                                        text = unsur.label,
-                                        icon = PlaIcons.Open,
-                                        enabled = !sedangJalan,
-                                        onClick = {
-                                            jalankanKetukan(
-                                                sesi,
-                                                unsur.penangan,
-                                                unsur.label,
-                                                unsur.baris
-                                            )
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
+                itemsIndexed(
+                    layarNusantara.unsur,
+                    key = { _, unsur -> unsur.baris }
+                ) { nomor, unsur ->
+                    UnsurLayarNusantara(
+                        sesi = sesi,
+                        unsur = unsur,
+                        nomor = nomor,
+                        nomorTerakhir = layarNusantara.unsur.lastIndex,
+                        barisTombolPertama = barisTombolPertama
+                    )
                 }
                 item {
                     if (sedangJalan) {
@@ -708,6 +618,112 @@ class MainActivity : ComponentActivity() {
                     }
                     PlaLiveStatus(status, isError = statusSalah)
                     Spacer(Modifier.height(PlaSpacing.l))
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun UnsurLayarNusantara(
+        sesi: SesiNusantara,
+        unsur: UnsurNusantara,
+        nomor: Int,
+        nomorTerakhir: Int,
+        barisTombolPertama: Int?
+    ) {
+        // Keadaan penyegar dibaca di dalam unsur supaya tulisan
+        // keadaan digambar ulang sesudah ketukan, tanpa mengganti
+        // kunci unsur dan menghilangkan fokus pembaca layar.
+        val penyegar = penyegarLayar
+        if (penyegar < 0) return
+        when (unsur) {
+            is JudulNusantara -> Text(
+                teksUnsur(sesi, unsur.namaNilai, unsur.teks, unsur.baris),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .padding(top = PlaSpacing.m, bottom = PlaSpacing.s)
+                    .semantics { heading() }
+            )
+            is TulisanNusantara -> Text(
+                teksUnsur(sesi, unsur.namaNilai, unsur.teks, unsur.baris),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(vertical = PlaSpacing.xs)
+            )
+            is BarisMenuNusantara -> {
+                val keterangan = if (
+                    unsur.keterangan == null && unsur.namaKeterangan == null
+                ) {
+                    null
+                } else {
+                    teksUnsur(
+                        sesi,
+                        unsur.namaKeterangan,
+                        unsur.keterangan,
+                        unsur.baris
+                    )
+                }
+                PlaMenuRow(
+                    icon = PlaIcons.Open,
+                    title = unsur.judul,
+                    subtitle = keterangan,
+                    onClickLabel = "Pilih ${unsur.judul}"
+                ) {
+                    jalankanKetukan(
+                        sesi,
+                        unsur.penangan,
+                        unsur.judul,
+                        unsur.baris
+                    )
+                }
+                if (nomor < nomorTerakhir) {
+                    PlaHairline()
+                }
+            }
+            is IsianNusantara -> {
+                OutlinedTextField(
+                    value = nilaiIsianLayar[unsur.nama] ?: unsur.nilaiAwal,
+                    onValueChange = { nilai ->
+                        nilaiIsianLayar[unsur.nama] = nilai
+                        sesi.ubahIsian(unsur.nama, nilai)
+                    },
+                    label = { Text(unsur.label) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = PlaSpacing.s)
+                )
+            }
+            is TombolNusantara -> {
+                Spacer(Modifier.height(PlaSpacing.s))
+                if (unsur.baris == barisTombolPertama) {
+                    PlaPrimaryButton(
+                        text = unsur.label,
+                        icon = PlaIcons.Check,
+                        enabled = !sedangJalan,
+                        onClick = {
+                            jalankanKetukan(
+                                sesi,
+                                unsur.penangan,
+                                unsur.label,
+                                unsur.baris
+                            )
+                        }
+                    )
+                } else {
+                    PlaSecondaryButton(
+                        text = unsur.label,
+                        icon = PlaIcons.Open,
+                        enabled = !sedangJalan,
+                        onClick = {
+                            jalankanKetukan(
+                                sesi,
+                                unsur.penangan,
+                                unsur.label,
+                                unsur.baris
+                            )
+                        }
+                    )
                 }
             }
         }
