@@ -1,8 +1,26 @@
-# Aturan Bahasa 0.1
+# Aturan Bahasa Nusantara 0.1
 
-Nama resmi bahasa belum ditentukan Bos rasa. Dokumen ini membekukan
-aturan tahap pertama supaya program contoh, penafsir, dan uji otomatis
-memakai aturan yang sama.
+Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
+15 Desember 2026. Dokumen ini membekukan aturan tahap pertama
+supaya program contoh, penafsir, dan uji otomatis memakai aturan
+yang sama.
+
+## Aturan tetap Bos rasa
+
+- Bahasa Nusantara adalah satu bahasa untuk semuanya, tampilan
+  dan perintah, menggantikan dua bahasa XML dan Java yang selama
+  ini dipakai.
+- Kata-katanya Bahasa Indonesia dan ramah TalkBack.
+- Satu perintah satu baris.
+- Blok ditutup penutup bernama.
+- Pesan kesalahan berbahasa Indonesia.
+- Nama Nusantara dipakai di repo, aplikasi uji, dan semua
+  dokumennya.
+- Keamanan ditanam sejak awal.
+- Tujuan akhirnya aplikasi PLA dibangun dengan Bahasa Nusantara.
+- Pelajari hingga profesional, jangan sampai kalah dengan Java,
+  XML, HTML, ataupun yang terbaru. Perbandingan jujur dan peta
+  jalannya ada di PERBANDINGAN.md.
 
 ## Prinsip
 

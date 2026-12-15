@@ -1,0 +1,256 @@
+# Perbandingan Bahasa Nusantara
+
+Dokumen ini perbandingan jujur dan terukur, sesuai perintah
+Bos rasa: pelajari hingga profesional, jangan sampai kita kalah
+dengan Java, XML, HTML, ataupun yang terbaru. Yang mereka bisa
+ditulis apa adanya. Kelemahan mereka untuk tunanetra ditulis
+apa adanya. Kemampuan penting yang belum dimiliki Nusantara
+ditulis sebagai peta jalan konkret di bagian akhir, bukan janji
+kosong.
+
+## Ukuran contoh yang sama
+
+Program yang sama, menghitung total harga tambah ongkir lalu
+menampilkannya, diukur pada 15 Desember 2026:
+
+| Bahasa | Baris | Huruf | Simbol struktur |
+| --- | ---: | ---: | ---: |
+| Nusantara | 6 | 169 | 0 |
+| Java | 10 | 277 | 21 |
+| XML Android | 15 | 549 | 46 |
+| HTML dan JavaScript | 15 | 440 | 68 |
+
+Catatan jujur atas ukuran itu: contoh XML di atas baru tata
+letaknya saja, belum ada perintahnya. Contoh Java baru
+perintahnya saja, belum ada tampilannya. Contoh HTML harus
+memakai dua bahasa sekaligus, HTML untuk tampilan dan
+JavaScript untuk perintah. Contoh Nusantara baru perintahnya;
+kata tampilan Nusantara belum ada dan masuk peta jalan tahap
+berikutnya. Simbol struktur yang dihitung adalah kurung kurawal,
+kurung biasa, titik koma, tanda lebih kecil, lebih besar, sama
+dengan, tambah, dan petik ganda. Bagi pembaca layar, setiap
+simbol itu dibacakan atau harus dilewati satu per satu, jadi
+nol simbol berarti yang didengar hanya kata dan isinya.
+
+## Java
+
+Yang Java bisa:
+
+- Bahasa perintah umum yang matang puluhan tahun: kelas,
+  antarmuka, pewarisan, generik, pengecualian, benang dan
+  keserempakan, pustaka sangat besar.
+- Berjalan di banyak tempat lewat mesin virtualnya, dan menjadi
+  bahasa lama Android.
+- Pemeriksaan jenis yang kuat sebelum program berjalan, alat
+  bantu dan dokumentasi sangat banyak.
+
+Kelemahannya untuk tunanetra:
+
+- Kata kuncinya Bahasa Inggris dan simbolnya banyak: kurung
+  kurawal, titik koma, tanda sama dengan, panah, dan anotasi.
+  Dibacakan pembaca layar, struktur tenggelam di antara simbol.
+- Blok ditutup kurung kurawal yang tidak bernama. Mendengar
+  kurung tutup tidak memberi tahu blok apa yang berakhir.
+- Pesan kesalahan Bahasa Inggris dan sering menyebut istilah
+  mesin, bukan perbaikan dalam bahasa pengguna.
+- Untuk tampilan Android cara lama, Java tidak cukup sendiri:
+  harus ditambah XML, jadi dua bahasa untuk satu layar.
+
+Bagaimana Nusantara menyamai atau melampaui:
+
+- Satu bahasa kata Indonesia untuk perintah, dan kata tampilan
+  masuk tahap berikutnya dalam bahasa yang sama.
+- Blok ditutup penutup bernama: `selesai jika`,
+  `selesai ulangi`, `selesai fungsi`. Yang didengar adalah
+  nama bloknya, bukan simbol.
+- Kesalahan berbahasa Indonesia, menyebut baris dan perbaikan.
+- Yang belum menyamai Java ditulis di peta jalan: jenis nilai
+  yang diperiksa, pengelompokan data, penanganan kesalahan
+  terstruktur, keserempakan, dan pustaka.
+
+## XML
+
+Yang XML bisa:
+
+- Bahasa penanda umum untuk data dan tata letak. Tata letak
+  Android cara lama ditulis XML: setiap tampilan, ukuran,
+  warna, dan label aksesibilitas dinyatakan sebagai atribut.
+- Ketat dan bisa diperiksa mesin, dipakai luas untuk pertukaran
+  data antar sistem.
+
+Kelemahannya untuk tunanetra:
+
+- Paling banyak simbol di antara yang dibandingkan di sini:
+  tanda lebih kecil dan lebih besar di setiap penanda, garis
+  miring penutup, petik di setiap nilai, dan nama atribut
+  panjang Bahasa Inggris seperti `android:layout_width`.
+- Penanda penutup mengulang nama penanda pembuka, jadi nama yang
+  sama terbaca dua kali untuk satu unsur. Itu persis tulisan
+  dobel yang dilarang aturan tampilan Bos rasa.
+- XML hanya tampilan dan data, tidak bisa memberi perintah.
+  Satu layar Android cara lama berarti XML ditambah Java atau
+  Kotlin, dua bahasa yang harus dijaga cocok satu sama lain.
+- Label TalkBack adalah atribut tambahan yang mudah lupa
+  ditulis, dan tidak ada yang memaksa label itu ada.
+
+Bagaimana Nusantara menyamai atau melampaui:
+
+- Kata tampilan Nusantara dirancang satu baris satu unsur,
+  tanpa penanda pembuka dan penutup yang mengulang nama.
+- Label yang dibacakan TalkBack adalah bagian wajib dari kata
+  tampilan, bukan atribut tambahan. Unsur tanpa label tidak
+  lolos pemeriksaan, mengikuti aturan Bos: setiap nama dan
+  label tampil dan terbaca satu kali.
+- Tampilan dan perintah dalam satu berkas dan satu bahasa,
+  jadi tidak ada dua bahasa yang harus dijaga cocok.
+
+## HTML
+
+Yang HTML bisa:
+
+- Bahasa tampilan web yang berjalan di semua peramban, dengan
+  unsur semantik seperti judul, daftar, tombol, dan formulir
+  yang dipahami pembaca layar.
+- Standar aksesibilitas web yang matang: urutan judul, label
+  formulir, dan peran unsur.
+
+Kelemahannya untuk tunanetra:
+
+- Sama seperti XML, penanda pembuka dan penutup mengulang nama
+  unsur, dan atributnya Bahasa Inggris.
+- HTML tidak bisa memberi perintah sendiri. Harus ditambah
+  JavaScript, dan untuk gaya ditambah CSS: tiga bahasa untuk
+  satu halaman.
+- Semantik yang baik bergantung kedisiplinan penulis. Unsur
+  yang salah pakai membuat pembaca layar mengumumkan peran
+  yang salah, dan tidak ada pemeriksaan yang memaksa benar.
+
+Bagaimana Nusantara menyamai atau melampaui:
+
+- Pelajaran semantik HTML diambil: judul adalah judul, tombol
+  adalah tombol, daftar adalah daftar, dan peran itu dinyatakan
+  oleh kata tampilannya sendiri, bukan atribut terpisah.
+- Satu bahasa menggantikan tiga: tampilan, gaya dasar, dan
+  perintah ditulis dengan kata Indonesia yang sama.
+- Pemeriksaan aturan menolak tampilan tanpa label dan nama
+  yang terbaca dua kali sebelum program berjalan.
+
+## Yang terbaru: antarmuka deklaratif
+
+Yang terbaru untuk tampilan adalah cara deklaratif: Jetpack
+Compose dengan Kotlin di Android, SwiftUI dengan Swift di
+perangkat Apple, Flutter dengan Dart, dan React Native dengan
+TypeScript. Keadaan menentukan tampilan, dan kerangka kerja
+memperbarui bagian yang berubah. Cara ini sudah mengalahkan
+cara lama XML ditambah perintah di semua platform besar.
+
+Yang mereka bisa:
+
+- Satu bahasa untuk tampilan dan perintah di dalam satu
+  kerangka, tanpa XML. Ini membuktikan arah satu bahasa yang
+  diperintahkan Bos rasa adalah arah yang benar.
+- Keadaan layar dinyatakan sebagai nilai, daftar panjang
+  digambar seperlunya, dan semantik aksesibilitas menyatu
+  dengan unsur: label ikon wajib di Compose, judul bisa
+  ditandai sebagai judul, pengumuman status bisa sopan.
+- Pustaka unsur siap pakai, pratinjau visual, dan alat uji
+  semantik yang matang.
+
+Kelemahannya untuk tunanetra:
+
+- Kata kuncinya tetap Bahasa Inggris dan simbolnya tetap
+  banyak: kurung kurawal, kurung biasa, titik, panah, dan
+  tanda dolar. Dibacakan, yang terdengar campuran kata asing
+  dan simbol.
+- Semantik yang baik tetap pilihan penulis, bukan kewajiban
+  bahasa. Label bisa kosong, nama bisa dobel, dan tidak ada
+  aturan bahasa yang menolaknya.
+- Masing-masing terikat pemiliknya: Compose milik Google,
+  SwiftUI milik Apple, Flutter milik Google, React Native
+  milik Meta. Aturan dan masa depannya ditentukan pihak lain,
+  persis ketergantungan yang ingin dilepas Bos rasa.
+
+Bagaimana Nusantara menyamai atau melampaui:
+
+- Cara deklaratifnya ditiru: tampilan adalah hasil dari
+  keadaan, satu kata tampilan satu unsur, daftar digambar
+  seperlunya. Mesinnya meniru pola yang terbukti, aturannya
+  identitas kita.
+- Kata Indonesia dan penutup bernama membuat yang didengar
+  hanya isi dan struktur, tanpa simbol dan tanpa kata asing.
+- Aturan aksesibilitas Bos rasa menjadi hukum bahasa, bukan
+  pilihan penulis: label wajib, nama dan versi satu kali,
+  catatan tidak terpotong, urutan fokus sama dengan urutan
+  tampilan. Program yang melanggar tidak berjalan.
+- Milik kita sendiri: aturan, penafsir, dan nanti penyusunnya
+  kita yang menentukan, tidak bergantung Google, Apple, atau
+  Meta.
+
+## Keadaan Nusantara hari ini, jujur
+
+Sudah ada dan hijau di CI:
+
+- 24 kata kunci sintaks aturan 0.1, satu perintah satu baris,
+  penutup blok bernama, pesan kesalahan Bahasa Indonesia.
+- Nilai angka, teks, benar salah, kosong, daftar, dan fungsi,
+  termasuk fungsi memanggil dirinya sendiri.
+- 17 uji mesin bahasa dan 6 uji akses lolos, termasuk 10
+  program contoh dengan keluaran persis.
+- Keamanan jalan sejak awal: batas langkah, batas kedalaman
+  panggilan, batas waktu, tombol hentikan, tanpa izin
+  internet.
+
+Belum ada, dan tidak diklaim ada:
+
+- Kata tampilan. Aplikasi uji hari ini tampilannya masih
+  ditulis Kotlin, belum ditulis Nusantara.
+- Jenis nilai yang diperiksa sebelum berjalan.
+- Pengelompokan data bernama, penanganan kesalahan
+  terstruktur, keserempakan, dan pustaka besar.
+- Penyusun sendiri dan jalan di luar aplikasi uji.
+
+## Peta jalan tahap berikutnya
+
+Setiap tahap selesai hanya bila hijau di CI, ada uji otomatis
+yang membuktikannya, dan Bos bisa mencobanya di HP.
+
+1. Kata tampilan deklaratif. Kata Indonesia untuk layar,
+   daftar, baris menu, tombol, teks, isian, dan judul, satu
+   baris satu unsur, label TalkBack wajib, nama satu kali.
+   Bukti selesai: satu layar aplikasi PLA sederhana ditulis
+   penuh dengan Nusantara dan terbaca benar oleh TalkBack.
+2. Keadaan dan peristiwa. Nilai keadaan yang mengubah
+   tampilan secara deklaratif, dan peristiwa ketuk yang
+   memanggil fungsi Nusantara. Bukti selesai: layar daftar
+   dengan tombol yang mengubah isi, ditulis Nusantara.
+3. Jenis nilai dan pemeriksaan sebelum jalan. Jenis dinyatakan
+   dengan kata Indonesia, kesalahan jenis disebut sebelum
+   program berjalan, tetap berbahasa Indonesia. Bukti selesai:
+   uji menolak program salah jenis dengan pesan yang jelas.
+4. Data bernama dan kesalahan terstruktur. Kelompok data
+   dengan nama isinya, dan blok coba tangani kesalahan dengan
+   penutup bernama. Bukti selesai: program contoh memakai
+   keduanya dan uji otomatisnya hijau.
+5. Pustaka dasar kita. Berkas, waktu, teks, angka, dan suara
+   dengan nama Indonesia, izin dinyatakan terang di awal
+   program dan ditolak bila tidak dinyatakan. Bukti selesai:
+   program contoh membaca dan menulis berkasnya sendiri.
+6. Penyusun ke Kotlin. Program Nusantara disusun menjadi
+   Kotlin lalu APK lewat rantai build yang sama, ditandatangani
+   kunci bersama, diedarkan lewat PLA Store. Bukti selesai:
+   satu aplikasi PLA kecil hasil susunan Nusantara hijau dan
+   terpasang di HP Bos.
+7. Mandiri penuh. Mesin bytecode dan penyusun milik sendiri,
+   editor yang membacakan struktur program, dan aplikasi PLA
+   dibangun dengan Nusantara sebagai bahasa utamanya. Bukti
+   selesai: aplikasi PLA yang dipakai Bos sehari-hari lahir
+   dari Nusantara, bukan lagi dari XML dan Java.
+
+## Sumber bacaan
+
+- Semantik dan aksesibilitas Jetpack Compose, Android
+  Developers: https://developer.android.com/develop/ui/compose/accessibility/semantics
+- Codelab aksesibilitas Jetpack Compose, Android Developers:
+  https://developer.android.com/codelabs/jetpack-compose-accessibility/index.html
+- Perbandingan empat kerangka deklaratif pada layar yang sama,
+  November 2026: https://medium.com/@praveenpali89/same-feature-four-codebases-building-one-screen-in-swiftui-jetpack-compose-react-native-and-faa5f575cf1d

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pla-bahasa-main
+  group: nusantara-main
   cancel-in-progress: false
 
 jobs:
@@ -120,7 +120,7 @@ jobs:
         run: |
           export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
           export PLA_VERSION_NAME="0.1.$GITHUB_RUN_NUMBER"
-          echo "Versi PLA Bahasa: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE), mode $MODE_TANDA_TANGAN"
+          echo "Versi Nusantara: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE), mode $MODE_TANDA_TANGAN"
           if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
             tugas="testDebugUnitTest lintDebug assembleRelease"
           else
@@ -176,10 +176,10 @@ jobs:
           VERSI="0.1.$GITHUB_RUN_NUMBER"
           if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
             SUMBER="app/build/outputs/apk/release/app-release.apk"
-            ASET="PLA-Bahasa-v$VERSI.apk"
+            ASET="Nusantara-v$VERSI.apk"
           else
             SUMBER="app/build/outputs/apk/debug/app-debug.apk"
-            ASET="PLA-Bahasa-v$VERSI-uji.apk"
+            ASET="Nusantara-v$VERSI-uji.apk"
           fi
           test -s "$SUMBER"
           cp "$SUMBER" "$ASET"
@@ -202,8 +202,18 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: PLA-Bahasa
+          name: Nusantara
           path: ${{ env.ASET_APK }}
+
+      # Bukti aturan tampilan Bos rasa: tangkapan layar hasil
+      # render dari uji tampilan, untuk diperiksa sebelum bilang
+      # selesai. Bila render tidak tersedia, langkah ini diam.
+      - name: Upload tangkapan layar hasil render
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Tangkapan-Layar-Nusantara
+          path: app/build/tangkapan-layar/*.png
+          if-no-files-found: ignore
 
       - name: Publish GitHub Release
         if: github.ref == 'refs/heads/main'
@@ -229,10 +239,10 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$ASET_APK" "$ASET_APK.sha256" --clobber
             gh release edit "$TAG" \
-              --title "PLA Bahasa $TAG" \
+              --title "Nusantara $TAG" \
               --notes-file /tmp/catatan-rilis.md
           else
             gh release create "$TAG" "$ASET_APK" "$ASET_APK.sha256" \
-              --title "PLA Bahasa $TAG" \
+              --title "Nusantara $TAG" \
               --notes-file /tmp/catatan-rilis.md
           fi

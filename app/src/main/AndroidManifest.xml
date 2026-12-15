@@ -4,9 +4,9 @@
     <!-- Tanpa izin internet: bahasa dan program contoh berjalan penuh
          di HP. Suara memakai mesin teks-ke-suara yang sudah ada di HP. -->
     <application
-        android:label="PLA Bahasa"
+        android:label="@string/app_name"
         android:icon="@drawable/ic_launcher"
-        android:theme="@style/Theme.PLABahasa"
+        android:theme="@style/Theme.Nusantara"
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:supportsRtl="true">

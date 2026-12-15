@@ -1,7 +1,7 @@
 package id.pla.bahasa
 
 /**
- * Sepuluh program contoh aturan bahasa 0.1.
+ * Sepuluh program contoh Bahasa Nusantara aturan 0.1.
  *
  * Contoh ini bukan hiasan: uji otomatis menjalankan semuanya dan
  * memeriksa keluarannya persis. Bos bisa membuka, mendengar,
@@ -205,13 +205,13 @@ object ContohProgramBahasa {
             keterangan = "Tanya nama lalu menyapa",
             kode = """
                 fungsi sapa nama
-                    kembali "Halo, " tambah nama tambah ". Selamat belajar bahasa kita"
+                    kembali "Halo, " tambah nama tambah ". Selamat belajar Bahasa Nusantara"
                 selesai fungsi
                 buat nama sama dengan tanya "Siapa nama Bos"
                 ucapkan sapa nama
             """.trimIndent(),
             keluaranDiharapkan = listOf(
-                "Halo, Rasa. Selamat belajar bahasa kita"
+                "Halo, Rasa. Selamat belajar Bahasa Nusantara"
             ),
             masukanUji = listOf("Rasa")
         )

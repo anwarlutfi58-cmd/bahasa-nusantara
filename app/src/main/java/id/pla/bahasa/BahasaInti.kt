@@ -10,8 +10,9 @@ import kotlin.random.Random
 /**
  * Mesin bahasa pemrograman kita sendiri, versi aturan 0.1.
  *
- * Nama resmi bahasa belum ditentukan Bos rasa. Berkas ini hanya
- * memakai nama kerja PLA Bahasa untuk aplikasi ujinya.
+ * Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
+ * 15 Desember 2026. Satu bahasa untuk tampilan dan perintah,
+ * menggantikan XML dan Java.
  *
  * Rancangan mengikuti strategi Bos: mesinnya meniru pola penafsir
  * pohon yang sudah terbukti (pemindai kata, pengurai, pohon sintaks,

@@ -60,8 +60,9 @@ import kotlin.math.floor
 import kotlin.random.Random
 
 /**
- * PLA Bahasa adalah nama kerja aplikasi uji bahasa pemrograman kita.
- * Nama resmi bahasanya hak Bos rasa menentukan.
+ * Nusantara adalah aplikasi uji Bahasa Nusantara, bahasa
+ * pemrograman kita sendiri. Nama resmi Nusantara diputuskan
+ * Bos rasa pada 15 Desember 2026.
  *
  * Tampilan memakai sistem desain PLA yang sama dengan aplikasi lain:
  * beranda langsung daftar baris seragam, teks pendek, mode gelap
@@ -140,7 +141,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun judulLayar(layar: Layar): String = when (layar) {
-        Layar.Beranda -> "PLA Bahasa"
+        Layar.Beranda -> "Nusantara"
         Layar.DaftarContoh -> "Program contoh"
         is Layar.DetailContoh -> ContohProgramBahasa.semua[layar.nomor].judul
         Layar.Editor -> "Tulis program"
@@ -152,7 +153,7 @@ class MainActivity : ComponentActivity() {
     private fun LayarBeranda() {
         Column(modifier = Modifier.fillMaxSize()) {
             PlaTopBar(
-                title = "PLA Bahasa",
+                title = "Nusantara",
                 actionIcon = PlaIcons.Help,
                 actionLabel = "Buka Bantuan",
                 onAction = { layar = Layar.Bantuan }
@@ -446,8 +447,8 @@ class MainActivity : ComponentActivity() {
                 TeksBantuan("Perintah tanya membuka kotak jawaban. Jawaban berupa teks. Ubah menjadi angka dengan fungsi angka.")
                 JudulBantuan("Tanpa internet")
                 TeksBantuan("Program berjalan di HP. Aplikasi ini tidak meminta izin internet.")
-                JudulBantuan("Nama kerja")
-                TeksBantuan("PLA Bahasa adalah nama kerja aplikasi uji. Nama resmi bahasanya belum ditentukan Bos rasa.")
+                JudulBantuan("Nama resmi")
+                TeksBantuan("Bahasa Nusantara adalah satu bahasa untuk tampilan dan perintah, menggantikan XML dan Java. Keamanan ditanam sejak awal. Tujuan akhirnya aplikasi PLA dibangun dengan bahasa ini.")
                 Spacer(Modifier.height(PlaSpacing.l))
             }
         }
@@ -557,7 +558,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        benangProgram = thread(name = "program-bahasa-pla", isDaemon = true) {
+        benangProgram = thread(name = "program-nusantara", isDaemon = true) {
             try {
                 val hasil = Bahasa.jalankan(
                     kode = kode,
@@ -649,7 +650,7 @@ class MainActivity : ComponentActivity() {
             teks,
             if (potongAntrean) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,
             null,
-            "pla-bahasa-${System.nanoTime()}"
+            "nusantara-${System.nanoTime()}"
         )
     }
 

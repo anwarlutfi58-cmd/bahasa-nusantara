@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "PLA Bahasa"
+rootProject.name = "Nusantara"
 include(":app")
