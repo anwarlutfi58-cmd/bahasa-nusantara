@@ -3,7 +3,9 @@
 Bahasa Nusantara adalah bahasa pemrograman buatan kita sendiri,
 dengan nama resmi yang diputuskan Bos rasa pada 15 Desember 2026.
 
-Rilis gabungan ini menyelesaikan lima tahap sekaligus. Aturan
+Rilis gabungan ini adalah Nusantara (versi kepala sumber
+0.8.0; nama versi rilis CI naik mengikuti nomor run) dan
+menyelesaikan lima tahap sekaligus. Aturan
 bahasa naik ke 0.9 dengan 46 kata kunci Indonesia. Aturan 0.5
 menambah data bernama dan kesalahan terstruktur; aturan 0.6
 menambah pustaka dasar; aturan 0.7 menambah menyimpan data
@@ -63,9 +65,9 @@ berubah. Program berjalan penuh tanpa internet, kecuali yang
 sendiri memanggil ambilTeks.
 
 Bahasa menyediakan ambilTeks untuk mengambil teks dari
-internet, tetapi badan aplikasi pohon ini belum menyatakan
-izin internet; pemakaiannya di aplikasi ini belum boleh
-dijanjikan sebelum izin dinyatakan dan terbukti di HP.
+internet, dan badan aplikasi menyatakan izin internet
+beralasan di kepalanya; pemakaiannya tetap belum boleh
+dijanjikan bekerja sebelum terbukti di HP.
 Program bisa mengambil teks dari internet dengan ambilTeks
 lalu alamat https, misalnya ambilTeks dengan alamat
 https://contoh.id/data.txt. Hanya https yang diterima:
@@ -73,8 +75,7 @@ alamat http, alamat lokal di dalam rumah, nomor IP mentah,
 dan port selain 443 ditolak dengan pesan yang jelas.
 Pengalihan diperiksa ulang, isi dibatasi 262.144 huruf, dan
 hanya teks atau data json yang diambil. Kegagalan jaringan
-bisa ditangkap coba dan tangkap. Program yang tidak memakai
-ambilTeks tetap bekerja penuh tanpa internet.
+bisa ditangkap coba dan tangkap.
 
 Pohon calon penerapan ini mengganti badan aplikasi lama
 dengan badan yang ditulis Bahasa Nusantara sendiri, lengkap
@@ -86,8 +87,10 @@ profesionalnya meliputi daftar butir berketerangan, bagian,
 garis, info, keadaan, banner, kemajuan, memuat, ikon, bilah
 atas, centang, pilih satu, keadaan kosong, tombol utama dan
 kedua, dialog tanya, isian dua arah, suara sistem berbahasa
-Indonesia, dan animasi yang menghormati pengaturan HP. Nama,
-versi, dan setiap label tampil serta terbaca tepat satu kali;
+Indonesia, dan animasi yang menghormati pengaturan HP. Nama tampil sekali, versi sekali di setiap layar yang
+menampilkannya dan diucapkan bersama nama saat aplikasi
+dibuka, dan setiap label tampil serta terbaca tepat satu
+kali di layarnya;
 label dobel ditolak sebelum aplikasi dibuat.
 
 CI memakai benih cermin Python yang diselaraskan dengan
@@ -98,14 +101,14 @@ Berkas program Teka Teki Cerdas tetap disimpan apa adanya dan
 tidak dibangun CI; ia bukan bukti selesai sebelum Bahasa
 Nusantara terbukti penuh di HP.
 
-Catatan ini catatan calon, bukan pengumuman rilis siap uji.
-Badan aplikasi sudah tersusun lokal menjadi APK uji dan lulus
-pemeriksa APK, tetapi belum terbukti terpasang dan terbaca
-rapi dengan TalkBack di HP Galaxy A06, belum hijau di CI
-Actions sungguhan, dan belum ditandatangani kunci bersama
-PLA, jadi keadaan ini belum disebut 100 persen. Mode rilis
-memakai pembuka PKCS#12 tertanam dan gagal terang tanpa
-APK bila secret kurang atau sidik kunci tidak cocok, dan
-tidak berpura-pura memakai kunci uji. Belum terbukti
+Badan aplikasi sudah tersusun dua tahap di CI GitHub
+Actions menjadi APK uji hijau dan lulus pemeriksa APK,
+tetapi belum terbukti terpasang dan terbaca rapi dengan
+TalkBack di HP Galaxy A06 dan belum ditandatangani kunci bersama
+PLA, jadi keadaan ini belum disebut 100 persen. Secret dinilai tiga keadaan: lengkap berarti rilis
+kunci bersama dengan pembuka PKCS#12 tertanam dan sidik
+terverifikasi; sebagian gagal terang tanpa APK; tidak
+ada sama sekali berarti APK uji berlabel jujur belum
+kunci bersama. Tidak berpura-pura memakai kunci bersama. Belum terbukti
 dengan secret sungguhan di CI Actions.
 Aplikasi ini belum dimasukkan ke katalog PLA Store.

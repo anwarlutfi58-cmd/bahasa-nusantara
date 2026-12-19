@@ -200,14 +200,13 @@ Bagaimana Nusantara menyamai atau melampaui:
   pilihan penulis: label wajib, nama dan versi satu kali,
   catatan tidak terpotong, urutan fokus sama dengan urutan
   tampilan. Program yang melanggar tidak berjalan.
-- Milik kita sendiri: aturan, penafsir, dan nanti penyusunnya
+- Milik kita sendiri: aturan, penafsir, dan penyusunnya
   kita yang menentukan, tidak bergantung Google, Apple, atau
   Meta.
 
 ## Keadaan Nusantara hari ini, jujur
 
-Sudah ada di pohon calon lokal (belum hijau CI Actions
-pohon ini):
+Sudah ada di pohon ini dan hijau di CI GitHub Actions:
 
 - 46 kata kunci sintaks aturan 0.9, satu perintah satu baris,
   penutup blok bernama termasuk selesai layar, pesan kesalahan
@@ -239,7 +238,8 @@ pohon ini):
   kosong, label dobel, label beremoji, kata terbaca dua kali,
   tombol tanpa penangan, dan penangan yang belum dibuat
   ditolak dengan pesan Indonesia menyebut barisnya.
-- Pustaka aturan 0.7: 46 fungsi bawaan nama Indonesia untuk
+- Pustaka aturan 0.7, kini 47 fungsi bawaan bersama ambilTeks
+  aturan 0.9, nama Indonesia untuk
   angka, teks, daftar, fungsi tingkat tinggi ubahSetiap serta
   saringIsi, dan menyimpan data di HP (simpanData, bacaData,
   adaData, hapusData, kunciData) dengan format NSD1 milik
@@ -247,8 +247,8 @@ pohon ini):
   penyimpanan kunci nilai DataStore; operasi daftar
   menghasilkan daftar baru, jenisnya diperiksa sebelum jalan,
   kesalahannya Bahasa Indonesia, data bekerja tanpa internet.
-- Jaringan aman aturan 0.9 ada di bahasa, belum hijau CI
-  dan badan aplikasi belum menyatakan izin internet:
+- Jaringan aman aturan 0.9 ada di bahasa dan badan aplikasi
+  menyatakan izin internet beralasan di kepalanya:
   ambilTeks hanya https port 443, alamat lokal dan nomor
   IP mentah ditolak sebelum jaringan disentuh, alamat hasil
   DNS diperiksa tidak pribadi lalu sambungan dipaku ke

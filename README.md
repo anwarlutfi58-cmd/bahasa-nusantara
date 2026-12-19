@@ -109,8 +109,9 @@ Java, Kotlin, XML, atau Gradle. Badan aplikasinya ditulis
 Bahasa Nusantara di
 `nusantara/badan/badan-nusantara-app.nusantara`: beranda menu,
 program contoh, editor, kata kunci, pengaturan suara, dan
-bantuan, dengan nama Nusantara dan versi tampil tepat satu
-kali. Penyusunnya juga Bahasa Nusantara di
+bantuan, dengan nama Nusantara sekali dan versi sekali di
+setiap layar yang menampilkannya, serta nama dan versi
+diucapkan saat aplikasi dibuka. Penyusunnya juga Bahasa Nusantara di
 `nusantara/penyusun/penyusun-umum5.nusantara`, disertai badan
 contoh program, jaringan aman, runtime, desain layar PLA,
 pembangkit sumber daya, dan uji kesetaraan, semuanya berkas
@@ -138,11 +139,11 @@ Berkas `program/teka-teki-cerdas.nusantara` tetap disimpan apa
 adanya dan tidak dibangun CI. Ia bukan bukti selesai sebelum
 Bahasa Nusantara terbukti penuh di HP.
 
-Keadaan jujurnya: pohon ini calon penerapan. Badan dan
-penyusun Nusantara sudah tersusun lokal menjadi APK uji dan
-lulus pemeriksa APK, tetapi belum terbukti terpasang dan
-terbaca rapi dengan TalkBack di HP Galaxy A06, belum hijau di
-CI Actions sungguhan, dan belum ditandatangani kunci bersama
+Keadaan jujurnya: badan dan penyusun Nusantara sudah
+tersusun dua tahap di CI GitHub Actions menjadi APK uji
+hijau dan lulus pemeriksa APK, tetapi belum terbukti
+terpasang dan terbaca rapi dengan TalkBack di HP Galaxy
+A06 dan belum ditandatangani kunci bersama
 PLA. Selama bukti itu belum ada, keadaan ini tidak disebut
 100 persen.
 
@@ -153,12 +154,16 @@ terbaru, beserta peta jalan tahap berikutnya, ada di
 
 ## Keadaan tanda tangan
 
-Mode uji CI memakai kunci uji sementara dan hasilnya hanya
-untuk pemeriksaan lokal, bukan rilis. Mode rilis memeriksa
-empat secret `PLA_KEYSTORE_*`, membuka kunci bersama dengan
-pembuka PKCS#12 yang sudah tertanam di penjalan ini, dan
-gagal terang tanpa APK bila secret kurang atau sidik kunci
-tidak cocok; tidak berpura-pura memakai kunci uji atau
-kunci debug. Belum terbukti dengan secret sungguhan di
+CI menilai secret dalam tiga keadaan. Empat secret
+lengkap (`PLA_KEYSTORE_BASE64`, `PLA_KEYSTORE_PASSWORD`,
+`PLA_KEY_ALIAS`, `PLA_KEY_PASSWORD`) berarti rilis kunci
+bersama PLA: kunci dibuka dengan pembuka PKCS#12 yang
+sudah tertanam di penjalan ini dan sidiknya diverifikasi.
+Secret sebagian gagal terang tanpa APK, menyebut nama
+yang kurang. Tidak ada secret sama sekali berarti APK
+uji bertanda kunci uji/debug diterbitkan berlabel jujur
+belum kunci bersama dan tidak masuk PLA Store, supaya
+tetap bisa diuji coba; tidak berpura-pura memakai kunci
+bersama. Belum terbukti dengan secret sungguhan di
 CI Actions. Aplikasi ini
 tidak dimasukkan ke katalog PLA Store.

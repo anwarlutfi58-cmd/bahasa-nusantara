@@ -1,7 +1,7 @@
-# Aturan Bahasa Nusantara 0.8
+# Aturan Bahasa Nusantara 0.9
 
 Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
-15 Desember 2026. Dokumen ini membekukan aturan tahap menyimpan data supaya
+15 Desember 2026. Dokumen ini membekukan aturan tahap jaringan aman supaya
 program contoh, penafsir, dan uji otomatis
 memakai aturan yang sama. Aturan 0.2 menambah kata tampilan
 deklaratif di atas kata perintah aturan 0.1. Aturan 0.3 menambah
@@ -16,7 +16,9 @@ baru simpanData, bacaData, adaData, hapusData, dan kunciData,
 tetap tanpa kata kunci baru, bekerja penuh tanpa internet.
 Aturan 0.8 menambah gambar dan animasi: dua kata kunci baru
 gambar dan animasi, ikon garis buatan sendiri, dan gerakan
-halus yang aman untuk pembaca layar.
+halus yang aman untuk pembaca layar. Aturan 0.9 menambah
+jaringan aman: satu fungsi ambilTeks, tanpa kata kunci baru,
+sehingga kata kunci tetap 46 dan fungsi bawaan menjadi 47.
 
 ## Aturan tetap Bos rasa
 
@@ -228,6 +230,13 @@ buat nama sama dengan tanya "Siapa nama Bos"
 ucapkan "Halo, " tambah nama
 ```
 
+`ucapkan nilai` menampilkan nilai sebagai
+pengumuman singkat (Toast) tepat sekali. Teks tampil
+apa adanya; angka dan desimal menjadi teksnya; benar
+salah menjadi kata benar atau salah; daftar digabung
+dengan pemisah koma dan spasi. Byte tidak diucapkan
+langsung dan ditolak dengan pesan Indonesia; ucapkan
+panjangnya, sha256Byte-nya, atau byteTeks-nya.
 Jawaban `tanya` berupa teks. Ubah menjadi angka dengan `angka`:
 
 ```text
@@ -637,7 +646,7 @@ Nusantara, termasuk kata layar di atas, dijalankan
 `ci/bangun.py` tanpa Java, JDK, dan Gradle. Keadaan jujurnya:
 hasil susunan lokal sudah lulus pemeriksa APK, tetapi belum
 terbukti terpasang dan terbaca rapi dengan TalkBack di HP
-Galaxy A06, belum hijau di CI Actions sungguhan, dan belum
+Galaxy A06 dan belum
 ditandatangani kunci bersama PLA, jadi belum disebut
 100 persen.
 

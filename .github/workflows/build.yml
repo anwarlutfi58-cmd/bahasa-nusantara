@@ -1,6 +1,6 @@
 # Workflow pohon calon Nusantara: dua tahap, tanpa
 # Java/Gradle/JDK/XML. Terpasang di pohon calon;
-# BELUM pernah jalan di GitHub Actions.
+# Hijau di GitHub Actions sejak run 27 (2026-12-20).
 #
 # Antarmuka ci/bangun.py pohon calon (terintegrasi dari
 # fokus100-ci-dua-tahap/ci_dua_tahap.py; simulator tahap
