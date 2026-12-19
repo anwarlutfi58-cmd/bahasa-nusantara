@@ -27,8 +27,14 @@ Bahasa dirancang dari telinga tunanetra Indonesia:
 - kata Indonesia, bukan simbol;
 - operator berupa kata;
 - tanpa titik koma dan tanpa indentasi bermakna;
-- 39 kata kunci sintaks pada aturan 0.4, termasuk kata tampilan dan kata jenis nilai;
-- program berjalan penuh di HP tanpa internet.
+- 46 kata kunci sintaks pada aturan 0.9, termasuk kata tampilan, kata jenis nilai, kata data bernama, dan kata gambar serta animasi;
+- 47 fungsi pustaka nama Indonesia untuk angka, teks, daftar, fungsi tingkat tinggi, menyimpan data di HP, dan jaringan aman;
+- program berjalan penuh di HP tanpa internet. `ambilTeks`
+  memakai izin internet tepat sekali di manifes, dari
+  kepala izin internet beralasan atau dibangkitkan
+  penyusun dengan alasan tercatat bila program memakainya;
+  badan aplikasi menyatakannya di kepala. Terbukti di HP
+  tetap wajib sebelum dijanjikan bekerja di HP.
 
 Contoh:
 
@@ -50,7 +56,34 @@ Aturan 0.4 menambah jenis nilai yang diperiksa sebelum program
 berjalan: `berjenis` menyatakan jenis nilai dan masukan fungsi,
 `menghasilkan` menyatakan jenis hasil fungsi, jenis disimpulkan
 dari nilai awal bila tidak ditulis, dan kosong hanya boleh masuk
-bila dinyatakan dengan `atau kosong`.
+bila dinyatakan dengan `atau kosong`. Aturan 0.5 menambah data
+bernama dan kesalahan terstruktur: `bentuk` menyatakan isi data
+bernama dan jenisnya, `punya` membaca isinya, dan `coba`,
+`tangkap`, serta `lempar` menangani kesalahan sebagai nilai
+`Kesalahan` berisi pesan dan baris. Aturan 0.6 menambah pustaka
+dasar: 24 fungsi baru seperti `mutlak`, `batasi`, `rapikan`,
+`mengandung`, `pisahTeks`, `totalDaftar`, `rataRata`, `urutkan`,
+`berisi`, `cariIsi`, `ubahSetiap`, dan `saringIsi`, seluruhnya
+41 fungsi bawaan. Operasi daftar menghasilkan daftar baru dan
+tidak mengubah daftar asal. Aturan 0.7 menambah menyimpan data
+di HP tanpa internet: `simpanData`, `bacaData` dengan nilai
+cadangan yang jenisnya menjaga hasil, `adaData`, `hapusData`,
+dan `kunciData`, seluruhnya 46 fungsi bawaan. Nilai dikodekan
+format NSD1 milik kita, data setiap program terpisah menurut
+judulnya, dan tetap ada sesudah aplikasi ditutup. Aturan 0.8
+menambah gambar dan animasi: `gambar mata "Mata untuk melihat"`
+menggambar ikon garis buatan kita sendiri dengan keterangan yang
+dibacakan pembaca layar satu kali, `gambar suara hiasan` untuk
+gambar hiasan yang dilewati pembaca layar, dan setiap unsur
+boleh diakhiri `animasi memudar`, `animasi geser`, atau
+`animasi membesar` sekali jalan yang mengikuti pengaturan
+animasi HP pengguna. Aturan 0.9 menambah jaringan aman:
+`ambilTeks "https://contoh.id/data.txt"` mengambil teks hanya
+lewat https port 443, alamat lokal dan nomor IP mentah
+ditolak, alamat hasil DNS diperiksa tidak pribadi lalu
+sambungan dipaku ke alamat itu, pengalihan diperiksa ulang,
+isi dibatasi 262.144 huruf dan hanya teks atau json, dan
+kegagalannya bisa ditangkap `coba` dan `tangkap`.
 Satu baris satu unsur, ditutup `selesai layar`. Label unsur wajib
 ada dan cukup satu kali di layarnya; label kosong, label dobel,
 label beremoji, tombol tanpa penangan, penangan yang belum
@@ -69,13 +102,49 @@ tombol "Pesan sekarang" ketuk pesanSekarang
 selesai layar
 ```
 
-Aplikasi uji Nusantara menyediakan 17 program contoh, editor,
-daftar kata kunci, bantuan, keluaran yang ditampilkan dan
-dibacakan, serta dialog untuk perintah `tanya`. Empat contoh layar
-adalah layar sungguhan yang ditulis Nusantara: Warung Nusantara,
-Layar PLA sederhana, Belanja dinamis, dan Pengaturan dua layar.
-Contoh terakhir, Jenis nilai terjaga, menunjukkan berjenis dan
-menghasilkan.
+## Keadaan pohon ini
+
+Pohon repo ini berisi 20 berkas dan tidak lagi memuat berkas
+Java, Kotlin, XML, atau Gradle. Badan aplikasinya ditulis
+Bahasa Nusantara di
+`nusantara/badan/badan-nusantara-app.nusantara`: beranda menu,
+program contoh, editor, kata kunci, pengaturan suara, dan
+bantuan, dengan nama Nusantara dan versi tampil tepat satu
+kali. Penyusunnya juga Bahasa Nusantara di
+`nusantara/penyusun/penyusun-umum5.nusantara`, disertai badan
+contoh program, jaringan aman, runtime, desain layar PLA,
+pembangkit sumber daya, dan uji kesetaraan, semuanya berkas
+`.nusantara`.
+
+Kata layar profesionalnya satu bahasa dengan perintahnya:
+daftar menu berisi butir berketerangan, bagian, garis, info,
+keadaan, banner, kemajuan, memuat, ikon, bilah atas, centang,
+pilih satu, kosong, tombol utama dan kedua, dialog tanya
+dengan ya dan tidak, isian dua arah, suara sistem berbahasa
+Indonesia, dan animasi yang menghormati pengaturan HP. Label
+setiap layar wajib tepat satu kali; label dobel dan label yang
+memuat kata peran ditolak penyusun sebelum aplikasi dibuat.
+
+CI tidak memakai Java, JDK, atau Gradle. Benih penjalannya
+cermin Python `ci/susun_gabungan.py` yang diselaraskan dengan
+penyusun Nusantara, dijalankan `ci/bangun.py`, dijaga
+`ci/gerbang.py` yang menolak sisa berkas lama, dan hasilnya
+diperiksa `ci/periksa_apk.py`. Kepala program menyatakan nama,
+versi, paket, dan izin beralasan dalam kata Indonesia;
+penyusun yang menuliskannya ke manifes aplikasi, penulis
+program tidak menyentuh XML.
+
+Berkas `program/teka-teki-cerdas.nusantara` tetap disimpan apa
+adanya dan tidak dibangun CI. Ia bukan bukti selesai sebelum
+Bahasa Nusantara terbukti penuh di HP.
+
+Keadaan jujurnya: pohon ini calon penerapan. Badan dan
+penyusun Nusantara sudah tersusun lokal menjadi APK uji dan
+lulus pemeriksa APK, tetapi belum terbukti terpasang dan
+terbaca rapi dengan TalkBack di HP Galaxy A06, belum hijau di
+CI Actions sungguhan, dan belum ditandatangani kunci bersama
+PLA. Selama bukti itu belum ada, keadaan ini tidak disebut
+100 persen.
 
 Aturan lengkap ada di [ATURAN-BAHASA.md](ATURAN-BAHASA.md).
 Perbandingan jujur dengan Java, XML, HTML, dan bahasa antarmuka
@@ -84,14 +153,12 @@ terbaru, beserta peta jalan tahap berikutnya, ada di
 
 ## Keadaan tanda tangan
 
-Repo ini belum tentu memiliki secret kunci bersama PLA.
-Workflow memeriksa empat secret `PLA_KEYSTORE_*`:
-
-- bila lengkap, APK rilis ditandatangani kunci bersama dan sidik
-  jarinya diverifikasi;
-- bila belum ada, workflow membuat APK uji bertanda tangan debug
-  Android dan menyebutnya terus terang pada catatan rilis;
-- bila hanya sebagian, build gagal supaya tidak ada tanda tangan
-  setengah-setengah.
-
-Aplikasi uji ini tidak dimasukkan ke katalog PLA Store.
+Mode uji CI memakai kunci uji sementara dan hasilnya hanya
+untuk pemeriksaan lokal, bukan rilis. Mode rilis memeriksa
+empat secret `PLA_KEYSTORE_*`, membuka kunci bersama dengan
+pembuka PKCS#12 yang sudah tertanam di penjalan ini, dan
+gagal terang tanpa APK bila secret kurang atau sidik kunci
+tidak cocok; tidak berpura-pura memakai kunci uji atau
+kunci debug. Belum terbukti dengan secret sungguhan di
+CI Actions. Aplikasi ini
+tidak dimasukkan ke katalog PLA Store.

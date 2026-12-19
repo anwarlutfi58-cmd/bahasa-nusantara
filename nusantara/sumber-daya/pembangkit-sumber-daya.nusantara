@@ -1,0 +1,408 @@
+catatan Pembangkit sumber daya jalur E (tahap 69 + ujung
+catatan garis bulat): pengganti themes,
+catatan values-night, strings, dan drawable ic_launcher
+catatan tanpa berkas XML. Menghasilkan resources.arsc
+catatan (tabel sumber daya biner Android) dan ikon vektor
+catatan biner res/drawable/ic_launcher.xml dari kata
+catatan Nusantara sendiri. Paket id.pla.bahasa, nama
+catatan aplikasi Nusantara tepat satu entri string,
+catatan tema terang latar F7FAF5, tema malam 101410,
+catatan ikon hijau 2E7D32 dengan garis putih sederhana.
+catatan Nomor induk tema dan atribut android adalah
+catatan nomor platform tetap. Belum terbukti dibaca
+catatan Android di HP sungguhan.
+buat status sama dengan "Belum jalan"
+buat daftarIkon berjenis daftar teks sama dengan daftar
+buat daftarGlobal berjenis daftar teks sama dengan daftar
+buat daftarJenis berjenis daftar teks sama dengan daftar
+buat daftarKunci berjenis daftar teks sama dengan daftar
+buat panjangKolamJenis sama dengan 0
+buat ruangNama sama dengan "http://schemas.android.com/apk/res/android"
+layar "Sumber Daya Nusantara"
+tulisan status
+tombol "Bangun Sumber Daya" ketuk jalan
+selesai layar
+fungsi jalan
+    buat arsc sama dengan buatArsc
+    buat ikon sama dengan buatIkon
+    buat tertulisArsc sama dengan tulisBerkas "resources.arsc" arsc
+    buat tertulisIkon sama dengan tulisBerkas "ic_launcher.xml" ikon
+    ubah status sama dengan "arsc " tambah panjang arsc tambah " sha256 " tambah sha256Byte arsc tambah " ikon " tambah panjang ikon tambah " sha256 " tambah sha256Byte ikon
+selesai fungsi
+fungsi tulis16 b berjenis byte posisi berjenis angka nilai berjenis angka
+    ubahByte b posisi (danBit nilai 255)
+    ubahByte b (posisi tambah 1) (danBit (geserKananLogis nilai 8) 255)
+selesai fungsi
+fungsi tulis32 b berjenis byte posisi berjenis angka nilai berjenis angka
+    tulis16 b posisi nilai
+    tulis16 b (posisi tambah 2) (geserKananLogis nilai 16)
+selesai fungsi
+fungsi byteSatu nilai berjenis angka menghasilkan byte
+    buat b sama dengan buatByte 1
+    ubahByte b 1 nilai
+    kembali b
+selesai fungsi
+fungsi angka32 nilai berjenis angka menghasilkan byte
+    buat b sama dengan buatByte 4
+    tulis32 b 1 nilai
+    kembali b
+selesai fungsi
+fungsi potongan jenis berjenis angka kepala berjenis angka isi berjenis byte menghasilkan byte
+    buat ukuran sama dengan 8 tambah panjang isi
+    buat sisa sama dengan sisaBagi ukuran 4
+    buat tambahan sama dengan 0
+    jika sisa lebih dari 0
+        ubah tambahan sama dengan 4 kurang sisa
+    selesai jika
+    buat hasil sama dengan buatByte 8
+    tulis16 hasil 1 jenis
+    tulis16 hasil 3 kepala
+    tulis32 hasil 5 (ukuran tambah tambahan)
+    ubah hasil sama dengan gabungByte hasil isi
+    ulangi tambahan kali
+        ubah hasil sama dengan gabungByte hasil (byteSatu 0)
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi tulisPanjang nilai berjenis angka menghasilkan byte
+    jika nilai kurang dari 128
+        kembali byteSatu nilai
+    selesai jika
+    buat hasil sama dengan byteSatu (128 tambah geserKananLogis nilai 8)
+    kembali gabungByte hasil (byteSatu (danBit nilai 255))
+selesai fungsi
+fungsi kolamString daftarString berjenis daftar teks menghasilkan byte
+    catatan Semua string tahap ini ASCII, jadi jumlah
+    catatan huruf sama dengan jumlah byte UTF-8.
+    buat data sama dengan buatByte 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarString tambah 1
+        buat isi sama dengan teksByte (ambil daftarString i)
+        ubah data sama dengan gabungByte data (tulisPanjang panjang isi)
+        ubah data sama dengan gabungByte data (tulisPanjang panjang isi)
+        ubah data sama dengan gabungByte data isi
+        ubah data sama dengan gabungByte data (byteSatu 0)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    buat isiKolam sama dengan buatByte 20
+    tulis32 isiKolam 1 (panjang daftarString)
+    tulis32 isiKolam 9 256
+    tulis32 isiKolam 13 (28 tambah 4 kali panjang daftarString)
+    catatan Letak tiap string dihitung dari jumlah
+    catatan panjang string sebelumnya ditambah tiga
+    catatan byte kepala dan penutup tiap string.
+    ubah i sama dengan 1
+    ulangi selama i kurang dari panjang daftarString tambah 1
+        ubah isiKolam sama dengan gabungByte isiKolam (angka32 letakStringKe daftarString i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah isiKolam sama dengan gabungByte isiKolam data
+    kembali potongan 1 28 isiKolam
+selesai fungsi
+fungsi letakStringKe daftarString berjenis daftar teks i berjenis angka menghasilkan angka
+    buat letakSatu sama dengan 0
+    buat j sama dengan 1
+    ulangi selama j kurang dari i
+        buat isiJ sama dengan teksByte (ambil daftarString j)
+        ubah letakSatu sama dengan letakSatu tambah panjang isiJ tambah 3
+        ubah j sama dengan j tambah 1
+    selesai ulangi
+    kembali letakSatu
+selesai fungsi
+fungsi entriSederhana kunci berjenis angka jenis berjenis angka data berjenis angka menghasilkan byte
+    buat hasil sama dengan buatByte 16
+    tulis16 hasil 1 8
+    tulis32 hasil 5 kunci
+    tulis16 hasil 9 8
+    ubahByte hasil 12 jenis
+    tulis32 hasil 13 data
+    kembali hasil
+selesai fungsi
+fungsi petaGaya hasil berjenis byte posisi berjenis angka nama berjenis angka data berjenis angka
+    catatan Jenis nilai: warna 28, kecuali
+    catatan windowLightStatusBar yang benar salah 18.
+    tulis32 hasil posisi nama
+    tulis16 hasil (posisi tambah 4) 8
+    ubahByte hasil (posisi tambah 7) 28
+    jika nama sama dengan 16844000
+        ubahByte hasil (posisi tambah 7) 18
+    selesai jika
+    tulis32 hasil (posisi tambah 8) data
+selesai fungsi
+fungsi entriGayaTerang kunci berjenis angka menghasilkan byte
+    catatan Entri kompleks gaya terang: induk tema
+    catatan Material Light NoActionBar platform, lalu
+    catatan windowBackground dan statusBarColor
+    catatan F7FAF5, windowLightStatusBar benar. Warna
+    catatan ditulis bertanda karena pola bitnya
+    catatan melewati batas angka bertanda.
+    buat hasil sama dengan buatByte 52
+    tulis16 hasil 1 16
+    tulis16 hasil 3 1
+    tulis32 hasil 5 kunci
+    tulis32 hasil 9 16974401
+    tulis32 hasil 13 3
+    petaGaya hasil 17 16842836 (0 kurang 525579)
+    petaGaya hasil 29 16843857 (0 kurang 525579)
+    petaGaya hasil 41 16844000 (0 kurang 1)
+    kembali hasil
+selesai fungsi
+fungsi entriGayaMalam kunci berjenis angka menghasilkan byte
+    catatan Sama seperti terang, induk Material
+    catatan NoActionBar, warna 101410, dan
+    catatan windowLightStatusBar salah.
+    buat hasil sama dengan buatByte 52
+    tulis16 hasil 1 16
+    tulis16 hasil 3 1
+    tulis32 hasil 5 kunci
+    tulis32 hasil 9 16974382
+    tulis32 hasil 13 3
+    petaGaya hasil 17 16842836 (0 kurang 15723504)
+    petaGaya hasil 29 16843857 (0 kurang 15723504)
+    petaGaya hasil 41 16844000 0
+    kembali hasil
+selesai fungsi
+fungsi potonganJenis idJenis berjenis angka malam berjenis angka entri berjenis byte menghasilkan byte
+    catatan Kepala jenis 84 byte: kepala potongan,
+    catatan id, jumlah entri satu, awal entri, dan
+    catatan konfigurasi 64 byte. Malam menandai
+    catatan uiMode malam 32 pada konfigurasi supaya
+    catatan Android memilih tema gelap sendiri.
+    buat isi sama dengan buatByte 80
+    ubahByte isi 1 idJenis
+    tulis32 isi 5 1
+    tulis32 isi 9 88
+    tulis32 isi 13 64
+    jika malam sama dengan 1
+        ubahByte isi 42 32
+    selesai jika
+    ubah isi sama dengan gabungByte isi entri
+    kembali potongan 513 84 isi
+selesai fungsi
+fungsi potonganSpesifikasi idJenis berjenis angka menghasilkan byte
+    buat isi sama dengan buatByte 12
+    ubahByte isi 1 idJenis
+    tulis32 isi 5 1
+    kembali potongan 514 16 isi
+selesai fungsi
+fungsi namaPaketUtf16 menghasilkan byte
+    buat mentah sama dengan teksByte "id.pla.bahasa"
+    buat hasil sama dengan buatByte 256
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang mentah tambah 1
+        ubahByte hasil ((i kurang 1) kali 2 tambah 1) (ambilByte mentah i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi siapkanDaftarArsc
+    tambahKe daftarGlobal "Nusantara"
+    tambahKe daftarGlobal "res/drawable/ic_launcher.xml"
+    tambahKe daftarJenis "string"
+    tambahKe daftarJenis "style"
+    tambahKe daftarJenis "drawable"
+    tambahKe daftarKunci "app_name"
+    tambahKe daftarKunci "Theme.Nusantara"
+    tambahKe daftarKunci "ic_launcher"
+selesai fungsi
+fungsi badanArscAwal menghasilkan byte
+    buat kolamJenis sama dengan kolamString daftarJenis
+    ubah panjangKolamJenis sama dengan panjang kolamJenis
+    buat kolamKunci sama dengan kolamString daftarKunci
+    buat badan sama dengan gabungByte kolamJenis kolamKunci
+    buat potong sama dengan potonganSpesifikasi 1
+    ubah badan sama dengan gabungByte badan potong
+    buat entri sama dengan entriSederhana 0 3 0
+    ubah potong sama dengan potonganJenis 1 0 entri
+    ubah badan sama dengan gabungByte badan potong
+    ubah potong sama dengan potonganSpesifikasi 2
+    ubah badan sama dengan gabungByte badan potong
+    ubah entri sama dengan entriGayaTerang 1
+    ubah potong sama dengan potonganJenis 2 0 entri
+    ubah badan sama dengan gabungByte badan potong
+    kembali badan
+selesai fungsi
+fungsi badanArscAkhir menghasilkan byte
+    buat entri sama dengan entriGayaMalam 1
+    buat badan sama dengan potonganJenis 2 1 entri
+    buat potong sama dengan potonganSpesifikasi 3
+    ubah badan sama dengan gabungByte badan potong
+    ubah entri sama dengan entriSederhana 2 3 1
+    ubah potong sama dengan potonganJenis 3 0 entri
+    ubah badan sama dengan gabungByte badan potong
+    kembali badan
+selesai fungsi
+fungsi badanArsc menghasilkan byte
+    kembali gabungByte badanArscAwal badanArscAkhir
+selesai fungsi
+fungsi kepalaPaketArsc menghasilkan byte
+    buat isiPaket sama dengan buatByte 280
+    tulis32 isiPaket 1 127
+    buat nama sama dengan namaPaketUtf16
+    buat i sama dengan 1
+    ulangi selama i kurang dari 257
+        ubahByte isiPaket (4 tambah i) (ambilByte nama i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    tulis32 isiPaket 261 288
+    tulis32 isiPaket 265 3
+    tulis32 isiPaket 269 (288 tambah panjangKolamJenis)
+    tulis32 isiPaket 273 3
+    kembali isiPaket
+selesai fungsi
+fungsi buatArsc menghasilkan byte
+    siapkanDaftarArsc
+    buat badan sama dengan badanArsc
+    buat paket sama dengan potongan 512 288 (gabungByte kepalaPaketArsc badan)
+    buat isi sama dengan gabungByte (kolamString daftarGlobal) paket
+    buat kepala sama dengan buatByte 12
+    tulis16 kepala 1 2
+    tulis16 kepala 3 12
+    tulis32 kepala 5 (12 tambah panjang isi)
+    tulis32 kepala 9 1
+    kembali gabungByte kepala isi
+selesai fungsi
+fungsi indeksIkon nilai berjenis teks menghasilkan angka
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarIkon tambah 1
+        jika ambil daftarIkon i sama dengan nilai
+            kembali i kurang 1
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    tambahKe daftarIkon nilai
+    kembali panjang daftarIkon kurang 1
+selesai fungsi
+fungsi nomorAtributIkon nama berjenis teks menghasilkan angka
+    jika nama sama dengan "width"
+        kembali 16843776
+    selesai jika
+    jika nama sama dengan "height"
+        kembali 16843777
+    selesai jika
+    jika nama sama dengan "viewportWidth"
+        kembali 16843778
+    selesai jika
+    jika nama sama dengan "viewportHeight"
+        kembali 16843779
+    selesai jika
+    jika nama sama dengan "fillColor"
+        kembali 16843780
+    selesai jika
+    jika nama sama dengan "pathData"
+        kembali 16843781
+    selesai jika
+    jika nama sama dengan "strokeColor"
+        kembali 16843782
+    selesai jika
+    jika nama sama dengan "strokeWidth"
+        kembali 16843783
+    selesai jika
+    jika nama sama dengan "strokeLineCap"
+        kembali 16843787
+    selesai jika
+    jika nama sama dengan "strokeLineJoin"
+        kembali 16843788
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi petaIkon menghasilkan byte
+    buat isi sama dengan buatByte 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarIkon tambah 1
+        ubah isi sama dengan gabungByte isi (angka32 nomorAtributIkon ambil daftarIkon i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali potongan 384 8 isi
+selesai fungsi
+fungsi potonganRuangNamaIkon jenis berjenis angka menghasilkan byte
+    buat isi sama dengan buatByte 16
+    tulis32 isi 1 1
+    tulis32 isi 5 (0 kurang 1)
+    tulis32 isi 9 (indeksIkon "android")
+    tulis32 isi 13 (indeksIkon ruangNama)
+    kembali potongan jenis 16 isi
+selesai fungsi
+fungsi atributIkon nama berjenis teks jenis berjenis angka data berjenis angka mentah berjenis angka menghasilkan byte
+    buat hasil sama dengan buatByte 20
+    tulis32 hasil 1 (indeksIkon ruangNama)
+    tulis32 hasil 5 (indeksIkon nama)
+    tulis32 hasil 9 mentah
+    tulis16 hasil 13 8
+    ubahByte hasil 16 jenis
+    tulis32 hasil 17 data
+    kembali hasil
+selesai fungsi
+fungsi awalUnsurIkon nama berjenis teks jumlahAtribut berjenis angka atribut berjenis byte menghasilkan byte
+    buat isi sama dengan buatByte 28
+    tulis32 isi 1 1
+    tulis32 isi 5 (0 kurang 1)
+    tulis32 isi 9 (0 kurang 1)
+    tulis32 isi 13 (indeksIkon nama)
+    tulis16 isi 17 20
+    tulis16 isi 19 20
+    tulis16 isi 21 jumlahAtribut
+    ubah isi sama dengan gabungByte isi atribut
+    kembali potongan 258 16 isi
+selesai fungsi
+fungsi akhirUnsurIkon nama berjenis teks menghasilkan byte
+    buat isi sama dengan buatByte 16
+    tulis32 isi 1 1
+    tulis32 isi 5 (0 kurang 1)
+    tulis32 isi 9 (0 kurang 1)
+    tulis32 isi 13 (indeksIkon nama)
+    kembali potongan 259 16 isi
+selesai fungsi
+fungsi kumpulkanIkon
+    buat x sama dengan indeksIkon "vector"
+    ubah x sama dengan indeksIkon "android"
+    ubah x sama dengan indeksIkon ruangNama
+    ubah x sama dengan indeksIkon "width"
+    ubah x sama dengan indeksIkon "height"
+    ubah x sama dengan indeksIkon "viewportWidth"
+    ubah x sama dengan indeksIkon "viewportHeight"
+    ubah x sama dengan indeksIkon "path"
+    ubah x sama dengan indeksIkon "fillColor"
+    ubah x sama dengan indeksIkon "pathData"
+    ubah x sama dengan indeksIkon "M0,0h108v108h-108z"
+    ubah x sama dengan indeksIkon "strokeColor"
+    ubah x sama dengan indeksIkon "strokeWidth"
+    ubah x sama dengan indeksIkon "M28,30 L48,54 L28,78 M56,78 L82,78"
+    ubah x sama dengan indeksIkon "strokeLineCap"
+    ubah x sama dengan indeksIkon "strokeLineJoin"
+selesai fungsi
+fungsi buatIkon menghasilkan byte
+    catatan Ikon vektor disederhanakan jadi data:
+    catatan kotak hijau penuh dan garis putih bentuk
+    catatan tanda lebih besar dan garis bawah, sama
+    catatan gambar ic_launcher lama termasuk ujung dan
+    catatan sambungan garis bulat (round sama dengan 1).
+    catatan Ukuran 108dp, jendela pandang 108.
+    kumpulkanIkon
+    buat isi sama dengan kolamString daftarIkon
+    ubah isi sama dengan gabungByte isi (petaIkon)
+    ubah isi sama dengan gabungByte isi (potonganRuangNamaIkon 256)
+    buat atribut sama dengan atributIkon "width" 5 27649 (0 kurang 1)
+    ubah atribut sama dengan gabungByte atribut (atributIkon "height" 5 27649 (0 kurang 1))
+    ubah atribut sama dengan gabungByte atribut (atributIkon "viewportWidth" 4 1121452032 (0 kurang 1))
+    ubah atribut sama dengan gabungByte atribut (atributIkon "viewportHeight" 4 1121452032 (0 kurang 1))
+    ubah isi sama dengan gabungByte isi (awalUnsurIkon "vector" 4 atribut)
+    buat atributHijau sama dengan atributIkon "fillColor" 28 (0 kurang 13730510) (0 kurang 1)
+    ubah atributHijau sama dengan gabungByte atributHijau (atributIkon "pathData" 3 (indeksIkon "M0,0h108v108h-108z") (indeksIkon "M0,0h108v108h-108z"))
+    ubah isi sama dengan gabungByte isi (awalUnsurIkon "path" 2 atributHijau)
+    ubah isi sama dengan gabungByte isi (akhirUnsurIkon "path")
+    buat atributPutih sama dengan atributIkon "pathData" 3 (indeksIkon "M28,30 L48,54 L28,78 M56,78 L82,78") (indeksIkon "M28,30 L48,54 L28,78 M56,78 L82,78")
+    ubah atributPutih sama dengan gabungByte atributPutih (atributIkon "strokeColor" 28 (0 kurang 1) (0 kurang 1))
+    ubah atributPutih sama dengan gabungByte atributPutih (atributIkon "strokeWidth" 4 1084227584 (0 kurang 1))
+    ubah atributPutih sama dengan gabungByte atributPutih (atributIkon "strokeLineCap" 16 1 (0 kurang 1))
+    ubah atributPutih sama dengan gabungByte atributPutih (atributIkon "strokeLineJoin" 16 1 (0 kurang 1))
+    ubah isi sama dengan gabungByte isi (awalUnsurIkon "path" 5 atributPutih)
+    ubah isi sama dengan gabungByte isi (akhirUnsurIkon "path")
+    ubah isi sama dengan gabungByte isi (akhirUnsurIkon "vector")
+    ubah isi sama dengan gabungByte isi (potonganRuangNamaIkon 257)
+    buat kepala sama dengan buatByte 8
+    tulis16 kepala 1 3
+    tulis16 kepala 3 8
+    tulis32 kepala 5 (8 tambah panjang isi)
+    kembali gabungByte kepala isi
+selesai fungsi

@@ -1,12 +1,22 @@
-# Aturan Bahasa Nusantara 0.4
+# Aturan Bahasa Nusantara 0.8
 
 Nama resmi bahasa ini Nusantara, diputuskan Bos rasa pada
-15 Desember 2026. Dokumen ini membekukan aturan tahap jenis nilai
-supaya program contoh, penafsir, dan uji otomatis memakai aturan
-yang sama. Aturan 0.2 menambah kata tampilan deklaratif di atas
-kata perintah aturan 0.1. Aturan 0.3 menambah daftar dinamis
-dari data, centang, pilih satu, dan pindah antar layar. Aturan
-0.4 menambah jenis nilai yang diperiksa sebelum program berjalan.
+15 Desember 2026. Dokumen ini membekukan aturan tahap menyimpan data supaya
+program contoh, penafsir, dan uji otomatis
+memakai aturan yang sama. Aturan 0.2 menambah kata tampilan
+deklaratif di atas kata perintah aturan 0.1. Aturan 0.3 menambah
+daftar dinamis dari data, centang, pilih satu, dan pindah antar
+layar. Aturan 0.4 menambah jenis nilai yang diperiksa sebelum
+program berjalan. Aturan 0.5 menambah data bernama dan
+penanganan kesalahan terstruktur. Aturan 0.6 menambah pustaka
+dasar: 24 fungsi bawaan baru nama Indonesia untuk angka, teks,
+daftar, dan fungsi tingkat tinggi, tanpa kata kunci baru.
+Aturan 0.7 menambah menyimpan data di HP: lima fungsi bawaan
+baru simpanData, bacaData, adaData, hapusData, dan kunciData,
+tetap tanpa kata kunci baru, bekerja penuh tanpa internet.
+Aturan 0.8 menambah gambar dan animasi: dua kata kunci baru
+gambar dan animasi, ikon garis buatan sendiri, dan gerakan
+halus yang aman untuk pembaca layar.
 
 ## Aturan tetap Bos rasa
 
@@ -30,14 +40,15 @@ dari data, centang, pilih satu, dan pindah antar layar. Aturan
 1. Kata, bukan simbol, untuk struktur dan operator.
 2. Satu perintah satu baris, dan satu baris satu unsur tampilan.
 3. Blok ditutup penutup bernama: `selesai jika`, `selesai ulangi`,
-   `selesai fungsi`, atau `selesai layar`.
+   `selesai fungsi`, `selesai layar`, `selesai bentuk`, atau
+   `selesai coba`.
 4. Indentasi hanya membantu mata; artinya tidak bergantung spasi.
 5. Tanpa titik koma.
 6. Kesalahan berbahasa Indonesia, menyebut baris dan perbaikan.
 
 ## Kata kunci
 
-Aturan 0.4 memakai 39 kata kunci sintaks. Dua puluh empat kata
+Aturan 0.8 memakai 46 kata kunci sintaks. Dua puluh empat kata
 perintah aturan 0.1:
 
 `buat`, `tetap`, `jika`, `kalau tidak`, `selesai`, `ulangi`, `kali`,
@@ -58,16 +69,27 @@ Dua kata jenis nilai aturan 0.4:
 
 `berjenis`, `menghasilkan`.
 
+Lima kata data bernama dan kesalahan terstruktur aturan 0.5:
+
+`bentuk`, `punya`, `coba`, `tangkap`, `lempar`.
+
+Dua kata gambar dan animasi aturan 0.8:
+
+`gambar`, `animasi`.
+
 Frasa seperti `kalau tidak` dan `sama dengan` adalah satu kata kunci
 utuh. Nilai bawaan `benar`, `salah`, dan `kosong` selalu tersedia.
 
 ## Nilai
 
-- Angka: `5000`, `3,14`
+- Angka: `5000`; desimal berkoma: `3,14` (jenis `desimal`
+  di penyusun pohon ini; batas dan bawaan desimal wajib
+  ditulis dari uji, bukan ditebak)
 - Teks: `"Halo"`
 - Benar salah: `benar`, `salah`
 - Kosong: `kosong`
 - Daftar: `daftar "beras", "gula", "kopi"`
+- Data bernama: nilai dari `bentuk`, misalnya `Barang`
 - Fungsi buatan sendiri dan fungsi bawaan
 
 Nomor isi daftar dimulai dari 1.
@@ -240,6 +262,66 @@ Sisa pembagian memakai fungsi `sisaBagi`.
 - `akar nilai`
 - `pangkat nilai pangkat`
 
+Pustaka dasar aturan 0.6 menambah 24 fungsi, jadi seluruhnya 41
+fungsi bawaan. Angka: `mutlak nilai`, `terkecil a b`,
+`terbesar a b`, `batasi nilai bawah atas`, `lantai nilai`,
+`atap nilai`. Teks: `rapikan teks`, `mengandung teks potongan`,
+`diawali teks potongan`, `diakhiri teks potongan`,
+`gantiTeks teks lama baru`, `potongTeks teks awal akhir`
+(nomor huruf mulai 1, nomor akhir ikut diambil),
+`pisahTeks teks pemisah` menghasilkan daftar teks, dan
+`ulangiTeks teks jumlah`. Daftar: `totalDaftar daftar`,
+`rataRata daftar`, `urutkan daftar`, `balikDaftar daftar`,
+`berisi daftar nilai`, `cariIsi daftar nilai` menghasilkan
+nomor isi mulai 1 atau 0 bila tidak ada, `ambilAwal daftar
+jumlah`, dan `lewatiAwal daftar jumlah`. Fungsi tingkat tinggi:
+`ubahSetiap daftar fungsiPengolah` mengubah setiap isi dengan
+fungsi buatan sendiri, dan `saringIsi daftar fungsiPenyaring`
+mempertahankan isi yang fungsi penyaringnya kembali `benar`;
+penyaring yang kembali bukan benar salah ditolak berpesan
+Indonesia. `urutkan`, `balikDaftar`, `ambilAwal`, `lewatiAwal`,
+`ubahSetiap`, dan `saringIsi` menghasilkan daftar baru dan tidak
+mengubah daftar asal. Jenis masukan dan hasil fungsi pustaka
+diperiksa sebelum program berjalan. Kesalahan pustaka, misalnya
+rata-rata daftar kosong, adalah kesalahan biasa yang bisa
+ditangkap `coba` dan `tangkap`; batas langkah, waktu, dan
+kedalaman panggilan tetap tidak bisa ditangkap.
+
+## Menyimpan data di HP
+
+Aturan 0.7 menambah lima fungsi, jadi seluruhnya 46 fungsi
+bawaan. Program mengingat datanya di HP sendiri tanpa
+internet, meniru penyimpanan kunci nilai profesional seperti
+DataStore dan SharedPreferences, tetapi formatnya milik kita:
+
+- `simpanData kunci nilai` menyimpan dan menghasilkan `benar`
+  bila tersimpan sungguhan.
+- `bacaData kunci cadangan` membaca data; bila belum pernah
+  disimpan, nilai cadangan yang dipakai. Jenis hasil mengikuti
+  jenis cadangan, jadi `buat kunjungan sama dengan bacaData
+  "kunjungan" 0` berjenis angka dan terjaga sebelum jalan.
+  Tanpa cadangan, hasilnya `kosong` bila belum ada.
+- `adaData kunci` menghasilkan benar salah.
+- `hapusData kunci` menghapus dan menghasilkan benar bila ada
+  yang terhapus.
+- `kunciData awalan` menghasilkan daftar teks kunci yang
+  diawali awalan itu, terurut; awalan kosong berarti semua.
+
+Yang bisa disimpan angka, teks, benar salah, kosong, daftar
+(termasuk bertingkat), dan data bernama; fungsi tidak bisa.
+Nilai dikodekan format NSD1 milik kita yang berversi dan
+membawa tanda jenis serta nama isi bentuk, jadi data tetap
+terbaca sesudah aplikasi diperbarui dan perubahan bentuk
+ketahuan dengan pesan jelas, bukan rusak diam-diam. Kunci
+cukup 1 sampai 64 huruf, angka, spasi, strip, titik, atau
+garis bawah. Batas aman: satu data paling besar 65.536 huruf
+berkode, daftar paling banyak 10.000 isi, bertingkat paling
+dalam 32. Data setiap program terpisah menurut judul
+programnya di penyimpanan pribadi aplikasi, ditulis
+sungguhan sebelum program lanjut, dan tetap ada sesudah
+aplikasi ditutup. Kesalahan data adalah kesalahan biasa yang
+bisa ditangkap `coba` dan `tangkap`.
+
 ## Layar tampilan
 
 Blok `layar` dibuka judul layarnya dan ditutup `selesai layar`.
@@ -350,6 +432,47 @@ selesai fungsi
   dobel, dan menutup layar pertama ditolak dengan pesan
   Indonesia menyebut barisnya. Tumpukan layar dibatasi 20 lapis.
 
+## Gambar dan animasi
+
+Aturan 0.8 menambah gambar ikon buatan sendiri dan animasi
+halus, meniru pola gambar deklaratif dan animasi antarmuka
+terbaru dengan kata kita sendiri:
+
+```text
+layar "Beranda PLA"
+gambar mata "Mata untuk melihat" animasi membesar
+judul "Menu utama" animasi memudar
+baris menu "Cek uang" "Kenali uang kertas" ketuk cekUang animasi geser
+gambar suara hiasan
+selesai layar
+```
+
+- `gambar nama "Keterangan"`: ikon garis buatan kita sendiri
+  digambar tuan rumah, bukan berkas gambar dan bukan pustaka
+  ikon pihak lain. Nama gambar yang ada: mata, suara, uang,
+  kamera, baca, simpan, rumah, pengaturan, aman, toko, pasang,
+  cari, bantuan, selesai, segarkan, dan aplikasi. Nama yang
+  belum ada ditolak dengan daftar gambar yang ada dan usulan
+  nama terdekat bila ada.
+- Keterangan gambar wajib ditulis dan dibacakan pembaca layar
+  satu kali sebagai makna gambar. Keterangan adalah label:
+  kosong, dobel dengan label lain, beremoji, atau kata terbaca
+  dua kali ditolak sebelum layar dibuka.
+- `gambar nama hiasan`: gambar hanya hiasan. Pembaca layar
+  melewatinya dengan sengaja karena tulisan di dekatnya sudah
+  menyebut maknanya, jadi tidak ada yang terbaca dobel. Gambar
+  tanpa keterangan dan tanpa kata hiasan ditolak, supaya
+  keterangan tidak lupa ditulis.
+- Setiap unsur layar boleh diakhiri `animasi memudar`,
+  `animasi geser`, atau `animasi membesar`: gerakan halus
+  sekali jalan 250 milidetik saat unsur tampil. Geser hanya
+  bergerak pendek dari bawah, membesar hanya sedikit. Tidak
+  ada animasi berputar terus, berkedip, atau bergerak jauh.
+  Nama animasi lain ditolak sebelum program berjalan.
+- Bila skala animasi sistem dimatikan pengguna di pengaturan
+  HP, unsur langsung tampil penuh tanpa gerakan. Animasi
+  mengikuti pilihan pengguna, bukan memaksa.
+
 ## Keamanan tampilan
 
 Aturan tampilan tetap Bos rasa menjadi hukum bahasa. Pemeriksa
@@ -363,6 +486,9 @@ menolak program sebelum layar dibuka bila:
 - tombol atau baris menu tanpa `ketuk`;
 - fungsi penangan ketuk belum dibuat atau masukannya lebih
   dari satu;
+- gambar yang namanya belum ada, gambar tanpa keterangan
+  dan tanpa kata hiasan, keterangan gambar dobel, atau
+  animasi yang namanya tidak dikenal;
 - unsur ditulis di luar layar, judul layar dobel, atau layar
   yang dibuka tidak ada;
 - nama isian, centang, atau pilih satu dipakai dua kali, sama
@@ -376,6 +502,62 @@ Pesan penolakannya berbahasa Indonesia, menyebut baris, dan
 menyebut perbaikannya. Periksa program ikut memeriksa kata
 tampilan tanpa menjalankan program.
 
+## Data bernama dan kesalahan terstruktur
+
+Aturan 0.5 meniru record Java dan data class Kotlin serta
+penanganan kesalahan Java, Kotlin, dan Rust, dengan kata kita
+sendiri. Bentuk hanya ditulis di tingkat atas program:
+
+```text
+bentuk Barang
+    nama berjenis teks
+    harga berjenis angka
+    stok berjenis angka
+selesai bentuk
+buat kopi sama dengan Barang "Kopi" 5000 10
+ucapkan kopi punya harga
+```
+
+- Setiap isi bentuk wajib berjenis, namanya berbeda, paling
+  banyak 20 isi. Isi boleh berjenis bentuk lain, termasuk
+  `daftar Barang`.
+- Nilai dibuat dengan nama bentuk dan isinya berurutan seperti
+  dinyatakan. Jumlah dan jenis isi diperiksa sebelum jalan.
+- Isi dibaca dengan `punya`: `kopi punya harga`. Isi yang tidak
+  ada ditolak sebelum jalan dengan daftar isi yang benar.
+- Isi data tetap sesudah dibuat, tidak ada perintah mengubahnya.
+  Nilai baru dibuat sebagai data baru. Daftar di dalam data
+  disalin saat data dibuat, jadi daftar asal yang berubah tidak
+  ikut mengubah data.
+- Dua data sama bila bentuknya sama dan semua isinya sama.
+  Membandingkan dua bentuk berbeda dengan `sama dengan` ditolak
+  sebelum jalan karena tidak akan pernah benar.
+- Nama bentuk adalah jenisnya: `buat kopi berjenis Barang`,
+  masukan `barang berjenis Barang`, hasil `menghasilkan Barang`.
+
+Kesalahan ditangani terstruktur:
+
+```text
+coba
+    lempar "Stok habis"
+tangkap kesalahan
+    ucapkan kesalahan punya pesan
+    ucapkan kesalahan punya baris
+selesai coba
+```
+
+- Kesalahan mesin di dalam `coba`, misalnya bagi nol, menjadi
+  nilai `Kesalahan` berisi `pesan` teks dan `baris` angka,
+  ditangkap nama sesudah `tangkap`, lalu program lanjut sesudah
+  `selesai coba`.
+- `lempar` melempar pesan teks atau nilai `Kesalahan`.
+  Melempar jenis lain ditolak sebelum jalan.
+- `kembali` di dalam `coba` tetap kembali dari fungsi.
+- Penghentian keamanan tidak bisa ditangkap: batas langkah,
+  batas waktu, dan panggilan terlalu dalam tetap menghentikan
+  program, supaya pengulangan tanpa akhir tidak menghidupkan
+  dirinya lagi dari dalam `tangkap`.
+
 ## Catatan
 
 Baris yang diawali `catatan` adalah penjelasan dan tidak dijalankan.
@@ -385,11 +567,86 @@ catatan Ini penjelasan untuk manusia
 ucapkan "Halo"
 ```
 
+## Jaringan aman
+
+Aturan 0.9 menambah satu fungsi, jadi seluruhnya 47 fungsi
+bawaan: `ambilTeks` mengambil teks dari internet lewat satu
+pintu yang dijaga berlapis, pilihan Bos nomor 23.
+
+```text
+coba
+    buat isi berjenis teks sama dengan ambilTeks "https://contoh.id/data.txt"
+    ucapkan isi
+tangkap kesalahan
+    ucapkan kesalahan punya pesan
+selesai coba
+```
+
+- Hanya `https` dan port 443. Alamat `http`, nama pengguna
+  atau kata sandi di alamat, tanda pagar, nama lokal seperti
+  `localhost` dan akhiran `.local`, serta nomor IP mentah
+  ditolak sebelum jaringan disentuh, dengan pesan dan
+  perbaikannya.
+- Nama alamat dicari ke DNS, semua alamat hasilnya diperiksa
+  tidak pribadi, tidak lokal, dan tidak khusus, lalu
+  sambungan dipaku ke alamat yang sudah diperiksa itu.
+  Sertifikat diperiksa sistem terhadap nama alamatnya dan
+  tidak pernah dimatikan.
+- Pengalihan paling banyak tiga kali dan setiap tujuan baru
+  diperiksa ulang dari awal, jadi alamat umum tidak bisa
+  mengalihkan program ke jaringan pribadi.
+- Isi dibatasi 262.144 huruf, hanya teks atau data json,
+  batas sambung, baca, dan total dijaga. Kegagalan menjadi
+  kesalahan berbahasa Indonesia yang bisa ditangkap
+  `coba` dan `tangkap`.
+- Program yang tidak memakai `ambilTeks` tetap bekerja
+  penuh tanpa internet dan manifesnya tanpa izin internet.
+  Program yang memanggil `ambilTeks` atau `ambilTeksAman`
+  mendapat izin internet tepat sekali di manifes: dari
+  kepala `izin internet alasan "..."` bila dinyatakan,
+  atau dibangkitkan penyusun dengan alasan tercatat
+  "Mengambil teks dari internet dengan ambilTeks atas
+  pilihan pengguna" bila tidak dinyatakan. Badan aplikasi
+  menyatakan izin itu di kepalanya karena penafsirnya
+  menyediakan `ambilTeks` untuk program pengguna.
+
+## Penyusun langsung Nusantara
+
+Program Nusantara disusun langsung menjadi aplikasi Android
+oleh penyusun Bahasa Nusantara sendiri di
+`nusantara/penyusun/penyusun-umum5.nusantara`, tanpa berkas
+Java, Kotlin, XML, dan Gradle di pohon repo. Kepala program
+menyatakan nama, versi, paket, kode versi, SDK, dan izin
+beralasan dalam kata Indonesia, misalnya izin internet dengan
+alasan dan pemicunya; penyusun yang menuliskannya ke manifes
+aplikasi. Kata layar profesional satu bahasa dengan
+perintahnya: daftar butir berketerangan, bagian, garis, info,
+keadaan, banner, kemajuan, memuat, ikon, bilah atas, centang,
+pilih satu, keadaan kosong, tombol utama dan kedua, dialog
+tanya dengan ya dan tidak, isian dua arah, suara sistem
+berbahasa Indonesia, dan animasi yang menghormati pengaturan
+HP. Label setiap layar tepat satu kali; label dobel, label
+berkata peran, pilihan terpilih lebih dari satu, persen
+kemajuan di luar 0 sampai 100, dan blok yang tidak ditutup
+penutup bernama ditolak dengan pesan Indonesia menyebut
+barisnya sebelum aplikasi dibuat.
+
+Benih penjalan CI adalah cermin Python
+`ci/susun_gabungan.py` yang diselaraskan dengan penyusun
+Nusantara, termasuk kata layar di atas, dijalankan
+`ci/bangun.py` tanpa Java, JDK, dan Gradle. Keadaan jujurnya:
+hasil susunan lokal sudah lulus pemeriksa APK, tetapi belum
+terbukti terpasang dan terbaca rapi dengan TalkBack di HP
+Galaxy A06, belum hijau di CI Actions sungguhan, dan belum
+ditandatangani kunci bersama PLA, jadi belum disebut
+100 persen.
+
 ## Keamanan jalan
 
 Penafsir membatasi jumlah langkah, kedalaman panggilan fungsi, dan
 waktu jalan, termasuk pada setiap peristiwa ketuk. Pengulangan
-tanpa akhir dihentikan dengan pesan berbahasa Indonesia.
+tanpa akhir dihentikan dengan pesan berbahasa Indonesia, dan
+penghentian keamanan itu tidak bisa ditangkap blok `coba`.
 Aplikasi juga menyediakan tombol hentikan. Layar dibatasi 200
 unsur, daftar menu 200 baris, pilihan 10, tumpukan layar 20
 lapis, dan label dibatasi panjangnya, supaya program tampilan

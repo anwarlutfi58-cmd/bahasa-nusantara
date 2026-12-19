@@ -1,0 +1,171 @@
+catatan Tahap 71: subset asersi semantik BahasaIntiTest yang
+catatan bisa dipindah sekarang ke program Nusantara tersusun
+catatan susun.py (cermin jalur umum5). Tiap periksa menambah
+catatan penghitung lulus atau gagal; status akhir menyebut
+catatan jumlahnya dan nama yang gagal. Asersi yang hasilnya
+catatan terbukti beda dari Kotlin (desimal, gabung, rupiah,
+catatan pesan bagi nol, hasil hapusIsi, teks benar salah)
+catatan sengaja tidak diasersikan di sini; bedanya dicatat
+catatan penjalan uji sebagai beda terukur.
+bentuk Barang71
+    nama berjenis teks
+    harga berjenis angka
+selesai bentuk
+buat status71 sama dengan "belum jalan"
+buat lulus71 sama dengan 0
+buat gagal71 sama dengan 0
+buat rincian71 sama dengan ""
+tetap ongkir71 sama dengan 2000
+buat harga71 sama dengan 12000
+layar "Asersi Tujuh Satu"
+tulisan status71
+tombol "Jalan Asersi" ketuk jalan71
+selesai layar
+fungsi catat71 nama berjenis teks cocok berjenis benar salah
+    jika cocok
+        ubah lulus71 sama dengan lulus71 tambah 1
+    kalau tidak
+        ubah gagal71 sama dengan gagal71 tambah 1
+        ubah rincian71 sama dengan rincian71 tambah " " tambah nama
+    selesai jika
+selesai fungsi
+fungsi periksaAngka71 nama berjenis teks hasil berjenis angka harap berjenis angka
+    catat71 nama (hasil sama dengan harap)
+selesai fungsi
+fungsi periksaTeks71 nama berjenis teks hasil berjenis teks harap berjenis teks
+    catat71 nama (hasil sama dengan harap)
+selesai fungsi
+fungsi periksaBenar71 nama berjenis teks hasil berjenis benar salah harap berjenis benar salah
+    catat71 nama (hasil sama dengan harap)
+selesai fungsi
+fungsi hitungTotal71 harga berjenis angka ongkir berjenis angka menghasilkan angka
+    kembali harga tambah ongkir
+selesai fungsi
+fungsi faktorial71 n berjenis angka menghasilkan angka
+    jika n kurang dari 2
+        kembali 1
+    selesai jika
+    buat hasil sama dengan n kali faktorial71 (n kurang 1)
+    kembali hasil
+selesai fungsi
+fungsi totalDenganOngkir71 harga berjenis angka menghasilkan angka
+    kembali harga tambah ongkir71
+selesai fungsi
+fungsi ujiHitung71
+    periksaAngka71 "hitung-urutan1" (2 tambah 3 kali 4) 14
+    periksaAngka71 "hitung-urutan2" ((2 tambah 3) kali 4) 20
+    periksaAngka71 "hitung-urutan3" (10 kurang 6 bagi 2) 7
+    periksaAngka71 "sisa-bagi" (sisaBagi 10 3) 1
+    periksaAngka71 "fungsi-berjenis" (hitungTotal71 5000 2000) 7000
+    periksaAngka71 "mutlak" (mutlak (0 kurang 7)) 7
+    periksaAngka71 "angka-polos" (angka "12500") 12500
+    periksaAngka71 "tetap-global" (totalDenganOngkir71 5000) 7000
+selesai fungsi
+fungsi ujiLogika71
+    jika harga71 lebih dari 10000 dan bukan (harga71 sama dengan 11000)
+        periksaTeks71 "logika-ongkir" "gratis ongkir" "gratis ongkir"
+    kalau tidak
+        periksaTeks71 "logika-ongkir" "bayar ongkir" "gratis ongkir"
+    selesai jika
+    periksaBenar71 "logika-atau" (benar atau salah) benar
+    periksaBenar71 "logika-bukan" (bukan benar) salah
+    periksaBenar71 "banding-teks" ("kopi" sama dengan "kopi") benar
+    periksaBenar71 "banding-kurang" (3 kurang dari 4) benar
+    periksaBenar71 "banding-lebih" (4 lebih dari 3) benar
+selesai fungsi
+fungsi ujiFungsi71
+    buat hasil sama dengan 99
+    periksaAngka71 "rekursif" (faktorial71 5) 120
+    periksaAngka71 "lingkup-lokal" hasil 99
+selesai fungsi
+fungsi ujiDaftar71
+    buat nama sama dengan daftar "Rasa", "Ana"
+    tambahKe nama "Mawar"
+    ubahIsi nama 2 "Ana Sekretaris"
+    periksaTeks71 "daftar-ambil1" (ambil nama 1) "Rasa"
+    periksaAngka71 "daftar-panjang" (panjang nama) 3
+    periksaTeks71 "daftar-ubah" (ambil nama 2) "Ana Sekretaris"
+    hapusIsi nama 3
+    periksaAngka71 "daftar-sesudah-hapus" (panjang nama) 2
+    periksaTeks71 "daftar-sisa" (ambil nama 2) "Ana Sekretaris"
+    buat harga sama dengan daftar 7000, 5000, 12000
+    periksaAngka71 "daftar-angka-ambil" (ambil harga 3) 12000
+    buat total sama dengan 0
+    untuk setiap satu dalam harga
+        ubah total sama dengan total tambah satu
+    selesai ulangi
+    periksaAngka71 "untuk-setiap" total 24000
+selesai fungsi
+fungsi ujiTeks71
+    periksaTeks71 "huruf-besar" (hurufBesar "halo") "HALO"
+    periksaTeks71 "huruf-kecil" (hurufKecil "HALO") "halo"
+    periksaAngka71 "panjang-teks" (panjang "halo") 4
+    periksaTeks71 "teks-angka" (teks 7000) "7000"
+    periksaTeks71 "tambah-teks" ("Kunjungan ke-" tambah teks 1) "Kunjungan ke-1"
+selesai fungsi
+fungsi ujiBentuk71
+    buat kopi sama dengan Barang71 "Kopi" 5000
+    buat kopiSama sama dengan Barang71 "Kopi" 5000
+    periksaTeks71 "bentuk-nama" (kopi punya nama) "Kopi"
+    periksaAngka71 "bentuk-harga" (kopi punya harga tambah 1000) 6000
+    periksaBenar71 "bentuk-sama-isi" (kopi sama dengan kopiSama) benar
+selesai fungsi
+fungsi ujiCoba71
+    coba
+        buat hasil sama dengan 10 bagi 0
+        periksaTeks71 "coba-bagi-nol" "tidak tertangkap" "tertangkap"
+    tangkap kesalahan
+        periksaTeks71 "coba-bagi-nol" "tertangkap" "tertangkap"
+    selesai coba
+    coba
+        lempar "Stok habis"
+    tangkap galat
+        periksaTeks71 "lempar-pesan" (galat punya pesan) "Stok habis"
+    selesai coba
+    periksaTeks71 "program-lanjut" "Program lanjut" "Program lanjut"
+selesai fungsi
+fungsi ujiUlangi71
+    buat total sama dengan 0
+    ulangi 5 kali
+        ubah total sama dengan total tambah 2
+    selesai ulangi
+    periksaAngka71 "ulangi-kali" total 10
+    ulangi selama total kurang dari 14
+        ubah total sama dengan total tambah 1
+    selesai ulangi
+    periksaAngka71 "ulangi-selama" total 14
+selesai fungsi
+fungsi ujiData71
+    simpanData "kunjungan71" 1
+selesai fungsi
+fungsi ujiDataBaca71
+    buat terbaca sama dengan bacaData "kunjungan71" 0
+    periksaAngka71 "data-baca" terbaca 1
+selesai fungsi
+fungsi ujiDataAda71
+    periksaBenar71 "data-ada" (adaData "kunjungan71") benar
+selesai fungsi
+fungsi ujiDataHapus71
+    hapusData "kunjungan71"
+    periksaBenar71 "data-hapus" (adaData "kunjungan71") salah
+selesai fungsi
+fungsi ujiDataCadangan71
+    buat cadangan sama dengan bacaData "belum ada71" "cadangan"
+    periksaTeks71 "data-cadangan" cadangan "cadangan"
+selesai fungsi
+fungsi jalan71
+    ujiHitung71
+    ujiLogika71
+    ujiFungsi71
+    ujiDaftar71
+    ujiTeks71
+    ujiBentuk71
+    ujiCoba71
+    ujiUlangi71
+    ujiData71
+    ujiDataBaca71
+    ujiDataAda71
+    ujiDataHapus71
+    ujiDataCadangan71
+    ubah status71 sama dengan "asersi71 lulus " tambah teks lulus71 tambah " gagal " tambah teks gagal71 tambah " rincian" tambah rincian71
+selesai fungsi

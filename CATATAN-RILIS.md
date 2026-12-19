@@ -3,30 +3,109 @@
 Bahasa Nusantara adalah bahasa pemrograman buatan kita sendiri,
 dengan nama resmi yang diputuskan Bos rasa pada 15 Desember 2026.
 
-Rilis ini menyelesaikan tahap jenis nilai dan pemeriksaan sebelum
-jalan. Aturan bahasa naik ke 0.4 dengan 39 kata kunci Indonesia.
-Dua kata barunya adalah berjenis dan menghasilkan.
+Rilis gabungan ini menyelesaikan lima tahap sekaligus. Aturan
+bahasa naik ke 0.9 dengan 46 kata kunci Indonesia. Aturan 0.5
+menambah data bernama dan kesalahan terstruktur; aturan 0.6
+menambah pustaka dasar; aturan 0.7 menambah menyimpan data
+di HP; aturan 0.8 menambah gambar dan animasi; aturan 0.9
+menambah jaringan aman.
 
-Jenis nilai sekarang dinyatakan dengan kata Indonesia, misalnya
-buat harga berjenis angka sama dengan 5000, buat belanja
-berjenis daftar teks, dan fungsi hitungTotal harga berjenis
-angka ongkir berjenis angka menghasilkan angka. Bila jenis tidak
-ditulis, jenis disimpulkan dari nilai awalnya dan tetap dijaga.
-Kosong hanya boleh masuk bila dinyatakan terang dengan atau
-kosong. Kesalahan jenis ditolak sebelum program berjalan, dengan
-pesan Bahasa Indonesia menyebut baris dan perbaikannya, termasuk
-pada Periksa program di editor.
+Bentuk menyatakan data bernama sekali dengan nama dan jenis
+isinya, misalnya bentuk Barang dengan nama berjenis teks dan
+harga berjenis angka, ditutup selesai bentuk. Nilai dibuat
+dengan nama bentuk dan isinya berurutan, dibaca dengan punya,
+misalnya kopi punya harga. Isi data tetap sesudah dibuat, dua
+data sama bila semua isinya sama, dan jumlah serta jenis isi
+diperiksa sebelum program berjalan.
 
-Pemeriksa menjaga syarat benar salah, hitungan angka, isi daftar,
-masukan dan hasil fungsi, nilai keadaan layar, dan daftar menu.
-Program lama tanpa pernyataan jenis tetap berjalan.
+Kesalahan ditangani terstruktur: perintah di dalam coba yang
+salah menjadi nilai Kesalahan berisi pesan dan baris, ditangkap
+dengan tangkap, lalu program lanjut. Perintah lempar melempar
+pesan kesalahan sendiri. Penghentian keamanan, yaitu batas
+langkah, batas waktu, dan panggilan terlalu dalam, tidak bisa
+ditangkap supaya pengulangan tanpa akhir tetap berhenti.
 
-Satu program contoh ditambahkan di urutan terakhir daftar
-Program contoh, yaitu Jenis nilai terjaga, sehingga jumlah
-contoh menjadi 17 program. Tatanan menu lama tidak berubah.
-Program berjalan penuh tanpa internet.
+Pustaka dasar berisi 47 fungsi bawaan nama Indonesia untuk
+angka, teks, dan daftar, termasuk mutlak, batasi, rapikan,
+mengandung, pisahTeks, totalDaftar, rataRata, urutkan, berisi,
+dan cariIsi. Fungsi tingkat tinggi ubahSetiap mengubah setiap
+isi daftar dengan fungsi buatan sendiri, dan saringIsi
+mempertahankan isi yang penyaringnya kembali benar. Operasi
+daftar menghasilkan daftar baru dan tidak mengubah daftar asal.
 
-Catatan tanda tangan ditulis workflow pada rilis: APK bertanda
-tangan kunci bersama PLA bila secret lengkap, atau APK uji
-bertanda tangan debug Android bila secret repo belum tersedia.
-Aplikasi uji ini belum dimasukkan ke katalog PLA Store.
+Program sekarang bisa mengingat datanya di HP sendiri tanpa
+internet. Simpan dengan simpanData, baca lagi dengan bacaData
+beserta nilai cadangannya, periksa dengan adaData, hapus
+dengan hapusData, dan dengar semua kunci dengan kunciData.
+Yang bisa disimpan angka, teks, benar salah, kosong, daftar,
+dan data bernama. Data setiap program terpisah menurut
+judulnya dan tetap ada sesudah aplikasi ditutup.
+
+Gambar memakai ikon garis buatan kita sendiri. Tulis gambar
+lalu nama gambarnya dan keterangannya, misalnya gambar mata
+dengan keterangan Mata untuk melihat; keterangan itu dibacakan
+pembaca layar satu kali. Gambar yang hanya hiasan ditulis
+dengan kata hiasan supaya dilewati pembaca layar dan tidak
+terbaca dobel. Setiap unsur layar boleh diakhiri animasi
+memudar, animasi geser, atau animasi membesar: gerakan halus
+sekali jalan saat unsur tampil, dan mati bila animasi
+dimatikan di pengaturan HP.
+
+Empat program contoh ditambahkan di urutan terakhir daftar
+Program contoh, yaitu Data barang dan kesalahan, Pustaka
+dasar, Simpan catatan, lalu Gambar dan animasi, sehingga
+jumlah contoh menjadi 21 program, lalu Teka Teki Cerdas
+ditambahkan di urutan terakhir menjadi 22 program. Jalankan Simpan catatan dua
+kali dan nomor kunjungannya naik, bukti datanya diingat.
+Jalankan Gambar dan animasi untuk mendengar keterangan gambar
+mata satu kali dan mengetuk menunya. Tatanan menu lama tidak
+berubah. Program berjalan penuh tanpa internet, kecuali yang
+sendiri memanggil ambilTeks.
+
+Bahasa menyediakan ambilTeks untuk mengambil teks dari
+internet, tetapi badan aplikasi pohon ini belum menyatakan
+izin internet; pemakaiannya di aplikasi ini belum boleh
+dijanjikan sebelum izin dinyatakan dan terbukti di HP.
+Program bisa mengambil teks dari internet dengan ambilTeks
+lalu alamat https, misalnya ambilTeks dengan alamat
+https://contoh.id/data.txt. Hanya https yang diterima:
+alamat http, alamat lokal di dalam rumah, nomor IP mentah,
+dan port selain 443 ditolak dengan pesan yang jelas.
+Pengalihan diperiksa ulang, isi dibatasi 262.144 huruf, dan
+hanya teks atau data json yang diambil. Kegagalan jaringan
+bisa ditangkap coba dan tangkap. Program yang tidak memakai
+ambilTeks tetap bekerja penuh tanpa internet.
+
+Pohon calon penerapan ini mengganti badan aplikasi lama
+dengan badan yang ditulis Bahasa Nusantara sendiri, lengkap
+dengan beranda menu, program contoh, editor, kata kunci,
+pengaturan suara, dan bantuan. Penyusunnya juga Bahasa
+Nusantara dan menyusun program langsung menjadi aplikasi
+Android tanpa Java, XML, dan Gradle di pohon repo. Kata layar
+profesionalnya meliputi daftar butir berketerangan, bagian,
+garis, info, keadaan, banner, kemajuan, memuat, ikon, bilah
+atas, centang, pilih satu, keadaan kosong, tombol utama dan
+kedua, dialog tanya, isian dua arah, suara sistem berbahasa
+Indonesia, dan animasi yang menghormati pengaturan HP. Nama,
+versi, dan setiap label tampil serta terbaca tepat satu kali;
+label dobel ditolak sebelum aplikasi dibuat.
+
+CI memakai benih cermin Python yang diselaraskan dengan
+penyusun Nusantara, tanpa Java, JDK, dan Gradle, dan gerbang
+CI menolak sisa berkas lama. Kepala program menyatakan nama,
+versi, paket, dan izin beralasan dalam kata Indonesia.
+Berkas program Teka Teki Cerdas tetap disimpan apa adanya dan
+tidak dibangun CI; ia bukan bukti selesai sebelum Bahasa
+Nusantara terbukti penuh di HP.
+
+Catatan ini catatan calon, bukan pengumuman rilis siap uji.
+Badan aplikasi sudah tersusun lokal menjadi APK uji dan lulus
+pemeriksa APK, tetapi belum terbukti terpasang dan terbaca
+rapi dengan TalkBack di HP Galaxy A06, belum hijau di CI
+Actions sungguhan, dan belum ditandatangani kunci bersama
+PLA, jadi keadaan ini belum disebut 100 persen. Mode rilis
+memakai pembuka PKCS#12 tertanam dan gagal terang tanpa
+APK bila secret kurang atau sidik kunci tidak cocok, dan
+tidak berpura-pura memakai kunci uji. Belum terbukti
+dengan secret sungguhan di CI Actions.
+Aplikasi ini belum dimasukkan ke katalog PLA Store.

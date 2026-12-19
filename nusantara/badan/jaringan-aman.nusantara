@@ -1,0 +1,665 @@
+catatan Jaringan aman sebagai pustaka Nusantara, tahap 40.
+catatan Gerbang kebijakan murni sebelum pintu ambilTeks:
+catatan hanya https port 443, http ditolak, nama pengguna
+catatan dan kata sandi di alamat ditolak, tanda pagar
+catatan ditolak, IP mentah dan nama lokal ditolak, tuan
+catatan wajib ada persis di daftar tuan yang diizinkan
+catatan (subtuan didaftar sendiri-sendiri), pengalihan
+catatan 301 302 303 307 308 ditolak semua dan tidak
+catatan diikuti, batas kepala 65536, isi 262144, sambung
+catatan 5000, baca 10000, total 20000 milidetik, hanya
+catatan isi teks atau json, pengodean utf-8 us-ascii
+catatan atau iso-8859-1, alamat DNS hasil pencarian wajib
+catatan umum semua, satu saja pribadi seluruhnya ditolak.
+catatan Lebih ketat dari JaringanAman.kt dan ambilTeks
+catatan lama susun.py: keduanya masih mengikuti
+catatan pengalihan paling banyak tiga kali diperiksa ulang
+catatan dan belum mengenal daftar tuan. Tahap 46
+catatan menyambungkan kebijakan ini ke jalur bytecode yang
+catatan sama lewat pintu ambilTeksAman alamat daftarTuan di
+catatan susun.py cermin: tuan persis diperiksa sebelum DNS
+catatan dan soket, pengalihan ditolak tidak diikuti,
+catatan protokol hanya TLSv1.3 dan TLSv1.2, kepala 65536,
+catatan isi 262144, total menunggu 20000. Pintu lama
+catatan ambilTeks tidak berubah.
+catatan Bagian soket dan TLS Android kini dibangkitkan
+catatan penyusun Nusantara sendiri: pembangkit jn di badan
+catatan umum5 tahap 47, diteruskan badan gabungan3, menulis
+catatan kelas PustakaJaringan kata demi kata saat program
+catatan pengguna memakai ambilTeks atau ambilTeksAman, dan
+catatan kepala izin internet memberi izin INTERNET di
+catatan manifes hasil. Urutannya dinyatakan terang di
+catatan jaRencanaBytecode dan dibuktikan fokus100-hapus-c
+catatan pada DEX hasil umum5 dan mesin tiruan, tetapi TLS
+catatan sungguhan di HP belum terbukti dan tidak diklaim
+catatan di sini.
+catatan Semua fungsi ja murni: tanpa jaringan, tanpa
+catatan berkas, hasil kosong berarti sah, hasil berisi
+catatan pesan galat Indonesia siap dibacakan.
+buat jaStatus sama dengan "Belum jalan"
+layar "Jaringan Aman Nusantara"
+tulisan jaStatus
+tombol "Jalan" ketuk jaJalan
+selesai layar
+fungsi jaJalan
+    buat daftarContoh berjenis daftar teks sama dengan daftar "contoh.id", "pla.id"
+    buat sah sama dengan 0
+    buat tolak sama dengan 0
+    jika panjang (jaGalatAlamat "https://contoh.id/data.txt" daftarContoh) sama dengan 0
+        ubah sah sama dengan sah tambah 1
+    selesai jika
+    jika panjang (jaGalatAlamat "https://PLA.id:443/katalog.json?isi=1" daftarContoh) sama dengan 0
+        ubah sah sama dengan sah tambah 1
+    selesai jika
+    jika panjang (jaGalatAlamat "http://contoh.id/data.txt" daftarContoh) lebih dari 0
+        ubah tolak sama dengan tolak tambah 1
+    selesai jika
+    jika panjang (jaGalatAlamat "https://192.168.1.1/data.txt" daftarContoh) lebih dari 0
+        ubah tolak sama dengan tolak tambah 1
+    selesai jika
+    jika panjang (jaGalatAlamat "https://lain.id/data.txt" daftarContoh) lebih dari 0
+        ubah tolak sama dengan tolak tambah 1
+    selesai jika
+    jika panjang (jaGalatAlamat "https://contoh.id:8443/data.txt" daftarContoh) lebih dari 0
+        ubah tolak sama dengan tolak tambah 1
+    selesai jika
+    ubah jaStatus sama dengan "jaringan aman sah " tambah sah tambah " tolak " tambah tolak tambah " batas isi " tambah jaBatasUkuranIsi tambah " rencana " tambah panjang jaRencanaBytecode tambah " huruf"
+selesai fungsi
+fungsi jaPanjangAlamatMaks menghasilkan angka
+    kembali 2048
+selesai fungsi
+fungsi jaPortAman menghasilkan angka
+    kembali 443
+selesai fungsi
+fungsi jaBatasKepala menghasilkan angka
+    kembali 65536
+selesai fungsi
+fungsi jaBatasUkuranIsi menghasilkan angka
+    kembali 262144
+selesai fungsi
+fungsi jaBatasSambungMs menghasilkan angka
+    kembali 5000
+selesai fungsi
+fungsi jaBatasBacaMs menghasilkan angka
+    kembali 10000
+selesai fungsi
+fungsi jaBatasTotalMs menghasilkan angka
+    kembali 20000
+selesai fungsi
+fungsi jaByteKecil nilai berjenis angka menghasilkan angka
+    jika nilai lebih dari 64 dan nilai kurang dari 91
+        kembali nilai tambah 32
+    selesai jika
+    kembali nilai
+selesai fungsi
+fungsi jaAngkaByte nilai berjenis angka menghasilkan angka
+    jika nilai lebih dari 47 dan nilai kurang dari 58
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaHurufByte nilai berjenis angka menghasilkan angka
+    buat kecil sama dengan jaByteKecil nilai
+    jika kecil lebih dari 96 dan kecil kurang dari 123
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaHexByte nilai berjenis angka menghasilkan angka
+    jika jaAngkaByte nilai sama dengan 1
+        kembali 1
+    selesai jika
+    buat kecil sama dengan jaByteKecil nilai
+    jika kecil lebih dari 96 dan kecil kurang dari 103
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaTeksSamaKecil a berjenis teks b berjenis teks menghasilkan angka
+    buat ba sama dengan teksByte a
+    buat bb sama dengan teksByte b
+    jika panjang ba sama dengan panjang bb
+        buat i sama dengan 1
+        ulangi selama i kurang dari panjang ba tambah 1
+            jika jaByteKecil (ambilByte ba i) sama dengan jaByteKecil (ambilByte bb i)
+                ubah i sama dengan i tambah 1
+            kalau tidak
+                kembali 0
+            selesai jika
+        selesai ulangi
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaAwalanKecil nilai berjenis teks awalan berjenis teks menghasilkan angka
+    buat bn sama dengan teksByte nilai
+    buat ba sama dengan teksByte awalan
+    jika panjang bn kurang dari panjang ba
+        kembali 0
+    selesai jika
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang ba tambah 1
+        jika jaByteKecil (ambilByte bn i) sama dengan jaByteKecil (ambilByte ba i)
+            ubah i sama dengan i tambah 1
+        kalau tidak
+            kembali 0
+        selesai jika
+    selesai ulangi
+    kembali 1
+selesai fungsi
+fungsi jaAkhiranKecil nilai berjenis teks akhiran berjenis teks menghasilkan angka
+    buat bn sama dengan teksByte nilai
+    buat ba sama dengan teksByte akhiran
+    jika panjang bn kurang dari panjang ba
+        kembali 0
+    selesai jika
+    buat geser sama dengan panjang bn kurang panjang ba
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang ba tambah 1
+        jika jaByteKecil (ambilByte bn (geser tambah i)) sama dengan jaByteKecil (ambilByte ba i)
+            ubah i sama dengan i tambah 1
+        kalau tidak
+            kembali 0
+        selesai jika
+    selesai ulangi
+    kembali 1
+selesai fungsi
+fungsi jaPotong nilai berjenis teks awal berjenis angka akhir berjenis angka menghasilkan teks
+    jika akhir kurang dari awal
+        kembali ""
+    selesai jika
+    kembali byteTeks (potongByte (teksByte nilai) awal akhir)
+selesai fungsi
+fungsi jaKecilSemua nilai berjenis teks menghasilkan teks
+    buat b sama dengan teksByte nilai
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang b tambah 1
+        ubahByte b i (jaByteKecil (ambilByte b i))
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali byteTeks b
+selesai fungsi
+fungsi jaGalatTuanLokal tuan berjenis teks menghasilkan teks
+    jika jaTeksSamaKecil tuan "localhost" sama dengan 1
+        kembali "Alamat jaringan lokal tidak boleh diambil. Perbaikan: pakai alamat internet umum berawalan https."
+    selesai jika
+    jika jaAkhiranKecil tuan ".local" sama dengan 1 atau jaAkhiranKecil tuan ".internal" sama dengan 1 atau jaAkhiranKecil tuan ".home" sama dengan 1 atau jaAkhiranKecil tuan ".lan" sama dengan 1 atau jaAkhiranKecil tuan ".intranet" sama dengan 1 atau jaAkhiranKecil tuan ".corp" sama dengan 1
+        kembali "Alamat jaringan lokal tidak boleh diambil. Perbaikan: pakai alamat internet umum berawalan https; alamat di dalam rumah dan HP sendiri dijaga supaya program tidak mengintip jaringan pribadi."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi jaPanjangLabelAkhir tuan berjenis teks menghasilkan angka
+    buat b sama dengan teksByte tuan
+    buat i sama dengan panjang b
+    ulangi selama i lebih dari 0
+        jika ambilByte b i sama dengan 46
+            kembali panjang b kurang i
+        selesai jika
+        ubah i sama dengan i kurang 1
+    selesai ulangi
+    kembali panjang b
+selesai fungsi
+fungsi jaLabelAkhirAngkaSemua tuan berjenis teks menghasilkan angka
+    buat b sama dengan teksByte tuan
+    buat i sama dengan panjang b kurang jaPanjangLabelAkhir tuan tambah 1
+    ulangi selama i kurang dari panjang b tambah 1
+        jika jaAngkaByte (ambilByte b i) sama dengan 0
+            kembali 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 1
+selesai fungsi
+fungsi jaPindaiLabelTuan tuan berjenis teks menghasilkan angka
+    catatan Kode: 0 sah, 1 titik, 2 label panjang, 3 strip,
+    catatan 4 tanda, 5 label kurang, 6 IP mentah.
+    buat b sama dengan teksByte tuan
+    buat jumlahLabel sama dengan 0
+    buat panjangLabel sama dengan 0
+    buat labelAngkaSemua sama dengan 1
+    buat semuaLabelAngka sama dengan 1
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang b tambah 2
+        buat c sama dengan 46
+        jika i kurang dari panjang b tambah 1
+            ubah c sama dengan ambilByte b i
+        selesai jika
+        jika c sama dengan 46
+            jika panjangLabel sama dengan 0
+                kembali 1
+            selesai jika
+            jika panjangLabel lebih dari 63
+                kembali 2
+            selesai jika
+            jika ambilByte b (i kurang 1) sama dengan 45
+                kembali 3
+            selesai jika
+            ubah jumlahLabel sama dengan jumlahLabel tambah 1
+            jika labelAngkaSemua sama dengan 0
+                ubah semuaLabelAngka sama dengan 0
+            selesai jika
+            ubah panjangLabel sama dengan 0
+            ubah labelAngkaSemua sama dengan 1
+        kalau tidak
+            jika jaHurufByte c sama dengan 0 dan jaAngkaByte c sama dengan 0 dan bukan (c sama dengan 45)
+                kembali 4
+            selesai jika
+            jika panjangLabel sama dengan 0 dan c sama dengan 45
+                kembali 3
+            selesai jika
+            ubah panjangLabel sama dengan panjangLabel tambah 1
+            jika jaAngkaByte c sama dengan 0
+                ubah labelAngkaSemua sama dengan 0
+            selesai jika
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    jika jumlahLabel kurang dari 2
+        kembali 5
+    selesai jika
+    jika semuaLabelAngka sama dengan 1
+        kembali 6
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaGalatTuan tuan berjenis teks menghasilkan teks
+    jika panjang (teksByte tuan) sama dengan 0 atau panjang (teksByte tuan) lebih dari 253
+        kembali "Nama alamat jaringan kosong atau terlalu panjang. Perbaikan: tulis nama alamat lengkap sesudah https, misalnya contoh.id."
+    selesai jika
+    buat galat sama dengan jaGalatTuanLokal tuan
+    jika panjang galat lebih dari 0
+        kembali galat
+    selesai jika
+    buat kode sama dengan jaPindaiLabelTuan tuan
+    jika kode sama dengan 1
+        kembali "Nama alamat jaringan tidak sah karena ada titik ganda atau titik di awal dan akhir. Perbaikan: tulis nama alamat seperti contoh.id."
+    selesai jika
+    jika kode sama dengan 2
+        kembali "Nama alamat jaringan tidak sah karena satu bagiannya terlalu panjang. Perbaikan: periksa ejaan nama alamatnya."
+    selesai jika
+    jika kode sama dengan 3
+        kembali "Nama alamat jaringan tidak sah karena ada bagian diawali atau diakhiri strip. Perbaikan: periksa ejaan nama alamatnya."
+    selesai jika
+    jika kode sama dengan 4
+        kembali "Nama alamat jaringan tidak sah. Perbaikan: nama alamat cukup huruf, angka, strip, dan titik, misalnya contoh.id; nama berhuruf non Latin ditulis bentuk punycode yang diawali xn--."
+    selesai jika
+    jika kode sama dengan 5
+        kembali "Nama alamat jaringan harus lengkap bertitik. Perbaikan: tulis nama alamat lengkap seperti contoh.id."
+    selesai jika
+    jika kode sama dengan 6
+        kembali "Alamat jaringan tidak boleh berupa nomor IP mentah. Perbaikan: pakai nama alamatnya, misalnya contoh.id, supaya sertifikat https bisa diperiksa terhadap nama itu."
+    selesai jika
+    jika jaPanjangLabelAkhir tuan kurang dari 2 atau jaLabelAkhirAngkaSemua tuan sama dengan 1
+        kembali "Akhiran nama alamat jaringan tidak sah. Perbaikan: periksa akhiran alamatnya, misalnya .id, .com, atau .org."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi jaTuanDiizinkan tuan berjenis teks daftarTuan berjenis daftar teks menghasilkan angka
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarTuan tambah 1
+        jika jaTeksSamaKecil tuan (ambil daftarTuan i) sama dengan 1
+            kembali 1
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 0
+selesai fungsi
+fungsi jaGalatDaftarTuan daftarTuan berjenis daftar teks menghasilkan teks
+    jika panjang daftarTuan sama dengan 0
+        kembali "Daftar tuan yang diizinkan kosong, jadi tidak ada alamat yang boleh diambil. Perbaikan: isi daftar tuan yang diizinkan lebih dulu."
+    selesai jika
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarTuan tambah 1
+        buat galat sama dengan jaGalatTuan (ambil daftarTuan i)
+        jika panjang galat lebih dari 0
+            kembali "Daftar tuan yang diizinkan berisi nama tidak sah: " tambah ambil daftarTuan i tambah ". " tambah galat
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali ""
+selesai fungsi
+fungsi jaAkhirOtoritas alamat berjenis teks menghasilkan angka
+    buat b sama dengan teksByte alamat
+    buat i sama dengan 9
+    ulangi selama i kurang dari panjang b tambah 1
+        buat c sama dengan ambilByte b i
+        jika c sama dengan 47 atau c sama dengan 63
+            kembali i kurang 1
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali panjang b
+selesai fungsi
+fungsi jaTuanDariAlamat alamat berjenis teks menghasilkan teks
+    jika jaAwalanKecil alamat "https://" sama dengan 0
+        kembali ""
+    selesai jika
+    buat akhir sama dengan jaAkhirOtoritas alamat
+    buat b sama dengan teksByte alamat
+    buat i sama dengan 9
+    ulangi selama i kurang dari akhir tambah 1
+        jika ambilByte b i sama dengan 58
+            ubah akhir sama dengan i kurang 1
+            ubah i sama dengan akhir tambah 1
+        kalau tidak
+            ubah i sama dengan i tambah 1
+        selesai jika
+    selesai ulangi
+    jika akhir kurang dari 9
+        kembali ""
+    selesai jika
+    kembali jaKecilSemua (jaPotong alamat 9 akhir)
+selesai fungsi
+fungsi jaJalurDariAlamat alamat berjenis teks menghasilkan teks
+    buat b sama dengan teksByte alamat
+    buat i sama dengan 9
+    ulangi selama i kurang dari panjang b tambah 1
+        buat c sama dengan ambilByte b i
+        jika c sama dengan 47
+            kembali jaPotong alamat i (panjang b)
+        selesai jika
+        jika c sama dengan 63
+            kembali "/" tambah jaPotong alamat i (panjang b)
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali "/"
+selesai fungsi
+fungsi jaGalatTandaAlamat alamat berjenis teks menghasilkan teks
+    buat b sama dengan teksByte alamat
+    buat n sama dengan panjang b
+    jika n sama dengan 0 atau n lebih dari jaPanjangAlamatMaks
+        kembali "Alamat jaringan kosong atau terlalu panjang. Perbaikan: tulis satu alamat https lengkap tanpa spasi, misalnya https://contoh.id/data.txt."
+    selesai jika
+    buat i sama dengan 1
+    ulangi selama i kurang dari n tambah 1
+        buat c sama dengan ambilByte b i
+        jika c kurang dari 33 atau c sama dengan 127
+            kembali "Alamat jaringan mengandung spasi atau tanda kendali. Perbaikan: tulis satu alamat https lengkap tanpa spasi."
+        selesai jika
+        jika c lebih dari 127
+            kembali "Alamat jaringan mengandung huruf non Latin. Perbaikan: tulis nama alamat bentuk punycode yang diawali xn--."
+        selesai jika
+        jika c sama dengan 35
+            kembali "Alamat jaringan tidak boleh membawa tanda pagar. Perbaikan: hapus bagian sesudah tanda pagar."
+        selesai jika
+        jika c sama dengan 92 atau c sama dengan 34 atau c sama dengan 60 atau c sama dengan 62 atau c sama dengan 94 atau c sama dengan 96 atau c sama dengan 123 atau c sama dengan 124 atau c sama dengan 125
+            kembali "Alamat jaringan mengandung tanda yang tidak sah. Perbaikan: periksa tanda titik, garis miring, dan tanda kutipnya, lalu jalankan lagi."
+        selesai jika
+        jika c sama dengan 37
+            jika i tambah 2 lebih dari n atau jaHexByte (ambilByte b (i tambah 1)) sama dengan 0 atau jaHexByte (ambilByte b (i tambah 2)) sama dengan 0
+                kembali "Alamat jaringan mengandung tanda persen yang tidak lengkap. Perbaikan: tanda persen harus diikuti dua angka heksadesimal."
+            selesai jika
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali ""
+selesai fungsi
+fungsi jaGalatOtoritas alamat berjenis teks akhirOtoritas berjenis angka menghasilkan teks
+    buat b sama dengan teksByte alamat
+    buat i sama dengan 9
+    ulangi selama i kurang dari akhirOtoritas tambah 1
+        buat c sama dengan ambilByte b i
+        jika c sama dengan 64
+            kembali "Alamat jaringan tidak boleh membawa nama pengguna atau kata sandi di dalamnya. Perbaikan: hapus bagian sebelum tanda a keong; kata sandi tidak pernah ditulis di alamat."
+        selesai jika
+        jika c sama dengan 91 atau c sama dengan 93
+            kembali "Alamat jaringan tidak boleh berupa nomor IP mentah dalam kurung siku. Perbaikan: pakai nama alamatnya, misalnya contoh.id."
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali ""
+selesai fungsi
+fungsi jaLetakTitikDua alamat berjenis teks akhirOtoritas berjenis angka menghasilkan angka
+    buat b sama dengan teksByte alamat
+    buat i sama dengan 9
+    ulangi selama i kurang dari akhirOtoritas tambah 1
+        jika ambilByte b i sama dengan 58
+            kembali i
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 0
+selesai fungsi
+fungsi jaGalatAlamat alamat berjenis teks daftarTuan berjenis daftar teks menghasilkan teks
+    buat galat sama dengan jaGalatTandaAlamat alamat
+    jika panjang galat lebih dari 0
+        kembali galat
+    selesai jika
+    jika jaAwalanKecil alamat "https://" sama dengan 0
+        jika jaAwalanKecil alamat "http://" sama dengan 1
+            kembali "Alamat jaringan harus memakai https, bukan http. Perbaikan: ganti awal alamat menjadi https supaya isi yang diambil terenkripsi dan tidak bisa diubah di jalan."
+        selesai jika
+        kembali "Alamat jaringan harus memakai https. Perbaikan: tulis alamat lengkap berawalan https:// misalnya https://contoh.id/data.txt."
+    selesai jika
+    buat akhirOtoritas sama dengan jaAkhirOtoritas alamat
+    jika akhirOtoritas kurang dari 9
+        kembali "Nama alamat jaringan tidak terbaca. Perbaikan: tulis nama alamat lengkap sesudah https, misalnya https://contoh.id/data.txt."
+    selesai jika
+    ubah galat sama dengan jaGalatOtoritas alamat akhirOtoritas
+    jika panjang galat lebih dari 0
+        kembali galat
+    selesai jika
+    buat akhirTuan sama dengan akhirOtoritas
+    buat letakTitikDua sama dengan jaLetakTitikDua alamat akhirOtoritas
+    jika letakTitikDua lebih dari 0
+        jika jaTeksSamaKecil (jaPotong alamat (letakTitikDua tambah 1) akhirOtoritas) "443" sama dengan 0
+            kembali "Alamat jaringan hanya boleh memakai port 443. Perbaikan: hapus nomor port sesudah nama alamat; https biasa sudah memakai port yang benar."
+        selesai jika
+        ubah akhirTuan sama dengan letakTitikDua kurang 1
+    selesai jika
+    jika akhirTuan kurang dari 9
+        kembali "Nama alamat jaringan tidak terbaca. Perbaikan: tulis nama alamat lengkap sesudah https, misalnya https://contoh.id/data.txt."
+    selesai jika
+    buat tuan sama dengan jaPotong alamat 9 akhirTuan
+    ubah galat sama dengan jaGalatTuan tuan
+    jika panjang galat lebih dari 0
+        kembali galat
+    selesai jika
+    ubah galat sama dengan jaGalatDaftarTuan daftarTuan
+    jika panjang galat lebih dari 0
+        kembali galat
+    selesai jika
+    jika jaTuanDiizinkan tuan daftarTuan sama dengan 0
+        kembali "Tuan " tambah jaKecilSemua tuan tambah " tidak ada di daftar tuan yang diizinkan. Perbaikan: pakai alamat dari tuan yang sudah diizinkan, atau daftarkan tuan itu lebih dulu."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi jaAlamatSah alamat berjenis teks daftarTuan berjenis daftar teks menghasilkan angka
+    jika panjang (jaGalatAlamat alamat daftarTuan) sama dengan 0
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaAlamatBersih alamat berjenis teks daftarTuan berjenis daftar teks menghasilkan teks
+    jika jaAlamatSah alamat daftarTuan sama dengan 0
+        kembali ""
+    selesai jika
+    kembali "https://" tambah jaTuanDariAlamat alamat tambah jaJalurDariAlamat alamat
+selesai fungsi
+fungsi jaGalatKodeJawaban kode berjenis angka menghasilkan teks
+    jika kode sama dengan 200
+        kembali ""
+    selesai jika
+    jika kode sama dengan 301 atau kode sama dengan 302 atau kode sama dengan 303 atau kode sama dengan 307 atau kode sama dengan 308
+        kembali "Server mengalihkan alamat, dan pengalihan ditolak. Perbaikan: pakai alamat tujuan terakhirnya langsung sesudah diperiksa, lalu jalankan lagi."
+    selesai jika
+    kembali "Server menjawab kode " tambah kode tambah ", bukan isi teks. Perbaikan: periksa alamatnya; halaman yang tidak ada atau server yang menolak tidak bisa diambil sebagai teks."
+selesai fungsi
+fungsi jaGalatUkuranIsi ukuran berjenis angka menghasilkan teks
+    jika ukuran kurang dari 0
+        kembali "Ukuran isi jawaban tidak sah. Perbaikan: jalankan lagi; bila tetap begitu, pakai alamat teks yang lain."
+    selesai jika
+    jika ukuran lebih dari jaBatasUkuranIsi
+        kembali "Teks yang diambil terlalu besar, lebih dari " tambah jaBatasUkuranIsi tambah " huruf. Perbaikan: pakai alamat teks yang lebih kecil, lalu jalankan lagi."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi jaGalatUkuranKepala ukuran berjenis angka menghasilkan teks
+    jika ukuran kurang dari 0
+        kembali "Ukuran kepala jawaban tidak sah. Perbaikan: jalankan lagi; bila tetap begitu, pakai alamat teks yang lain."
+    selesai jika
+    jika ukuran lebih dari jaBatasKepala
+        kembali "Kepala jawaban server terlalu besar. Perbaikan: pakai alamat teks yang lebih sederhana, lalu jalankan lagi."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi jaGalatJenisIsi jenisIsi berjenis teks menghasilkan teks
+    jika panjang (teksByte jenisIsi) sama dengan 0
+        kembali ""
+    selesai jika
+    jika jaAwalanKecil jenisIsi "text/" sama dengan 1
+        kembali ""
+    selesai jika
+    jika jaAwalanKecil jenisIsi "application/json" sama dengan 1
+        kembali ""
+    selesai jika
+    kembali "Isi yang diambil bukan teks. Perbaikan: pakai alamat berkas teks atau data json; gambar dan berkas lain belum diambil."
+selesai fungsi
+fungsi jaGalatPengodean nama berjenis teks menghasilkan teks
+    jika panjang (teksByte nama) sama dengan 0
+        kembali ""
+    selesai jika
+    jika jaTeksSamaKecil nama "utf-8" sama dengan 1 atau jaTeksSamaKecil nama "utf8" sama dengan 1 atau jaTeksSamaKecil nama "us-ascii" sama dengan 1 atau jaTeksSamaKecil nama "ascii" sama dengan 1 atau jaTeksSamaKecil nama "iso-8859-1" sama dengan 1 atau jaTeksSamaKecil nama "latin1" sama dengan 1
+        kembali ""
+    selesai jika
+    kembali "Pengodean teks belum didukung. Perbaikan: pakai alamat teks berkode utf-8, lalu jalankan lagi."
+selesai fungsi
+fungsi jaGalatBatasWaktu sambungMs berjenis angka bacaMs berjenis angka totalMs berjenis angka menghasilkan teks
+    jika sambungMs kurang dari 1 atau bacaMs kurang dari 1 atau totalMs kurang dari 1
+        kembali "Batas waktu jaringan harus lebih dari nol. Perbaikan: pakai batas sambung 5000, baca 10000, dan total 20000 milidetik."
+    selesai jika
+    jika sambungMs lebih dari jaBatasSambungMs
+        kembali "Batas waktu sambung terlalu lama. Perbaikan: batas sambung paling lama 5000 milidetik."
+    selesai jika
+    jika bacaMs lebih dari jaBatasBacaMs
+        kembali "Batas waktu baca terlalu lama. Perbaikan: batas baca paling lama 10000 milidetik."
+    selesai jika
+    jika totalMs lebih dari jaBatasTotalMs
+        kembali "Batas waktu total terlalu lama. Perbaikan: batas total paling lama 20000 milidetik."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi jaLewatBatasTotal lewatMs berjenis angka menghasilkan angka
+    jika lewatMs kurang dari 0 atau lewatMs lebih dari jaBatasTotalMs
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaByteSah nilai berjenis angka menghasilkan angka
+    jika nilai kurang dari 0 atau nilai lebih dari 255
+        kembali 0
+    selesai jika
+    kembali 1
+selesai fungsi
+fungsi jaIp4Terlarang a berjenis angka b berjenis angka c berjenis angka d berjenis angka menghasilkan angka
+    jika jaByteSah a sama dengan 0 atau jaByteSah b sama dengan 0 atau jaByteSah c sama dengan 0 atau jaByteSah d sama dengan 0
+        kembali 1
+    selesai jika
+    jika a sama dengan 0 atau a sama dengan 10 atau a sama dengan 127 atau a lebih dari 223
+        kembali 1
+    selesai jika
+    jika a sama dengan 100 dan b lebih dari 63 dan b kurang dari 128
+        kembali 1
+    selesai jika
+    jika a sama dengan 169 dan b sama dengan 254
+        kembali 1
+    selesai jika
+    jika a sama dengan 172 dan b lebih dari 15 dan b kurang dari 32
+        kembali 1
+    selesai jika
+    jika a sama dengan 192 dan b sama dengan 0 dan c sama dengan 0
+        kembali 1
+    selesai jika
+    jika a sama dengan 192 dan b sama dengan 0 dan c sama dengan 2
+        kembali 1
+    selesai jika
+    jika a sama dengan 192 dan b sama dengan 88 dan c sama dengan 99
+        kembali 1
+    selesai jika
+    jika a sama dengan 192 dan b sama dengan 168
+        kembali 1
+    selesai jika
+    jika a sama dengan 198 dan b lebih dari 17 dan b kurang dari 20
+        kembali 1
+    selesai jika
+    jika a sama dengan 198 dan b sama dengan 51 dan c sama dengan 100
+        kembali 1
+    selesai jika
+    jika a sama dengan 203 dan b sama dengan 0 dan c sama dengan 113
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaIp6Terlarang a berjenis angka b berjenis angka c berjenis angka d berjenis angka menghasilkan angka
+    catatan Empat byte pertama alamat IPv6 hasil DNS.
+    jika jaByteSah a sama dengan 0 atau jaByteSah b sama dengan 0 atau jaByteSah c sama dengan 0 atau jaByteSah d sama dengan 0
+        kembali 1
+    selesai jika
+    jika danBit a 254 sama dengan 252
+        kembali 1
+    selesai jika
+    jika a sama dengan 254 dan danBit b 192 sama dengan 128
+        kembali 1
+    selesai jika
+    jika a sama dengan 254 dan danBit b 192 sama dengan 192
+        kembali 1
+    selesai jika
+    jika a sama dengan 255
+        kembali 1
+    selesai jika
+    jika a sama dengan 32 dan b sama dengan 1 dan c sama dengan 13 dan d sama dengan 184
+        kembali 1
+    selesai jika
+    jika a sama dengan 0 dan b sama dengan 0 dan c sama dengan 0 dan d sama dengan 0
+        kembali 1
+    selesai jika
+    jika a sama dengan 1 dan b sama dengan 0 dan c sama dengan 0 dan d sama dengan 0
+        kembali 1
+    selesai jika
+    jika a sama dengan 0 dan b sama dengan 100 dan c sama dengan 255 dan d sama dengan 155
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jaGalatAlamatDns daftarByte berjenis daftar angka menghasilkan teks
+    catatan Daftar rata byte IPv4 hasil DNS, empat byte
+    catatan per alamat; satu saja terlarang semua ditolak.
+    jika panjang daftarByte sama dengan 0
+        kembali "Nama alamat tidak ditemukan. Perbaikan: periksa ejaan alamat dan sambungan internet HP, lalu jalankan lagi."
+    selesai jika
+    jika sisaBagi (panjang daftarByte) 4 sama dengan 0
+        buat i sama dengan 1
+        ulangi selama i kurang dari panjang daftarByte tambah 1
+            buat a sama dengan ambil daftarByte i
+            buat b sama dengan ambil daftarByte (i tambah 1)
+            buat c sama dengan ambil daftarByte (i tambah 2)
+            buat d sama dengan ambil daftarByte (i tambah 3)
+            jika jaIp4Terlarang a b c d sama dengan 1
+                kembali "Alamat menunjuk ke jaringan pribadi atau khusus, jadi tidak diambil. Perbaikan: pakai alamat internet umum berawalan https."
+            selesai jika
+            ubah i sama dengan i tambah 4
+        selesai ulangi
+        kembali ""
+    selesai jika
+    kembali "Alamat hasil pencarian nama bentuknya tidak sah. Perbaikan: jalankan lagi; bila tetap begitu, pakai alamat teks yang lain."
+selesai fungsi
+fungsi jaBarisBaru menghasilkan teks
+    buat b sama dengan buatByte 1
+    ubahByte b 1 10
+    kembali byteTeks b
+selesai fungsi
+fungsi jaRencanaBytecode menghasilkan teks
+    buat hasil sama dengan "Bytecode soket TLS Android yang dibangkitkan penyusun Nusantara sendiri:"
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "1. InetAddress.getAllByName tuan; semua alamat diperiksa jaIp4Terlarang dan jaIp6Terlarang; satu saja terlarang seluruhnya ditolak sebelum menyambung."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "2. Socket.connect InetSocketAddress alamat terperiksa port 443 batas 5000, dicoba satu per satu dan dipaku ke alamat terperiksa itu supaya jawaban DNS tidak berganti di antara pemeriksaan dan sambungan."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "3. SSLSocketFactory.getDefault createSocket soket tuan 443 true membungkus soket TCP yang sudah tersambung."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "4. SSLParameters diisi SNIHostName tuan dan endpointIdentificationAlgorithm HTTPS; protokol yang dihidupkan hanya TLSv1.3 dan TLSv1.2."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "5. startHandshake; sertifikat diperiksa sistem seperti biasa dan tidak pernah dimatikan; nama tuan wajib cocok dengan sertifikat."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "6. setSoTimeout 10000; batas total 20000 diperiksa sebelum membaca kepala dan sebelum menampung isi."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "7. Permintaan GET jalur HTTP/1.1 dengan Host tuan, Accept text/plain dan application/json, Accept-Encoding identity, Connection close."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "8. Kode 200 saja yang diterima; 301 302 303 307 308 ditolak dan tidak diikuti; kepala paling banyak 65536; isi paling banyak 262144; Content-Length dan chunked diperiksa sebelum menampung."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "9. Jenis isi text atau application/json; pengodean utf-8 us-ascii atau iso-8859-1; selain itu ditolak dengan pesan Indonesia."
+    ubah hasil sama dengan hasil tambah jaBarisBaru tambah "Bytecode ini dibangkitkan penyusun Nusantara sendiri lewat ambilTeksAman tahap 47 dan badan gabungan3: daftar tuan persis sebelum DNS dan soket, pengalihan ditolak tidak diikuti, protokol hanya TLSv1.3 dan TLSv1.2; pintu lama ambilTeks masih mengikuti pengalihan paling banyak tiga kali tanpa daftar tuan, dan TLS sungguhan di HP belum terbukti."
+    kembali hasil
+selesai fungsi

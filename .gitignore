@@ -1,6 +1,8 @@
-.gradle/
-build/
-app/build/
-local.properties
-*.iml
-.idea/
+*.apk
+*.apk.sha256
+*.dex
+hasil/
+hasil-ci/
+hasil-ci-unduh/
+unduh-ulang/
+__pycache__/

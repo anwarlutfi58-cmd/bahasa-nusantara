@@ -1,0 +1,117 @@
+catatan Pengganti PlaDesign.kt jalur F: kata layar
+catatan Nusantara untuk tema, ikon, layar, status live,
+catatan memuat, kemajuan, bilah atas, bagian, garis,
+catatan baris menu, info, keadaan, banner, tombol utama
+catatan dan kedua, kosong, centang, dan pilih satu.
+catatan Label tepat sekali per layar, keadaan terpisah
+catatan dari label, menu tidak berubah urutan.
+nama aplikasi "Nusantara"
+versi aplikasi "0.8.0"
+paket aplikasi "id.pla.bahasa"
+kode versi aplikasi 10001
+sdk minimal aplikasi 24
+sdk target aplikasi 34
+layar Beranda utama
+judul "Beranda Uji"
+bilah atas "Lihat panduan" ketika ditekan bukaBantuan
+ikon "bantuan"
+daftar ketika dipilih pilihMenu
+butir "Bantuan" keterangan "Cara memakai" buka BantuanLayar
+butir "Program contoh" keterangan "Siap jalan"
+butir "Kata kunci" keterangan "Aturan bahasa"
+selesai daftar
+garis
+bagian "Keadaan aplikasi"
+info "Keadaan desain" nilai "Tertata"
+keadaan "Tersambung" benar "Ya" salah "Tidak"
+keadaan "Cadangan" salah "Belum" benar "Sudah"
+banner hijau "Siap" pesan "Aplikasi siap dipakai"
+banner kuning "Hati-hati" pesan "Periksa izin dulu"
+banner merah "Bermasalah" pesan "Perbaiki dulu" umumkan
+kemajuan "Kemajuan unduhan PLA Store" persen 42
+kemajuan "Kemajuan cadangan" tidak terukur
+memuat "Memuat daftar aplikasi"
+centang "Saya paham" tercentang ketika berubah ubahPaham
+centang "Suara aktif" tidak tercentang ketika berubah ubahSuara
+pilih satu "Suara pengingat"
+pilihan "Suara lembut" terpilih ketika berubah ubahPilihan
+pilihan "Suara tegas" tidak terpilih ketika berubah ubahPilihan
+selesai pilih
+kosong "Belum ada data" tombol "Muat ulang" ketika ditekan muatUlang
+tombol utama "Simpan" ketika ditekan simpan
+tombol kedua "Batal" ketika ditekan batal
+status "Keadaan: "
+animasi hormati pengaturan
+selesai layar
+layar BantuanLayar
+judul "Bantuan Layar"
+bilah atas "Kembali" tutup layar
+ikon "aman"
+tulisan "Cara memakai aplikasi ini"
+tombol utama "Mengerti" tutup layar
+status "Bantuan: "
+animasi hormati pengaturan
+selesai layar
+fungsi bukaBantuan kini berjenis angka menghasilkan angka
+    kembali kini tambah 1
+selesai fungsi
+fungsi pilihMenu kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+fungsi ubahPaham kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+fungsi ubahSuara kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+fungsi ubahPilihan kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+fungsi muatUlang kini berjenis angka menghasilkan angka
+    kembali kini tambah 1
+selesai fungsi
+fungsi simpan kini berjenis angka menghasilkan angka
+    kembali kini tambah 1
+selesai fungsi
+fungsi batal kini berjenis angka menghasilkan angka
+    kembali kini
+selesai fungsi
+fungsi jarakXs menghasilkan angka
+    kembali 4
+selesai fungsi
+fungsi jarakS menghasilkan angka
+    kembali 8
+selesai fungsi
+fungsi jarakM menghasilkan angka
+    kembali 16
+selesai fungsi
+fungsi jarakL menghasilkan angka
+    kembali 24
+selesai fungsi
+fungsi jarakXl menghasilkan angka
+    kembali 32
+selesai fungsi
+fungsi jarakMarginLayar menghasilkan angka
+    kembali 16
+selesai fungsi
+fungsi jarakSentuhMin menghasilkan angka
+    kembali 48
+selesai fungsi
+fungsi jarakBarisMenu menghasilkan angka
+    kembali 64
+selesai fungsi
+fungsi jarakTombol menghasilkan angka
+    kembali 56
+selesai fungsi
+fungsi warnaPeringatanTerang menghasilkan angka
+    kembali 0 kurang 136248
+selesai fungsi
+fungsi warnaPeringatanGelap menghasilkan angka
+    kembali 0 kurang 10730752
+selesai fungsi
+fungsi warnaLatarTerang menghasilkan angka
+    kembali 0 kurang 525579
+selesai fungsi
+fungsi warnaLatarGelap menghasilkan angka
+    kembali 0 kurang 15723504
+selesai fungsi

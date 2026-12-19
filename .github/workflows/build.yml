@@ -1,4 +1,32 @@
-name: Build APK
+# Workflow pohon calon Nusantara: dua tahap, tanpa
+# Java/Gradle/JDK/XML. Terpasang di pohon calon;
+# BELUM pernah jalan di GitHub Actions.
+#
+# Antarmuka ci/bangun.py pohon calon (terintegrasi dari
+# fokus100-ci-dua-tahap/ci_dua_tahap.py; simulator tahap
+# 61 + verifikator DEX ditanam di ci/bangun.py, penyusun
+# pohon badan gabungan akhir):
+#   --dua-tahap --tahap1-saja --dex-penyusun <jalur>
+#       benih cermin F/G menyusun badan penyusun
+#       Nusantara menjadi DEX penyusun (+ .sha256).
+#   --dua-tahap --uji|--rilis --pakai-dex-penyusun
+#       --dex-penyusun <jalur> --sumber <app.nusantara>
+#       --keluaran <apk> --kode-versi N --nama-versi V
+#       DEX penyusun Nusantara (simulator pengganti ART
+#       di CI) menyusun aplikasi; job rilis memakai
+#       --rilis-atau-uji: empat secret lengkap -> kunci
+#       bersama PLA (PKCS#12, gerbang sidik resmi,
+#       verifikasi v2+sidik sebelum APK ditulis); secret
+#       sebagian -> gagal terang menyebut nama yang
+#       kurang; tidak ada secret sama sekali -> APK uji
+#       bertanda kunci uji/debug berlabel -uji.apk,
+#       catatan rilis jujur belum kunci bersama dan
+#       tidak masuk PLA Store, job tetap hijau untuk
+#       uji coba Bos. Cek 2026-12-19: repo ini 0 secret.
+# Gerbang ci/gerbang.py merah selama .java/.kt/.kts/.xml
+# atau sisa Gradle masih ada; workflow lama wajib dihapus
+# pada penerapan yang sama.
+name: Build APK Nusantara
 
 on:
   push:
@@ -12,261 +40,300 @@ concurrency:
   group: nusantara-main
   cancel-in-progress: false
 
+env:
+  SUMBER: nusantara/badan/badan-nusantara-app.nusantara
+  DEX_PENYUSUN: hasil-ci/penyusun-nusantara.dex
+  # Sidik sertifikat kunci bersama PLA (publik). Bukan secret.
+  SIDIK_PLA_WAJIB: "3CF4FFF173AF5E17D9F318F3B871E056227BA1CABA543FEF25E7A351E113C28F"
+
 jobs:
-  build:
+  # Tanpa secret: gerbang pohon, tahap 1 benih -> DEX
+  # penyusun Nusantara, tahap 2 penyusun itu -> APK uji,
+  # periksa APK. Rilis tidak jalan bila job ini merah.
+  periksa:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Ambil pohon repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
-      # Pemakuan rantai build (15 Des 2026): build GAGAL bila ada
-      # action tidak dipin SHA commit penuh, permissions tingkat
-      # workflow write, pemicu berbahaya, runner bergerak, atau
-      # versi dependensi/plugin dinamis. Tag action bisa dipindah
-      # penyerang ke kode jahat yang berjalan bersama secret kunci.
-      - name: Periksa pemakuan rantai build
+      - name: Gerbang tanpa Java/XML/Gradle/JDK
+        run: python3 ci/gerbang.py
+
+      - name: Periksa alat pipa (python3 + openssl runner)
         run: |
-          python3 - <<'PY'
-          import glob, re, sys
-          masalah = []
-          for jalur in sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml')):
-              isi = open(jalur, encoding='utf-8').read()
-              for m in re.finditer(r'^\s*-?\s*uses:\s*(\S+)', isi, re.M):
-                  ref = m.group(1)
-                  if ref.startswith('./'):
-                      continue
-                  if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}', ref):
-                      masalah.append(f'{jalur}: action tidak dipin SHA penuh: {ref}')
-              kepala = isi.split('\njobs:')[0]
-              if re.search(r'^permissions:', kepala, re.M) and 'write' in kepala.split('permissions:')[1]:
-                  masalah.append(f'{jalur}: permissions tingkat workflow tidak boleh write')
-              if re.search(r'runs-on:\s*ubuntu-latest', isi):
-                  masalah.append(f'{jalur}: runner ubuntu-latest bergerak, pakai versi tetap')
-              for pemicu in ('pull_request_target', 'workflow_run'):
-                  if re.search(rf'^\s*{pemicu}:', isi, re.M):
-                      masalah.append(f'{jalur}: pemicu berbahaya {pemicu} dilarang')
-          for jalur in glob.glob('**/*.gradle.kts', recursive=True):
-              isi = open(jalur, encoding='utf-8').read()
-              if re.search(r':[0-9][^"\']*\+["\']|version\s+"[^"]*\+"|latest\.', isi):
-                  masalah.append(f'{jalur}: versi dependensi/plugin dinamis dilarang')
-          if masalah:
-              print('PEMERIKSAAN PEMAKUAN RANTAI BUILD GAGAL:')
-              for m in masalah:
-                  print(' -', m)
-              sys.exit(1)
-          print('OK: action dipin SHA penuh, runner tetap, permissions workflow read-only, versi persis.')
-          PY
+          python3 --version
+          openssl version
+          test -f ci/bangun.py
+          test -f ci/periksa_apk.py
+          test -f ci/susun_gabungan.py
+          test -f nusantara/penyusun/penyusun-umum5.nusantara
+          test -f "$SUMBER"
 
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+      - name: "Tahap 1: benih cermin menyusun penyusun Nusantara"
+        run: |
+          mkdir -p hasil-ci
+          python3 ci/bangun.py --dua-tahap --tahap1-saja \
+            --dex-penyusun "$DEX_PENYUSUN"
+          sha256sum -c "$DEX_PENYUSUN.sha256"
+          ls -l "$DEX_PENYUSUN"
+
+      - name: "Tahap 2: penyusun Nusantara menyusun APK uji"
+        run: |
+          test "$GITHUB_RUN_NUMBER" -gt 26 || {
+            echo "rumus versi 0.8.(run-26) tidak sah untuk run $GITHUB_RUN_NUMBER"
+            exit 1; }
+          VERSI="0.8.$((GITHUB_RUN_NUMBER - 26))"
+          echo "VERSI_APK=$VERSI" >> "$GITHUB_ENV"
+          python3 ci/bangun.py --dua-tahap --uji \
+            --pakai-dex-penyusun \
+            --dex-penyusun "$DEX_PENYUSUN" \
+            --sumber "$SUMBER" \
+            --keluaran "Nusantara-v$VERSI-uji.apk" \
+            --paket id.pla.bahasa --label Nusantara \
+            --kode-versi $((10000 + GITHUB_RUN_NUMBER)) \
+            --nama-versi "$VERSI"
+
+      - name: Periksa APK uji (pemeriksa mandiri tanpa JDK)
+        run: |
+          python3 ci/periksa_apk.py \
+            "Nusantara-v$VERSI_APK-uji.apk" \
+            --paket id.pla.bahasa --label Nusantara
+          sha256sum -c "Nusantara-v$VERSI_APK-uji.apk.sha256"
+
+      - name: Upload DEX penyusun dan APK uji
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          name: Nusantara-tahap1-uji
+          path: |
+            hasil-ci/penyusun-nusantara.dex
+            hasil-ci/penyusun-nusantara.dex.sha256
+            Nusantara-v*-uji.apk
+            Nusantara-v*-uji.apk.sha256
+          if-no-files-found: error
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3
+  # Rilis: hanya sesudah periksa hijau, hanya main.
+  # Secret hanya di env langkah gerbang + susun rilis;
+  # nilai tidak pernah dicetak. DEX penyusun diambil
+  # dari artifact tahap 1 job periksa (sha diperiksa
+  # ulang penjalan), bukan disusun ulang diam-diam.
+  rilis:
+    needs: periksa
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: Ambil pohon repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          gradle-version: 8.7
+          persist-credentials: false
 
-      # Repo baru belum tentu punya secret kunci bersama PLA, dan
-      # secret tidak bisa disalin antar-repo. Workflow tidak pernah
-      # memalsukan tanda tangan bersama:
-      # - empat secret lengkap: APK rilis kunci bersama;
-      # - tidak ada secret: APK uji tanda tangan debug Android;
-      # - secret hanya sebagian: build gagal.
-      - name: Periksa keadaan secret tanda tangan
-        id: tanda_tangan
+      - name: Gerbang tanpa Java/XML/Gradle/JDK (ulang)
+        run: python3 ci/gerbang.py
+
+      - name: Unduh DEX penyusun tahap 1
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4
+        with:
+          name: Nusantara-tahap1-uji
+          path: hasil-ci-unduh
+
+      - name: Siapkan DEX penyusun dari artifact
+        run: |
+          mkdir -p hasil-ci
+          cp hasil-ci-unduh/hasil-ci/penyusun-nusantara.dex \
+             "$DEX_PENYUSUN"
+          cp hasil-ci-unduh/hasil-ci/penyusun-nusantara.dex.sha256 \
+             "$DEX_PENYUSUN.sha256"
+          sha256sum -c "$DEX_PENYUSUN.sha256"
+
+      # Gerbang secret tiga keadaan: hanya memeriksa
+      # keberadaan nama, tidak mencetak nilai.
+      # Lengkap 4/4 -> MODE_TANDA=bersama, aset tanpa -uji.
+      # Kosong 0/4 -> MODE_TANDA=uji, aset wajib -uji.apk,
+      # job tetap hijau supaya Bos bisa uji coba Rabu.
+      # Sebagian -> gagal terang menyebut nama yang kurang
+      # saja; tidak boleh diam-diam turun jadi APK uji,
+      # karena itu menutupi secret yang salah pasang.
+      - name: Gerbang secret kunci bersama PLA (atau jalan mundur uji)
         env:
           PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
           PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
           PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
           PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
         run: |
-          jumlah=0
-          for nilai in "$PLA_KEYSTORE_BASE64" "$PLA_KEYSTORE_PASSWORD" "$PLA_KEY_ALIAS" "$PLA_KEY_PASSWORD"; do
-            if [ -n "$nilai" ]; then
-              jumlah=$((jumlah + 1))
+          set -euo pipefail
+          # MULAI-LOGIKA-SECRET
+          VERSI="0.8.$((GITHUB_RUN_NUMBER - 26))"
+          ADA=0
+          KURANG=""
+          for NAMA in PLA_KEYSTORE_BASE64 \
+                      PLA_KEYSTORE_PASSWORD \
+                      PLA_KEY_ALIAS PLA_KEY_PASSWORD; do
+            eval "ISI=\${$NAMA:-}"
+            if [ -n "$ISI" ]; then
+              ADA=$((ADA + 1))
+            else
+              KURANG="$KURANG $NAMA"
             fi
           done
-          if [ "$jumlah" = "4" ]; then
-            echo "mode=rilis" >> "$GITHUB_OUTPUT"
-            echo "Secret kunci bersama lengkap: APK rilis akan ditandatangani kunci PLA."
-          elif [ "$jumlah" = "0" ]; then
-            echo "mode=uji" >> "$GITHUB_OUTPUT"
-            echo "Secret kunci bersama belum ada: APK uji akan memakai tanda tangan debug Android."
+          echo "VERSI_APK=$VERSI" >> "$GITHUB_ENV"
+          if [ "$ADA" -eq 4 ]; then
+            echo "MODE_TANDA=bersama" >> "$GITHUB_ENV"
+            echo "ASET_APK=Nusantara-v$VERSI.apk" >> "$GITHUB_ENV"
+            echo "gerbang secret lulus: lengkap 4/4, tanda kunci bersama PLA (nilai tidak dicetak)"
+          elif [ "$ADA" -eq 0 ]; then
+            echo "MODE_TANDA=uji" >> "$GITHUB_ENV"
+            echo "ASET_APK=Nusantara-v$VERSI-uji.apk" >> "$GITHUB_ENV"
+            echo "::warning::secret kunci bersama PLA belum ada sama sekali di repo ini; membuat APK UJI bertanda kunci uji/debug, BELUM kunci bersama, TIDAK masuk PLA Store"
           else
-            echo "Secret tanda tangan hanya sebagian ($jumlah dari 4). Lengkapi semuanya atau kosongkan semuanya." >&2
+            echo "gerbang secret gagal terang: secret sebagian, kurang:$KURANG (nama saja, nilai tidak dicetak; lengkapi keempatnya atau kosongkan semuanya untuk APK uji)"
             exit 1
           fi
+          # SELESAI-LOGIKA-SECRET
 
-      - name: Decode release keystore
-        if: steps.tanda_tangan.outputs.mode == 'rilis'
+      # --rilis-atau-uji menilai ulang keadaan secret di
+      # dalam bangun.py (pertahanan kedua) dan menolak nama
+      # berkas yang tidak cocok dengan tandanya, jadi APK
+      # uji tidak bisa menyamar jadi rilis kunci bersama.
+      - name: "Tahap 2 rilis: penyusun Nusantara menyusun APK (kunci bersama atau uji)"
         env:
           PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
-        run: |
-          printf '%s' "$PLA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pla-release.p12"
-
-      - name: Test, lint, and build APK
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-          MODE_TANDA_TANGAN: ${{ steps.tanda_tangan.outputs.mode }}
-          PLA_KEYSTORE_FILE: ${{ runner.temp }}/pla-release.p12
           PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
           PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
           PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
         run: |
-          export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
-          export PLA_VERSION_NAME="0.4.$((GITHUB_RUN_NUMBER - 25))"
-          echo "Versi Nusantara: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE), mode $MODE_TANDA_TANGAN"
-          if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
-            tugas="testDebugUnitTest lintDebug assembleRelease"
+          echo "mode tanda: $MODE_TANDA, aset: $ASET_APK"
+          python3 ci/bangun.py --dua-tahap --rilis-atau-uji \
+            --pakai-dex-penyusun \
+            --dex-penyusun "$DEX_PENYUSUN" \
+            --sumber "$SUMBER" \
+            --keluaran "$ASET_APK" \
+            --paket id.pla.bahasa --label Nusantara \
+            --kode-versi $((10000 + GITHUB_RUN_NUMBER)) \
+            --nama-versi "$VERSI_APK"
+
+      - name: Periksa APK rilis (sidik resmi hanya untuk kunci bersama)
+        run: |
+          set -euo pipefail
+          if [ "$MODE_TANDA" = bersama ]; then
+            python3 ci/periksa_apk.py "$ASET_APK" \
+              --paket id.pla.bahasa --label Nusantara \
+              --sidik-wajib "$SIDIK_PLA_WAJIB"
           else
-            tugas="testDebugUnitTest lintDebug assembleDebug"
-            unset PLA_KEYSTORE_FILE PLA_KEYSTORE_PASSWORD PLA_KEY_ALIAS PLA_KEY_PASSWORD
+            case "$ASET_APK" in
+              *-uji.apk) ;;
+              *) echo "APK uji wajib berlabel -uji.apk: $ASET_APK"; exit 1 ;;
+            esac
+            python3 ci/periksa_apk.py "$ASET_APK" \
+              --paket id.pla.bahasa --label Nusantara
+            echo "::warning::APK uji diperiksa tanpa sidik kunci bersama karena tandanya kunci uji/debug, bukan kunci bersama PLA"
           fi
-          for percobaan in 1 2 3 4 5 6; do
-            set +e
-            gradle $tugas --stacktrace --no-daemon 2>&1 | tee /tmp/build.log
-            kode=${PIPESTATUS[0]}
-            set -e
-            if [ "$kode" = "0" ]; then
+          sha256sum -c "$ASET_APK.sha256"
+          ls -l "$ASET_APK"
+
+      - name: Upload APK rilis sebagai artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Nusantara-${{ env.MODE_TANDA }}
+          path: |
+            ${{ env.ASET_APK }}
+            ${{ env.ASET_APK }}.sha256
+          if-no-files-found: error
+
+      - name: Terbitkan GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSI_APK"
+          echo "TAG_RILIS=$TAG" >> "$GITHUB_ENV"
+          if [ "$MODE_TANDA" = bersama ]; then
+            JUDUL="Nusantara $TAG"
+            CATATAN="APK Nusantara disusun dua tahap oleh penyusun Nusantara tanpa Gradle, Java, dan XML, ditandatangani kunci bersama PLA dan diverifikasi gerbang CI. Berkas sha256 terlampir untuk memeriksa unduhan."
+          else
+            JUDUL="Nusantara $TAG (uji, belum kunci bersama)"
+            CATATAN="APK UJI Nusantara disusun dua tahap oleh penyusun Nusantara tanpa Gradle, Java, dan XML, tetapi ditandatangani kunci uji/debug sementara karena secret kunci bersama PLA belum dipasang di repo ini. BELUM kunci bersama PLA, untuk uji coba saja, dan TIDAK masuk PLA Store. Tanda uji tidak bisa menimpa atau memperbarui pemasangan bertanda kunci bersama, dan sebaliknya; lepas dulu pemasangan lama bila berganti tanda. Sesudah secret kunci bersama dipasang, rilis berikutnya ditandatangani kunci bersama PLA dan diverifikasi sidik resminya. Berkas sha256 terlampir untuk memeriksa unduhan."
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Tag bentrok/rerun: hanya boleh menimpa bila tag
+            # menunjuk commit yang sama persis dengan yang
+            # dibangun dan diperiksa run ini.
+            SHA_TAG=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" \
+              --jq .object.sha)
+            if [ "$SHA_TAG" != "$GITHUB_SHA" ]; then
+              # Tag beranotasi menunjuk objek tag; kupas ke commit.
+              SHA_TAG=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$SHA_TAG" \
+                --jq .object.sha 2>/dev/null || echo "$SHA_TAG")
+            fi
+            if [ "$SHA_TAG" != "$GITHUB_SHA" ]; then
+              echo "tag $TAG sudah ada untuk commit $SHA_TAG, bukan $GITHUB_SHA; berhenti, jangan timpa rilis lain"
+              exit 1
+            fi
+            # Jangan pernah menurunkan rilis kunci bersama
+            # menjadi APK uji pada tag yang sama; sebaliknya
+            # aset -uji lama dibuang sesudah rilis kunci
+            # bersama naik, supaya tidak ada dua APK rancu.
+            ASET_LAMA=$(gh release view "$TAG" --json assets \
+              --jq '.assets[].name')
+            if [ "$MODE_TANDA" = uji ] && \
+               printf '%s\n' "$ASET_LAMA" | \
+               grep -qx "Nusantara-v$VERSI_APK.apk"; then
+              echo "tag $TAG sudah berisi APK kunci bersama; berhenti, jangan turunkan jadi APK uji"
+              exit 1
+            fi
+            gh release upload "$TAG" "$ASET_APK" \
+              "$ASET_APK.sha256" --clobber
+            if [ "$MODE_TANDA" = bersama ] && \
+               printf '%s\n' "$ASET_LAMA" | \
+               grep -qx "Nusantara-v$VERSI_APK-uji.apk"; then
+              gh release delete-asset "$TAG" \
+                "Nusantara-v$VERSI_APK-uji.apk" --yes
+              gh release delete-asset "$TAG" \
+                "Nusantara-v$VERSI_APK-uji.apk.sha256" --yes || true
+            fi
+            gh release edit "$TAG" --title "$JUDUL" \
+              --notes "$CATATAN"
+          else
+            gh release create "$TAG" "$ASET_APK" \
+              "$ASET_APK.sha256" --target "$GITHUB_SHA" \
+              --title "$JUDUL" --notes "$CATATAN"
+          fi
+
+      # Bukti unduh-ulang: aset terbit diunduh kembali dan
+      # hash wajib sama persis berkas lokal sebelum tautan
+      # langsung diumumkan. gh dipakai supaya verifikasi
+      # jalan apa pun visibilitas repo.
+      - name: Unduh ulang aset rilis dan cocokkan sha256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p unduh-ulang
+          BERHASIL=0
+          for coba in 1 2 3 4 5 6; do
+            if gh release download "$TAG_RILIS" \
+                 --pattern "$ASET_APK" \
+                 --pattern "$ASET_APK.sha256" \
+                 --dir unduh-ulang --clobber; then
+              BERHASIL=1
               break
             fi
-            if ! grep -qiE "429|too many requests|could not resolve|read timed out|connection reset|failed to download|failed to fetch|could not get|could not download|services aren" /tmp/build.log; then
-              echo "Build gagal bukan karena jaringan; baris galat pertama:"
-              grep -E "^e: |error:|FAILED|What went wrong" -A 3 /tmp/build.log | head -n 80 || true
-              galat=$(grep -m1 -E "^e: |error:" /tmp/build.log || true)
-              if [ -n "$galat" ]; then
-                echo "::error::$galat"
-              fi
-              for xml in app/build/test-results/testDebugUnitTest/*.xml; do
-                [ -f "$xml" ] || continue
-                grep -A2 "<failure" "$xml" | head -n 20 || true
-                gagal_uji=$(grep -m1 -oE 'message="[^"]+"' "$xml" || true)
-                if [ -n "$gagal_uji" ]; then
-                  echo "::error::Uji gagal: $gagal_uji"
-                fi
-              done
-              if [ -f app/build/reports/lint-results-debug.txt ]; then
-                grep -m5 -E "Error:" app/build/reports/lint-results-debug.txt || true
-                galat_lint=$(grep -m1 -E "Error:" app/build/reports/lint-results-debug.txt || true)
-                if [ -n "$galat_lint" ]; then
-                  echo "::error::Lint: $galat_lint"
-                fi
-              fi
-              tail -n 40 /tmp/build.log
-              exit 1
-            fi
-            if [ "$percobaan" = "6" ]; then
-              echo "Build gagal sesudah 6 percobaan" >&2
-              exit 1
-            fi
-            echo "Percobaan $percobaan gagal karena jaringan, menunggu 60 detik lalu mencoba lagi..."
-            sleep 60
+            echo "unduh ulang belum berhasil, percobaan $coba"
+            sleep 10
           done
-
-      - name: Siapkan aset APK dan periksa tanda tangan
-        env:
-          ANDROID_HOME: /usr/local/lib/android/sdk
-          MODE_TANDA_TANGAN: ${{ steps.tanda_tangan.outputs.mode }}
-        run: |
-          VERSI="0.4.$((GITHUB_RUN_NUMBER - 25))"
-          if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
-            SUMBER="app/build/outputs/apk/release/app-release.apk"
-            ASET="Nusantara-v$VERSI.apk"
-          else
-            SUMBER="app/build/outputs/apk/debug/app-debug.apk"
-            ASET="Nusantara-v$VERSI-uji.apk"
-          fi
-          test -s "$SUMBER"
-          cp "$SUMBER" "$ASET"
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$APKSIGNER" verify --print-certs "$ASET" > /tmp/sertifikat.txt
-          SIDIK=$(grep -i "SHA-256 digest" /tmp/sertifikat.txt | head -1 | awk '{print $NF}' | tr '[:lower:]' '[:upper:]')
-          echo "Mode tanda tangan: $MODE_TANDA_TANGAN"
-          echo "Sidik jari APK: $SIDIK"
-          if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
-            WAJIB="3CF4FFF173AF5E17D9F318F3B871E056227BA1CABA543FEF25E7A351E113C28F"
-            if [ "$SIDIK" != "$WAJIB" ]; then
-              echo "Sidik jari tidak cocok dengan kunci PLA resmi" >&2
-              exit 1
-            fi
-          fi
-          echo "ASET_APK=$ASET" >> "$GITHUB_ENV"
-          echo "VERSI_APK=$VERSI" >> "$GITHUB_ENV"
-          ls -l "$ASET"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: Nusantara
-          path: ${{ env.ASET_APK }}
-
-      # Bukti aturan tampilan Bos rasa: tangkapan layar hasil
-      # render dari uji tampilan, untuk diperiksa sebelum bilang
-      # selesai. Bila render tidak tersedia, langkah ini diam.
-      - name: Upload tangkapan layar hasil render
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: Tangkapan-Layar-Nusantara
-          path: app/build/tangkapan-layar/*.png
-          if-no-files-found: ignore
-
-      - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MODE_TANDA_TANGAN: ${{ steps.tanda_tangan.outputs.mode }}
-        run: |
-          TAG="v$VERSI_APK"
-          cp CATATAN-RILIS.md /tmp/catatan-rilis.md
-          {
-            echo
-            echo "## Keadaan tanda tangan"
-            echo
-            if [ "$MODE_TANDA_TANGAN" = "rilis" ]; then
-              echo "APK ini ditandatangani kunci bersama PLA dan sidik jarinya sudah diverifikasi workflow."
-            else
-              echo "APK ini bangunan uji bertanda tangan debug Android, belum bertanda tangan kunci bersama PLA, karena secret kunci bersama belum tersedia di repo baru ini."
-              echo
-              echo "Aplikasi uji ini belum dimasukkan ke katalog PLA Store."
-            fi
-          } >> /tmp/catatan-rilis.md
-          sha256sum "$ASET_APK" > "$ASET_APK.sha256"
-          # Tangkapan layar render ikut diterbitkan sebagai bukti
-          # tampilan yang bisa diperiksa langsung.
-          BUKTI=(app/build/tangkapan-layar/*.png)
-          if [ ! -e "${BUKTI[0]}" ]; then BUKTI=(); fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ASET_APK" "$ASET_APK.sha256" "${BUKTI[@]}" --clobber
-            gh release edit "$TAG" \
-              --title "Nusantara $TAG" \
-              --notes-file /tmp/catatan-rilis.md
-          else
-            gh release create "$TAG" "$ASET_APK" "$ASET_APK.sha256" "${BUKTI[@]}" \
-              --title "Nusantara $TAG" \
-              --notes-file /tmp/catatan-rilis.md
-          fi
-
-      # Salinan tangkapan layar di cabang bukti supaya bisa
-      # diperiksa langsung lewat API sesudah run hijau.
-      - name: Simpan tangkapan layar ke cabang bukti
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if ls app/build/tangkapan-layar/*.png >/dev/null 2>&1; then
-            rm -rf /tmp/bukti-nusantara
-            mkdir -p /tmp/bukti-nusantara
-            cp app/build/tangkapan-layar/*.png /tmp/bukti-nusantara/
-            cd /tmp/bukti-nusantara
-            git init -b bukti-tangkapan-layar >/dev/null
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add .
-            git commit -m "Bukti tangkapan layar render Nusantara" >/dev/null
-            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" bukti-tangkapan-layar
+          test "$BERHASIL" = 1
+          test -s "unduh-ulang/$ASET_APK"
+          (cd unduh-ulang && sha256sum -c "$ASET_APK.sha256")
+          cmp "$ASET_APK" "unduh-ulang/$ASET_APK"
+          UKURAN=$(stat -c %s "$ASET_APK")
+          TAUTAN="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG_RILIS/$ASET_APK"
+          echo "Unduh langsung: $TAUTAN ($UKURAN byte, sha256 cocok sesudah unduh ulang)"
+          echo "Unduh langsung: $TAUTAN" >> "$GITHUB_STEP_SUMMARY"
+          echo "Ukuran: $UKURAN byte. sha256 cocok sesudah unduh ulang." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$MODE_TANDA" = uji ]; then
+            echo "APK UJI bertanda kunci uji/debug, BELUM kunci bersama PLA, TIDAK masuk PLA Store." >> "$GITHUB_STEP_SUMMARY"
           fi

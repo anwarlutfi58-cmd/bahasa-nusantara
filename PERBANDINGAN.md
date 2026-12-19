@@ -70,6 +70,12 @@ Bagaimana Nusantara menyamai atau melampaui:
 - Kesalahan berbahasa Indonesia, menyebut baris dan perbaikan.
 - Jenis nilai diperiksa sebelum jalan sejak aturan 0.4, dengan
   nama jenis kata Indonesia dan kosong yang dinyatakan terang.
+- Data bernama sejak aturan 0.5 meniru record Java: isi
+  dinyatakan sekali dengan nama dan jenis, nilai tetap, sama
+  menurut isi, dibaca dengan kata punya tanpa titik. Kesalahan
+  terstruktur coba tangkap lempar menjadikannya nilai Kesalahan
+  berisi pesan dan baris, meniru try catch dan gagasan Rust
+  bahwa kesalahan adalah nilai, tanpa kurung kurawal.
 - Yang belum menyamai Java ditulis di peta jalan:
   pengelompokan data, penanganan kesalahan terstruktur,
   keserempakan, dan pustaka.
@@ -200,9 +206,10 @@ Bagaimana Nusantara menyamai atau melampaui:
 
 ## Keadaan Nusantara hari ini, jujur
 
-Sudah ada dan hijau di CI:
+Sudah ada di pohon calon lokal (belum hijau CI Actions
+pohon ini):
 
-- 39 kata kunci sintaks aturan 0.4, satu perintah satu baris,
+- 46 kata kunci sintaks aturan 0.9, satu perintah satu baris,
   penutup blok bernama termasuk selesai layar, pesan kesalahan
   Bahasa Indonesia.
 - Nilai angka, teks, benar salah, kosong, daftar, dan fungsi,
@@ -218,6 +225,10 @@ Sudah ada dan hijau di CI:
   saat data ditambah, centang dan pilihan dibaca penangan,
   dan satu program berpindah antar layar dengan tombol kembali
   HP menutup layar program dulu.
+- Data bernama dan kesalahan terstruktur tahap keempat aturan
+  0.5: bentuk menyatakan isi data dan jenisnya, punya membaca
+  isi, coba tangkap lempar menangani kesalahan sebagai nilai
+  Kesalahan, dan penghentian keamanan tidak bisa ditangkap.
 - Jenis nilai tahap ketiga aturan 0.4: berjenis menyatakan
   jenis nilai dan masukan fungsi, menghasilkan menyatakan jenis
   hasil fungsi, jenis disimpulkan dari nilai awal, kosong hanya
@@ -228,22 +239,57 @@ Sudah ada dan hijau di CI:
   kosong, label dobel, label beremoji, kata terbaca dua kali,
   tombol tanpa penangan, dan penangan yang belum dibuat
   ditolak dengan pesan Indonesia menyebut barisnya.
-- Uji otomatis lolos di CI, termasuk 17 program contoh, uji
-  mesin tampilan dan penolakannya, uji semantik TalkBack layar
-  hasil render, dan tangkapan layar hasil render yang diperiksa
-  sebelum rilis.
+- Pustaka aturan 0.7: 46 fungsi bawaan nama Indonesia untuk
+  angka, teks, daftar, fungsi tingkat tinggi ubahSetiap serta
+  saringIsi, dan menyimpan data di HP (simpanData, bacaData,
+  adaData, hapusData, kunciData) dengan format NSD1 milik
+  kita, meniru pustaka Kotlin, Java, dan Rust serta
+  penyimpanan kunci nilai DataStore; operasi daftar
+  menghasilkan daftar baru, jenisnya diperiksa sebelum jalan,
+  kesalahannya Bahasa Indonesia, data bekerja tanpa internet.
+- Jaringan aman aturan 0.9 ada di bahasa, belum hijau CI
+  dan badan aplikasi belum menyatakan izin internet:
+  ambilTeks hanya https port 443, alamat lokal dan nomor
+  IP mentah ditolak sebelum jaringan disentuh, alamat hasil
+  DNS diperiksa tidak pribadi lalu sambungan dipaku ke
+  alamat itu dengan SNI dan pemeriksaan sertifikat sistem,
+  pengalihan paling banyak tiga kali dan diperiksa ulang,
+  isi teks atau json dibatasi 262.144 huruf, tanpa pustaka
+  jaringan pihak lain. Program tanpa ambilTeks tetap penuh
+  tanpa internet.
+- Gambar dan animasi aturan 0.8: gambar memakai ikon garis
+  buatan sendiri dengan keterangan wajib satu kali atau kata
+  hiasan yang dilewati pembaca layar, dan setiap unsur boleh
+  diakhiri animasi memudar, geser, atau membesar sekali jalan
+  yang mati bila skala animasi sistem dimatikan pengguna.
+- Program contoh berjumlah 22 di badan aplikasi. Uji
+  perilaku, semantik TalkBack, dan tangkapan layar pohon
+  ini belum terbukti di CI Actions maupun HP Galaxy A06.
 - Keamanan jalan sejak awal: batas langkah, batas kedalaman
-  panggilan, batas waktu, tombol hentikan, tanpa izin
-  internet.
+  panggilan, batas waktu, tombol hentikan; izin internet
+  hanya dipakai saat program sendiri memanggil ambilTeks,
+  lalu lintas tanpa enkripsi tetap dilarang.
+- Penyusun langsung Nusantara: badan aplikasi dan
+  penyusunnya ditulis Bahasa Nusantara di pohon 20 berkas
+  tanpa Java, Kotlin, XML, dan Gradle. Kepala program
+  menyatakan nama, versi, paket, dan izin beralasan dalam
+  kata Indonesia; kata layar profesionalnya daftar butir,
+  bagian, info, keadaan, banner, kemajuan, ikon, bilah atas,
+  centang, pilih satu, dialog tanya, isian dua arah, dan
+  suara sistem berbahasa Indonesia, dengan label tepat satu
+  kali yang dijaga penyusun. Benih CI cermin Python
+  diselaraskan dengan penyusun itu dan menyusun badan
+  aplikasi lokal menjadi APK uji yang lulus pemeriksa APK.
 
 Belum ada, dan tidak diklaim ada:
 
-- Unsur tampilan lanjutan seperti gambar dan tanggal. Aplikasi
-  uji hari ini kerangkanya masih ditulis Kotlin; layar program
-  contohnya yang ditulis Nusantara.
-- Pengelompokan data bernama, penanganan kesalahan
-  terstruktur, keserempakan, dan pustaka besar.
-- Penyusun sendiri dan jalan di luar aplikasi uji.
+- Unsur tampilan lanjutan seperti tanggal dan peta.
+- Keserempakan dan pustaka besar.
+- Bukti terpasang dan terbaca rapi dengan TalkBack di HP
+  Galaxy A06, hijau di CI Actions sungguhan, dan tanda
+  tangan kunci bersama PLA. Selama bukti itu belum ada,
+  keadaan ini tidak disebut 100 persen dan belum
+  mengungguli bahasa lain untuk kebutuhan kita.
 
 ## Peta jalan tahap berikutnya
 
@@ -268,21 +314,29 @@ yang membuktikannya, dan Bos bisa mencobanya di HP.
    dinyatakan terang dengan atau kosong, dan kesalahan jenis
    ditolak sebelum jalan. Buktinya contoh Jenis nilai terjaga
    dan uji penolakan salah jenis di CI.
-4. Data bernama dan kesalahan terstruktur. Kelompok data
-   dengan nama isinya, dan blok coba tangani kesalahan dengan
-   penutup bernama. Bukti selesai: program contoh memakai
-   keduanya dan uji otomatisnya hijau.
-5. Pustaka dasar kita. Berkas, waktu, teks, angka, dan suara
-   dengan nama Indonesia, izin dinyatakan terang di awal
-   program dan ditolak bila tidak dinyatakan. Bukti selesai:
-   program contoh membaca dan menulis berkasnya sendiri.
-6. Penyusun ke Kotlin. Program Nusantara disusun menjadi
-   Kotlin lalu APK lewat rantai build yang sama, ditandatangani
-   kunci bersama, diedarkan lewat PLA Store. Bukti selesai:
-   satu aplikasi PLA kecil hasil susunan Nusantara hijau dan
-   terpasang di HP Bos.
-7. Mandiri penuh. Mesin bytecode dan penyusun milik sendiri,
-   editor yang membacakan struktur program, dan aplikasi PLA
+4. Data bernama dan kesalahan terstruktur. Selesai pada aturan
+   0.5: bentuk dengan isi berjenis, punya, dan coba tangkap
+   lempar dengan penutup selesai coba. Buktinya contoh Data
+   barang dan kesalahan dan uji otomatisnya di CI.
+5. Pustaka dasar kita. Bagian angka, teks, daftar, dan fungsi
+   tingkat tinggi selesai pada aturan 0.6 dengan 41 fungsi
+   bawaan. Bagian menyimpan data selesai pada aturan 0.7:
+   simpanData, bacaData, adaData, hapusData, kunciData dengan
+   format NSD1 milik kita di penyimpanan pribadi HP, bekerja
+   penuh tanpa internet, buktinya contoh Simpan catatan yang
+   nomor kunjungannya naik setiap dijalankan. Bagian waktu dan
+   suara menyusul dengan izin dinyatakan terang di awal
+   program dan ditolak bila tidak dinyatakan.
+6. Penyusun langsung Nusantara. Badan aplikasi dan
+   penyusunnya ditulis Bahasa Nusantara di pohon tanpa
+   Java, Kotlin, XML, dan Gradle; benih CI cermin Python
+   menyusunnya lokal menjadi APK uji yang lulus pemeriksa
+   APK. Bukti selesai penuh tahap ini masih menunggu:
+   hijau di CI Actions sungguhan, ditandatangani kunci
+   bersama, terpasang di HP Bos, dan terbaca rapi dengan
+   TalkBack tanpa label dobel.
+7. Mandiri penuh. Penyusun menyusun dirinya sendiri,
+   editor membacakan struktur program, dan aplikasi PLA
    dibangun dengan Nusantara sebagai bahasa utamanya. Bukti
    selesai: aplikasi PLA yang dipakai Bos sehari-hari lahir
    dari Nusantara, bukan lagi dari XML dan Java.
@@ -301,3 +355,9 @@ yang membuktikannya, dan Bos bisa mencobanya di HP.
   https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html
 - Keamanan kosong Kotlin, dokumentasi Kotlin:
   https://kotlinlang.org/docs/null-safety.html
+- Pembangkitan kode Kotlin, KotlinPoet Square:
+  https://square.github.io/kotlinpoet/code-control-flow/
+- Peta sumber, standar ECMA-426:
+  https://tc39.es/ecma426/
+- Pilihan penyusun Kotlin, dokumentasi Kotlin:
+  https://kotlinlang.org/docs/compiler-reference.html

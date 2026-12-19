@@ -1,0 +1,481 @@
+catatan Badan runtime Nusantara, persiapan lokal 2026-12-19.
+catatan Pengganti RuntimeNusantara.kt badan repo: pustaka
+catatan hasil empat puluh tujuh fungsi dan mesin keamanan
+catatan batas langkah waktu kedalaman yang tidak boleh
+catatan ditangkap coba. Fungsi murni berawalan rt mengikuti
+catatan pola jaringan-aman: hasil teks kosong berarti sah,
+catatan hasil berisi pesan galat Indonesia siap dibacakan,
+catatan angka satu berarti benar dan nol berarti salah.
+catatan Pintu tuan rumah ucapkan tanya simpan baca hapus
+catatan kunci data acak dan ambil teks tetap milik tuan
+catatan rumah; di sini keputusan dan pesan galatnya saja.
+catatan Dicerminkan runtime_cermin.py dan diuji
+catatan uji_runtime.py. Belum tersusun umum5, belum HP,
+catatan belum TalkBack, belum seratus persen ukuran Bos.
+nama aplikasi "Nusantara"
+versi aplikasi "0.8.0"
+paket aplikasi "id.pla.bahasa"
+kode versi aplikasi 10001
+sdk minimal aplikasi 24
+sdk target aplikasi 34
+layar LayarRuntimeBadan utama
+judul "Runtime"
+tulisan "Pustaka Dan Mesin Keamanan"
+tombol "Periksa Batas Mesin" ketika ditekan rtTombol
+status "Keadaan Runtime: "
+animasi hormati pengaturan
+selesai layar
+fungsi rtPangkat10 digit berjenis angka menghasilkan angka
+    buat hasil sama dengan 1
+    buat i sama dengan 0
+    ulangi selama i kurang dari digit
+        ubah hasil sama dengan hasil kali 10
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi rtLantai nilai berjenis angka menghasilkan angka
+    jika nilai kurang dari 0 dan bukan (sisaBagi nilai 1 sama dengan 0)
+        kembali nilai kurang sisaBagi nilai 1 kurang 1
+    selesai jika
+    kembali nilai kurang sisaBagi nilai 1
+selesai fungsi
+fungsi rtJalan menghasilkan teks
+    kembali "batas langkah " tambah rtBatasLangkah tambah " waktu " tambah rtBatasWaktuMs tambah " kedalaman " tambah rtBatasKedalaman
+selesai fungsi
+fungsi rtBatasLangkah menghasilkan angka
+    kembali 200000
+selesai fungsi
+fungsi rtBatasWaktuMs menghasilkan angka
+    kembali 15000
+selesai fungsi
+fungsi rtBatasKedalaman menghasilkan angka
+    kembali 200
+selesai fungsi
+fungsi rtBatasUlangiTeks menghasilkan angka
+    kembali 1000
+selesai fungsi
+fungsi rtBatasHasilUlangi menghasilkan angka
+    kembali 100000
+selesai fungsi
+fungsi rtBatasDigitBulatkan menghasilkan angka
+    kembali 6
+selesai fungsi
+fungsi rtGalatLangkah langkah berjenis angka dibatalkan berjenis angka menghasilkan teks
+    jika dibatalkan sama dengan 1
+        kembali "Program dihentikan"
+    selesai jika
+    jika langkah lebih dari rtBatasLangkah
+        kembali "Program berjalan terlalu lama dan dihentikan demi keamanan. Periksa pengulangan yang tidak pernah berhenti, lalu jalankan lagi."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi rtGalatWaktu langkah berjenis angka berlaluMs berjenis angka menghasilkan teks
+    jika sisaBagi langkah 1000 sama dengan 0 dan berlaluMs lebih dari rtBatasWaktuMs
+        kembali "Program melewati batas waktu dan dihentikan. Periksa pengulangan yang terlalu panjang, lalu jalankan lagi."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi rtGalatKedalaman kedalaman berjenis angka nama berjenis teks menghasilkan teks
+    jika kedalaman kurang dari rtBatasKedalaman
+        kembali ""
+    selesai jika
+    kembali "Fungsi memanggil dirinya terlalu dalam. Periksa syarat berhenti pada fungsi " tambah nama tambah "."
+selesai fungsi
+fungsi rtBolehDitangkap kodeGalat berjenis angka menghasilkan angka
+    catatan Kode satu langkah dua waktu tiga kedalaman
+    catatan empat dibatalkan: keamanan, tidak tertangkap.
+    jika kodeGalat lebih dari 0 dan kodeGalat kurang dari 5
+        kembali 0
+    selesai jika
+    kembali 1
+selesai fungsi
+fungsi rtGalatMasukanKurang jumlah berjenis angka nomor berjenis angka nama berjenis teks menghasilkan teks
+    jika nomor kurang dari jumlah
+        kembali ""
+    selesai jika
+    kembali "Fungsi " tambah nama tambah " kekurangan masukan. Periksa jumlah nilai sesudah nama " tambah nama tambah "."
+selesai fungsi
+fungsi rtGalatNomorIsi nomor berjenis angka bolehNol berjenis angka menghasilkan teks
+    buat bawah sama dengan 1
+    jika bolehNol sama dengan 1
+        ubah bawah sama dengan 0
+    selesai jika
+    jika nomor sama dengan rtLantai nomor dan nomor lebih dari bawah kurang 1 dan nomor kurang dari 2147483648
+        kembali ""
+    selesai jika
+    jika bolehNol sama dengan 1
+        kembali "Nomor isi harus angka bulat nol atau lebih. Nomor isi daftar dimulai dari 1."
+    selesai jika
+    kembali "Nomor isi harus angka bulat 1 atau lebih. Nomor isi daftar dimulai dari 1."
+selesai fungsi
+fungsi rtGalatNomorMelewati nomor berjenis angka jumlah berjenis angka menghasilkan teks
+    jika nomor kurang dari jumlah tambah 1
+        kembali ""
+    selesai jika
+    kembali "Nomor " tambah nomor tambah " melewati isi yang hanya ada " tambah jumlah tambah ". Pakai nomor 1 sampai " tambah jumlah tambah "."
+selesai fungsi
+fungsi rtGalatWajibAngka jenisNilai berjenis teks tempat berjenis teks menghasilkan teks
+    jika jenisNilai sama dengan "angka"
+        kembali ""
+    selesai jika
+    kembali tempat tambah " harus angka, tetapi isinya " tambah jenisNilai tambah ". Ubah nilai itu menjadi angka dengan fungsi angka bila berasal dari jawaban tanya."
+selesai fungsi
+fungsi rtGalatWajibTeks jenisNilai berjenis teks tempat berjenis teks menghasilkan teks
+    jika jenisNilai sama dengan "teks"
+        kembali ""
+    selesai jika
+    kembali tempat tambah " harus teks, tetapi isinya " tambah jenisNilai tambah ". Bungkus teks dengan tanda kutip atau ubah nilai dengan fungsi teks."
+selesai fungsi
+fungsi rtGalatWajibBenarSalah jenisNilai berjenis teks tempat berjenis teks menghasilkan teks
+    jika jenisNilai sama dengan "benar salah"
+        kembali ""
+    selesai jika
+    kembali tempat tambah " harus benar atau salah, tetapi isinya " tambah jenisNilai tambah ". Pakai perbandingan seperti nilai lebih dari 0, sama dengan, atau kurang dari."
+selesai fungsi
+fungsi rtGalatWajibDaftar jenisNilai berjenis teks tempat berjenis teks menghasilkan teks
+    jika jenisNilai sama dengan "daftar"
+        kembali ""
+    selesai jika
+    kembali tempat tambah " harus daftar, tetapi isinya " tambah jenisNilai tambah ". Buat daftar dengan kata daftar."
+selesai fungsi
+fungsi rtGalatTambah jenisKiri berjenis teks jenisKanan berjenis teks menghasilkan teks
+    jika jenisKiri sama dengan "angka" dan jenisKanan sama dengan "angka"
+        kembali ""
+    selesai jika
+    jika jenisKiri sama dengan "teks" atau jenisKanan sama dengan "teks"
+        kembali ""
+    selesai jika
+    jika jenisKiri sama dengan "daftar" dan jenisKanan sama dengan "daftar"
+        kembali ""
+    selesai jika
+    kembali "Tambah hanya untuk dua angka, teks, atau dua daftar. Nilai kiri " tambah jenisKiri tambah ", nilai kanan " tambah jenisKanan tambah ". Ubah salah satu nilai menjadi angka atau teks lebih dulu."
+selesai fungsi
+fungsi rtGalatBagi pembagi berjenis angka menghasilkan teks
+    jika bukan (pembagi sama dengan 0)
+        kembali ""
+    selesai jika
+    kembali "Pembagian dengan nol tidak bisa dilakukan. Periksa nilai sesudah kata bagi, jangan sampai nol."
+selesai fungsi
+fungsi rtGalatBanding jenisKiri berjenis teks jenisKanan berjenis teks menghasilkan teks
+    jika jenisKiri sama dengan "angka" dan jenisKanan sama dengan "angka"
+        kembali ""
+    selesai jika
+    jika jenisKiri sama dengan "teks" dan jenisKanan sama dengan "teks"
+        kembali ""
+    selesai jika
+    kembali "Perbandingan hanya untuk dua angka atau dua teks. Nilai kiri " tambah jenisKiri tambah ", nilai kanan " tambah jenisKanan tambah ". Samakan jenis kedua nilai sebelum dibandingkan."
+selesai fungsi
+fungsi rtGalatPunya jenisNilai berjenis teks namaIsi berjenis teks menghasilkan teks
+    kembali "Nilai berjenis " tambah jenisNilai tambah " tidak punya isi bernama " tambah namaIsi tambah ". Kata punya hanya untuk data bernama."
+selesai fungsi
+fungsi rtGalatIsiBentuk namaBentuk berjenis teks namaIsi berjenis teks daftarIsi berjenis teks menghasilkan teks
+    kembali "Bentuk " tambah namaBentuk tambah " tidak punya isi " tambah namaIsi tambah ". Isi " tambah namaBentuk tambah ": " tambah daftarIsi tambah ". Periksa ejaan nama isinya."
+selesai fungsi
+fungsi rtGalatLempar jenisNilai berjenis teks menghasilkan teks
+    kembali "Lempar hanya untuk pesan teks atau nilai Kesalahan, tetapi diberi " tambah jenisNilai tambah ". Tulis lempar lalu pesan dalam tanda kutip."
+selesai fungsi
+fungsi rtGalatBelumDibuat nama berjenis teks menghasilkan teks
+    kembali "Nama " tambah nama tambah " belum dibuat. Buat dulu dengan buat " tambah nama tambah " sama dengan lalu nilainya."
+selesai fungsi
+fungsi rtGalatTerimaKosong jenisNilai berjenis teks bolehKosong berjenis angka menghasilkan teks
+    jika bolehKosong sama dengan 1 atau jenisNilai sama dengan "kosong" atau jenisNilai sama dengan "apa saja"
+        kembali ""
+    selesai jika
+    kembali "Isi data tidak boleh kosong. Beri nilai berjenis " tambah jenisNilai tambah "."
+selesai fungsi
+fungsi rtGalatTerimaBentuk namaBentuk berjenis teks jenisNilai berjenis teks menghasilkan teks
+    kembali "Isi data harus berjenis " tambah namaBentuk tambah ", tetapi isinya " tambah jenisNilai tambah "."
+selesai fungsi
+fungsi rtGalatPanggil nama berjenis teks jenisNilai berjenis teks menghasilkan teks
+    kembali nama tambah " adalah " tambah jenisNilai tambah ", bukan fungsi. Hapus masukan sesudah " tambah nama tambah ", atau panggil fungsi yang benar."
+selesai fungsi
+fungsi rtGalatSaring jenisNilai berjenis teks menghasilkan teks
+    kembali "Fungsi penyaring saringIsi harus menghasilkan benar atau salah, bukan " tambah jenisNilai tambah ". Buat fungsi penyaring yang kembali benar untuk isi yang dipertahankan."
+selesai fungsi
+fungsi rtGalatPanjang jenisNilai berjenis teks menghasilkan teks
+    jika jenisNilai sama dengan "teks" atau jenisNilai sama dengan "daftar"
+        kembali ""
+    selesai jika
+    kembali "Panjang hanya untuk teks atau daftar, bukan " tambah jenisNilai tambah ". Beri teks atau daftar kepada panjang."
+selesai fungsi
+fungsi rtGalatAmbil jenisNilai berjenis teks menghasilkan teks
+    jika jenisNilai sama dengan "daftar" atau jenisNilai sama dengan "teks"
+        kembali ""
+    selesai jika
+    kembali "Ambil hanya untuk daftar atau teks, bukan " tambah jenisNilai tambah ". Beri daftar atau teks, lalu nomor isinya mulai dari 1."
+selesai fungsi
+fungsi rtGalatSisaBagi pembagi berjenis angka menghasilkan teks
+    jika bukan (pembagi sama dengan 0)
+        kembali ""
+    selesai jika
+    kembali "Sisa bagi dengan nol tidak bisa dilakukan. Masukan kedua sisaBagi jangan sampai nol."
+selesai fungsi
+fungsi rtSisaBagi nilai berjenis angka pembagi berjenis angka menghasilkan angka
+    kembali sisaBagi nilai pembagi
+selesai fungsi
+fungsi rtGalatAcak minimum berjenis angka maksimum berjenis angka menghasilkan teks
+    jika maksimum kurang dari minimum
+        kembali "Batas atas acak lebih kecil dari batas bawahnya. Tulis acak lalu batas bawah dan batas atas, misalnya acak 1 10."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi rtGalatBulatkan digit berjenis angka menghasilkan teks
+    jika digit kurang dari rtBatasDigitBulatkan tambah 1
+        kembali ""
+    selesai jika
+    kembali "Digit bulatkan paling banyak 6. Pakai digit 0 sampai 6."
+selesai fungsi
+fungsi rtBulatkan nilai berjenis angka digit berjenis angka menghasilkan angka
+    buat pengali sama dengan rtPangkat10 digit
+    buat berskala sama dengan nilai kali pengali
+    buat bawah sama dengan rtLantai berskala
+    buat pecahan sama dengan berskala kurang bawah
+    jika pecahan kali 2 kurang dari 1
+        kembali bawah bagi pengali
+    selesai jika
+    jika pecahan kali 2 lebih dari 1
+        kembali (bawah tambah 1) bagi pengali
+    selesai jika
+    jika sisaBagi bawah 2 sama dengan 0
+        kembali bawah bagi pengali
+    selesai jika
+    kembali (bawah tambah 1) bagi pengali
+selesai fungsi
+fungsi rtGalatAkar nilai berjenis angka menghasilkan teks
+    jika nilai kurang dari 0
+        kembali "Akar angka negatif tidak bisa dihitung. Beri angka nol atau positif kepada akar."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi rtMutlak nilai berjenis angka menghasilkan angka
+    jika nilai kurang dari 0
+        kembali 0 kurang nilai
+    selesai jika
+    kembali nilai
+selesai fungsi
+fungsi rtTerkecil kiri berjenis angka kanan berjenis angka menghasilkan angka
+    jika kiri kurang dari kanan
+        kembali kiri
+    selesai jika
+    kembali kanan
+selesai fungsi
+fungsi rtTerbesar kiri berjenis angka kanan berjenis angka menghasilkan angka
+    jika kiri lebih dari kanan
+        kembali kiri
+    selesai jika
+    kembali kanan
+selesai fungsi
+fungsi rtGalatBatasi bawah berjenis angka atas berjenis angka menghasilkan teks
+    jika bawah lebih dari atas
+        kembali "Batas bawah batasi lebih besar dari batas atasnya. Tulis batasi lalu nilai, batas bawah, dan batas atas."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi rtBatasi nilai berjenis angka bawah berjenis angka atas berjenis angka menghasilkan angka
+    kembali rtTerkecil (rtTerbesar nilai bawah) atas
+selesai fungsi
+fungsi rtGalatGantiTeks potonganLama berjenis teks menghasilkan teks
+    jika panjang potonganLama lebih dari 0
+        kembali ""
+    selesai jika
+    kembali "Potongan lama gantiTeks tidak boleh kosong. Isi potongan lama dengan teks yang mau diganti."
+selesai fungsi
+fungsi rtGalatPotongTeks awal berjenis angka akhir berjenis angka jumlah berjenis angka menghasilkan teks
+    jika awal lebih dari akhir
+        kembali "Nomor awal potongTeks lebih besar dari nomor akhirnya. Nomor huruf dimulai dari 1 dan nomor akhir ikut diambil."
+    selesai jika
+    kembali rtGalatNomorMelewati akhir jumlah
+selesai fungsi
+fungsi rtGalatPisahTeks pemisah berjenis teks menghasilkan teks
+    jika panjang pemisah lebih dari 0
+        kembali ""
+    selesai jika
+    kembali "Pemisah pisahTeks tidak boleh kosong. Isi pemisah, misalnya pisahTeks nama koma spasi."
+selesai fungsi
+fungsi rtGalatUlangiTeks panjangTeks berjenis angka jumlah berjenis angka menghasilkan teks
+    jika jumlah lebih dari rtBatasUlangiTeks atau panjangTeks kali jumlah lebih dari rtBatasHasilUlangi
+        kembali "Hasil ulangiTeks terlalu panjang. Ulangi paling banyak 1000 kali dan hasil paling panjang 100000 huruf."
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi rtGalatRataRata jumlah berjenis angka menghasilkan teks
+    jika jumlah lebih dari 0
+        kembali ""
+    selesai jika
+    kembali "Rata-rata daftar kosong tidak bisa dihitung. Isi daftarnya dulu, atau periksa panjang daftar."
+selesai fungsi
+fungsi rtGalatUrutkan semuaAngka berjenis angka semuaTeks berjenis angka menghasilkan teks
+    jika semuaAngka sama dengan 1 atau semuaTeks sama dengan 1
+        kembali ""
+    selesai jika
+    kembali "Urutkan hanya untuk daftar angka semua atau daftar teks semua. Samakan jenis isi daftar sebelum diurutkan."
+selesai fungsi
+fungsi rtTotalAngka daftarNilai berjenis daftar angka menghasilkan angka
+    buat total sama dengan 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarNilai tambah 1
+        ubah total sama dengan total tambah (ambil daftarNilai i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali total
+selesai fungsi
+fungsi rtRataAngka daftarNilai berjenis daftar angka menghasilkan angka
+    kembali rtTotalAngka daftarNilai bagi panjang daftarNilai
+selesai fungsi
+fungsi rtUrutAngka daftarNilai berjenis daftar angka menghasilkan daftar angka
+    buat hasil berjenis daftar angka sama dengan daftar
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarNilai tambah 1
+        tambahKe hasil (ambil daftarNilai i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    ubah i sama dengan 1
+    ulangi selama i kurang dari panjang hasil
+        buat j sama dengan 1
+        ulangi selama j kurang dari panjang hasil kurang i tambah 1
+            jika ambil hasil j lebih dari ambil hasil (j tambah 1)
+                buat tukar sama dengan ambil hasil j
+                ubahIsi hasil j (ambil hasil (j tambah 1))
+                ubahIsi hasil (j tambah 1) tukar
+            selesai jika
+            ubah j sama dengan j tambah 1
+        selesai ulangi
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi rtBalikAngka daftarNilai berjenis daftar angka menghasilkan daftar angka
+    buat hasil berjenis daftar angka sama dengan daftar
+    buat i sama dengan panjang daftarNilai
+    ulangi selama i lebih dari 0
+        tambahKe hasil (ambil daftarNilai i)
+        ubah i sama dengan i kurang 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi rtBerisiAngka daftarNilai berjenis daftar angka dicari berjenis angka menghasilkan angka
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarNilai tambah 1
+        jika ambil daftarNilai i sama dengan dicari
+            kembali 1
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 0
+selesai fungsi
+fungsi rtCariAngka daftarNilai berjenis daftar angka dicari berjenis angka menghasilkan angka
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarNilai tambah 1
+        jika ambil daftarNilai i sama dengan dicari
+            kembali i
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 0
+selesai fungsi
+fungsi rtAmbilAwalAngka daftarNilai berjenis daftar angka jumlah berjenis angka menghasilkan daftar angka
+    buat hasil berjenis daftar angka sama dengan daftar
+    buat batas sama dengan rtTerkecil jumlah (panjang daftarNilai)
+    buat i sama dengan 1
+    ulangi selama i kurang dari batas tambah 1
+        tambahKe hasil (ambil daftarNilai i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi rtLewatiAwalAngka daftarNilai berjenis daftar angka jumlah berjenis angka menghasilkan daftar angka
+    buat hasil berjenis daftar angka sama dengan daftar
+    buat i sama dengan jumlah tambah 1
+    ulangi selama i kurang dari panjang daftarNilai tambah 1
+        tambahKe hasil (ambil daftarNilai i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi rtGabungTeks daftarNilai berjenis daftar teks pemisah berjenis teks menghasilkan teks
+    buat hasil sama dengan ""
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang daftarNilai tambah 1
+        jika i lebih dari 1
+            ubah hasil sama dengan hasil tambah pemisah
+        selesai jika
+        ubah hasil sama dengan hasil tambah (ambil daftarNilai i)
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi rtKunciSah kunci berjenis teks menghasilkan angka
+    jika panjang kunci kurang dari 1 atau panjang kunci lebih dari 64
+        kembali 0
+    selesai jika
+    buat b sama dengan teksByte kunci
+    jika ambilByte b 1 sama dengan 32 atau ambilByte b (panjang b) sama dengan 32
+        kembali 0
+    selesai jika
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang b tambah 1
+        buat c sama dengan ambilByte b i
+        buat sah sama dengan 0
+        jika c lebih dari 47 dan c kurang dari 58
+            ubah sah sama dengan 1
+        selesai jika
+        jika c lebih dari 64 dan c kurang dari 91
+            ubah sah sama dengan 1
+        selesai jika
+        jika c lebih dari 96 dan c kurang dari 123
+            ubah sah sama dengan 1
+        selesai jika
+        jika c sama dengan 32 atau c sama dengan 45 atau c sama dengan 95 atau c sama dengan 46
+            ubah sah sama dengan 1
+        selesai jika
+        jika sah sama dengan 0
+            kembali 0
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 1
+selesai fungsi
+fungsi rtGalatKunci kunci berjenis teks menghasilkan teks
+    jika rtKunciSah kunci sama dengan 1
+        kembali ""
+    selesai jika
+    kembali "Kunci data " tambah kunci tambah " tidak sah. Kunci cukup 1 sampai 64 huruf, angka, spasi, strip, titik, atau garis bawah, misalnya catatan belanja."
+selesai fungsi
+fungsi rtGalatAwalanKunci awalan berjenis teks menghasilkan teks
+    jika panjang awalan sama dengan 0
+        kembali ""
+    selesai jika
+    jika panjang awalan kurang dari 65 dan rtKunciSah awalan sama dengan 1
+        kembali ""
+    selesai jika
+    kembali "Awalan kunciData tidak sah. Pakai awalan kosong untuk semua kunci, atau awalan huruf dan angka paling panjang 64 huruf."
+selesai fungsi
+fungsi rtGalatUcapkan menghasilkan teks
+    kembali "Suara keluaran tidak bisa dimainkan. Periksa mesin teks ke suara di HP, lalu jalankan lagi."
+selesai fungsi
+fungsi rtGalatTanya menghasilkan teks
+    kembali "Jawaban pertanyaan tidak diterima. Jalankan lagi dan isi jawabannya, atau batalkan program."
+selesai fungsi
+fungsi rtGalatPenyimpanan menghasilkan teks
+    kembali "Penyimpanan data di HP tidak bisa dipakai. Jalankan program lagi. Bila tetap gagal, periksa ruang penyimpanan HP."
+selesai fungsi
+fungsi rtGalatTidakTersimpan kunci berjenis teks menghasilkan teks
+    kembali "Data " tambah kunci tambah " tidak tersimpan di HP. Periksa ruang penyimpanan HP, lalu jalankan lagi."
+selesai fungsi
+fungsi rtGalatAcakTuan menghasilkan teks
+    kembali "Angka acak tidak bisa dibuat. Jalankan program lagi."
+selesai fungsi
+fungsi rtGalatAmbilTeks menghasilkan teks
+    kembali "Pengambilan teks dari jaringan gagal. Periksa sambungan internet HP dan alamatnya, lalu jalankan lagi."
+selesai fungsi
+fungsi rtGalatTeksTerlaluBesar batas berjenis angka menghasilkan teks
+    kembali "Teks yang diambil terlalu besar, lebih dari " tambah batas tambah " huruf. Pakai alamat teks yang lebih kecil, lalu jalankan lagi."
+selesai fungsi
+fungsi rtTombol kini berjenis angka menghasilkan angka
+    buat ringkas sama dengan rtJalan
+    jika panjang ringkas lebih dari 0
+        kembali kini tambah 1
+    selesai jika
+    kembali kini
+selesai fungsi

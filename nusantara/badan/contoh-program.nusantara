@@ -1,0 +1,3105 @@
+catatan Potongan badan aplikasi Nusantara tahap 55:
+catatan dua puluh dua contoh program editor tahap 39
+catatan ditulis ulang ke format umum lima tanpa variabel
+catatan global dan tanpa layar format lama. Isinya persis
+catatan sumber lama: judul, keterangan, kode per baris,
+catatan keluaran diharapkan, masukan uji, acak uji dengan
+catatan kurang satu bila tidak ada, dan ada layar, urutan
+catatan sama dan contoh terakhir tetap yang lama. Data
+catatan diakses per nomor lewat fungsi murni berkelompok
+catatan paling banyak dua belas isi per fungsi daun,
+catatan mengikuti pola badan kata kunci tahap 53, supaya
+catatan tidak ada daftar global yang harus dimuat dulu.
+catatan Tanda kutip di dalam baris kode dibangun dari
+catatan byte tiga puluh empat lewat kutipContoh karena
+catatan teks tetap belum bisa menulis tanda kutip di
+catatan dalamnya. Setiap label layar tampil tepat satu
+catatan kali mengikuti aturan Bos. Ini potongan data
+catatan contoh saja, bukan editor tampilan utuh, belum
+catatan menggantikan badan repo Kotlin Java XML, folder
+catatan java dan xml repo belum hilang, belum dipasang
+catatan di HP, dan belum TalkBack sungguhan.
+fungsi kutipContoh menghasilkan teks
+    buat b sama dengan buatByte 1
+    ubahByte b 1 34
+    kembali byteTeks b
+selesai fungsi
+fungsi judulContohKeA nomor berjenis angka menghasilkan teks
+    jika nomor sama dengan 1
+        kembali "Hitung belanja"
+    selesai jika
+    jika nomor sama dengan 2
+        kembali "Uang kembalian"
+    selesai jika
+    jika nomor sama dengan 3
+        kembali "Pengingat minum"
+    selesai jika
+    jika nomor sama dengan 4
+        kembali "Tebak angka"
+    selesai jika
+    jika nomor sama dengan 5
+        kembali "Daftar belanja"
+    selesai jika
+    jika nomor sama dengan 6
+        kembali "Tabungan harian"
+    selesai jika
+    jika nomor sama dengan 7
+        kembali "Nilai rata-rata"
+    selesai jika
+    jika nomor sama dengan 8
+        kembali "Diskon toko"
+    selesai jika
+    jika nomor sama dengan 9
+        kembali "Antrean loket"
+    selesai jika
+    jika nomor sama dengan 10
+        kembali "Kata sambutan"
+    selesai jika
+    jika nomor sama dengan 11
+        kembali "Menu warung"
+    selesai jika
+    jika nomor sama dengan 12
+        kembali "Nilai tertinggi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi judulContohKeB nomor berjenis angka menghasilkan teks
+    jika nomor sama dengan 13
+        kembali "Warung Nusantara"
+    selesai jika
+    jika nomor sama dengan 14
+        kembali "Layar PLA sederhana"
+    selesai jika
+    jika nomor sama dengan 15
+        kembali "Belanja dinamis"
+    selesai jika
+    jika nomor sama dengan 16
+        kembali "Pengaturan dua layar"
+    selesai jika
+    jika nomor sama dengan 17
+        kembali "Jenis nilai terjaga"
+    selesai jika
+    jika nomor sama dengan 18
+        kembali "Data barang dan kesalahan"
+    selesai jika
+    jika nomor sama dengan 19
+        kembali "Olah daftar harga"
+    selesai jika
+    jika nomor sama dengan 20
+        kembali "Simpan catatan"
+    selesai jika
+    jika nomor sama dengan 21
+        kembali "Gambar dan animasi"
+    selesai jika
+    jika nomor sama dengan 22
+        kembali "Teka Teki Cerdas"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi judulContohKe nomor berjenis angka menghasilkan teks
+    jika nomor kurang dari 13
+        kembali judulContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali judulContohKeB nomor
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keteranganContohKeA nomor berjenis angka menghasilkan teks
+    jika nomor sama dengan 1
+        kembali "Harga, ongkir, dan total"
+    selesai jika
+    jika nomor sama dengan 2
+        kembali "Bayar dan kembaliannya"
+    selesai jika
+    jika nomor sama dengan 3
+        kembali "Daftar waktu dan pesan"
+    selesai jika
+    jika nomor sama dengan 4
+        kembali "Tanya sampai benar"
+    selesai jika
+    jika nomor sama dengan 5
+        kembali "Tambah dan baca isi daftar"
+    selesai jika
+    jika nomor sama dengan 6
+        kembali "Menabung tujuh hari"
+    selesai jika
+    jika nomor sama dengan 7
+        kembali "Jumlah dan hasil belajar"
+    selesai jika
+    jika nomor sama dengan 8
+        kembali "Potongan harga belanja"
+    selesai jika
+    jika nomor sama dengan 9
+        kembali "Nomor antrean berjalan"
+    selesai jika
+    jika nomor sama dengan 10
+        kembali "Tanya nama lalu menyapa"
+    selesai jika
+    jika nomor sama dengan 11
+        kembali "Daftar menu bernomor"
+    selesai jika
+    jika nomor sama dengan 12
+        kembali "Mencari nilai paling besar"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keteranganContohKeB nomor berjenis angka menghasilkan teks
+    jika nomor sama dengan 13
+        kembali "Layar menu bisa diketuk"
+    selesai jika
+    jika nomor sama dengan 14
+        kembali "Layar PLA ditulis Nusantara"
+    selesai jika
+    jika nomor sama dengan 15
+        kembali "Daftar menu lahir dari data"
+    selesai jika
+    jika nomor sama dengan 16
+        kembali "Centang, pilihan, pindah layar"
+    selesai jika
+    jika nomor sama dengan 17
+        kembali "Berjenis dan menghasilkan"
+    selesai jika
+    jika nomor sama dengan 18
+        kembali "Bentuk, punya, coba, tangkap, lempar"
+    selesai jika
+    jika nomor sama dengan 19
+        kembali "Daftar diolah fungsi dan pengulangan"
+    selesai jika
+    jika nomor sama dengan 20
+        kembali "Data diingat di HP tanpa internet"
+    selesai jika
+    jika nomor sama dengan 21
+        kembali "Ikon buatan sendiri dan gerakan halus"
+    selesai jika
+    jika nomor sama dengan 22
+        kembali "Aplikasi kuis siap main"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keteranganContohKe nomor berjenis angka menghasilkan teks
+    jika nomor kurang dari 13
+        kembali keteranganContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali keteranganContohKeB nomor
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi acakContohKeA nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 1
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 2
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 3
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 4
+        kembali 7
+    selesai jika
+    jika nomor sama dengan 5
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 6
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 7
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 8
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 9
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 10
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 11
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 12
+        kembali (0 kurang 1)
+    selesai jika
+    kembali (0 kurang 1)
+selesai fungsi
+fungsi acakContohKeB nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 13
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 14
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 15
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 16
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 17
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 18
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 19
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 20
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 21
+        kembali (0 kurang 1)
+    selesai jika
+    jika nomor sama dengan 22
+        kembali (0 kurang 1)
+    selesai jika
+    kembali (0 kurang 1)
+selesai fungsi
+fungsi acakContohKe nomor berjenis angka menghasilkan angka
+    jika nomor kurang dari 13
+        kembali acakContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali acakContohKeB nomor
+    selesai jika
+    kembali (0 kurang 1)
+selesai fungsi
+fungsi adaLayarContohKeA nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 1
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 2
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 3
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 4
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 5
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 6
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 7
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 8
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 9
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 10
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 11
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 12
+        kembali 0
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi adaLayarContohKeB nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 13
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 14
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 15
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 16
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 17
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 18
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 19
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 20
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 21
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 22
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi adaLayarContohKe nomor berjenis angka menghasilkan angka
+    jika nomor kurang dari 13
+        kembali adaLayarContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali adaLayarContohKeB nomor
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahKodeContohKeA nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 1
+        kembali 8
+    selesai jika
+    jika nomor sama dengan 2
+        kembali 14
+    selesai jika
+    jika nomor sama dengan 3
+        kembali 5
+    selesai jika
+    jika nomor sama dengan 4
+        kembali 14
+    selesai jika
+    jika nomor sama dengan 5
+        kembali 6
+    selesai jika
+    jika nomor sama dengan 6
+        kembali 7
+    selesai jika
+    jika nomor sama dengan 7
+        kembali 12
+    selesai jika
+    jika nomor sama dengan 8
+        kembali 8
+    selesai jika
+    jika nomor sama dengan 9
+        kembali 6
+    selesai jika
+    jika nomor sama dengan 10
+        kembali 5
+    selesai jika
+    jika nomor sama dengan 11
+        kembali 7
+    selesai jika
+    jika nomor sama dengan 12
+        kembali 8
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahKodeContohKeB nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 13
+        kembali 30
+    selesai jika
+    jika nomor sama dengan 14
+        kembali 19
+    selesai jika
+    jika nomor sama dengan 15
+        kembali 24
+    selesai jika
+    jika nomor sama dengan 16
+        kembali 32
+    selesai jika
+    jika nomor sama dengan 17
+        kembali 14
+    selesai jika
+    jika nomor sama dengan 18
+        kembali 21
+    selesai jika
+    jika nomor sama dengan 19
+        kembali 29
+    selesai jika
+    jika nomor sama dengan 20
+        kembali 11
+    selesai jika
+    jika nomor sama dengan 21
+        kembali 22
+    selesai jika
+    jika nomor sama dengan 22
+        kembali 208
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahKodeContohKe nomor berjenis angka menghasilkan angka
+    jika nomor kurang dari 13
+        kembali jumlahKodeContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali jumlahKodeContohKeB nomor
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahKeluaranContohKeA nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 1
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 2
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 3
+        kembali 5
+    selesai jika
+    jika nomor sama dengan 4
+        kembali 3
+    selesai jika
+    jika nomor sama dengan 5
+        kembali 5
+    selesai jika
+    jika nomor sama dengan 6
+        kembali 7
+    selesai jika
+    jika nomor sama dengan 7
+        kembali 2
+    selesai jika
+    jika nomor sama dengan 8
+        kembali 2
+    selesai jika
+    jika nomor sama dengan 9
+        kembali 6
+    selesai jika
+    jika nomor sama dengan 10
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 11
+        kembali 4
+    selesai jika
+    jika nomor sama dengan 12
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahKeluaranContohKeB nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 13
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 14
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 15
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 16
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 17
+        kembali 3
+    selesai jika
+    jika nomor sama dengan 18
+        kembali 2
+    selesai jika
+    jika nomor sama dengan 19
+        kembali 6
+    selesai jika
+    jika nomor sama dengan 20
+        kembali 3
+    selesai jika
+    jika nomor sama dengan 21
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 22
+        kembali 0
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahKeluaranContohKe nomor berjenis angka menghasilkan angka
+    jika nomor kurang dari 13
+        kembali jumlahKeluaranContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali jumlahKeluaranContohKeB nomor
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahMasukanContohKeA nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 1
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 2
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 3
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 4
+        kembali 3
+    selesai jika
+    jika nomor sama dengan 5
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 6
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 7
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 8
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 9
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 10
+        kembali 1
+    selesai jika
+    jika nomor sama dengan 11
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 12
+        kembali 0
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahMasukanContohKeB nomor berjenis angka menghasilkan angka
+    jika nomor sama dengan 13
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 14
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 15
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 16
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 17
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 18
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 19
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 20
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 21
+        kembali 0
+    selesai jika
+    jika nomor sama dengan 22
+        kembali 0
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahMasukanContohKe nomor berjenis angka menghasilkan angka
+    jika nomor kurang dari 13
+        kembali jumlahMasukanContohKeA nomor
+    selesai jika
+    jika nomor kurang dari 23
+        kembali jumlahMasukanContohKeB nomor
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi kodeContoh01 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Hitung belanja dengan fungsi"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "fungsi hitungTotal harga ongkir"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "    kembali harga tambah ongkir"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "buat harga sama dengan 5000"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "tetap ongkir sama dengan 2000"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "buat total sama dengan hitungTotal harga ongkir"
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Total belanja " tambah (kutipContoh) tambah " tambah rupiah total")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh02A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "fungsi kembalian total bayar"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "    jika bayar kurang dari total"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "        kembali 0 kurang 1"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "    kembali bayar kurang total"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "buat total sama dengan 17500"
+    selesai jika
+    jika baris sama dengan 8
+        kembali "buat bayar sama dengan 20000"
+    selesai jika
+    jika baris sama dengan 9
+        kembali "buat kembaliUang sama dengan kembalian total bayar"
+    selesai jika
+    jika baris sama dengan 10
+        kembali "jika kembaliUang kurang dari 0"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Uang bayar kurang" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 12
+        kembali "kalau tidak"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh02B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Kembalian " tambah (kutipContoh) tambah " tambah rupiah kembaliUang")
+    selesai jika
+    jika baris sama dengan 14
+        kembali "selesai jika"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh02 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh02A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh02B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh03 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali ("buat waktu sama dengan daftar " tambah (kutipContoh) tambah "pagi" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "siang" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "sore" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "malam" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 2
+        kembali "untuk setiap saat dalam waktu"
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Minum air waktu " tambah (kutipContoh) tambah " tambah saat")
+    selesai jika
+    jika baris sama dengan 4
+        kembali "selesai ulangi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Selesai, badan segar" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh04A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "buat jawabanBenar sama dengan 7"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "buat tebakan sama dengan 0"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "ulangi selama tebakan tidak sama dengan jawabanBenar"
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("    buat tebakan sama dengan angka (tanya " tambah (kutipContoh) tambah "Tebak angka 1 sampai 10" tambah (kutipContoh) tambah ")")
+    selesai jika
+    jika baris sama dengan 5
+        kembali "    jika tebakan kurang dari jawabanBenar"
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("        ucapkan " tambah (kutipContoh) tambah "Terlalu kecil" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 7
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 8
+        kembali "        jika tebakan lebih dari jawabanBenar"
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("            ucapkan " tambah (kutipContoh) tambah "Terlalu besar" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 10
+        kembali "        kalau tidak"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("            ucapkan " tambah (kutipContoh) tambah "Benar, angkanya " tambah (kutipContoh) tambah " tambah jawabanBenar")
+    selesai jika
+    jika baris sama dengan 12
+        kembali "        selesai jika"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh04B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 14
+        kembali "selesai ulangi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh04 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh04A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh04B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh05 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali ("buat belanja sama dengan daftar " tambah (kutipContoh) tambah "beras" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "gula" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "kopi" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("tambahKe belanja " tambah (kutipContoh) tambah "susu" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Isi belanja ada " tambah (kutipContoh) tambah " tambah panjang belanja tambah " tambah (kutipContoh) tambah " macam" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali "untuk setiap barang dalam belanja"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "    ucapkan barang"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "selesai ulangi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh06 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "buat tabungan sama dengan 0"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "buat hari sama dengan 0"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "ulangi 7 kali"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "    buat hari sama dengan hari tambah 1"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "    buat tabungan sama dengan tabungan tambah 5000"
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Hari " tambah (kutipContoh) tambah " tambah hari tambah " tambah (kutipContoh) tambah ", tabungan " tambah (kutipContoh) tambah " tambah rupiah tabungan")
+    selesai jika
+    jika baris sama dengan 7
+        kembali "selesai ulangi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh07 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "buat nilai sama dengan daftar 80, 90, 70, 100"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "buat jumlah sama dengan 0"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "untuk setiap satuNilai dalam nilai"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "    buat jumlah sama dengan jumlah tambah satuNilai"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "selesai ulangi"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "buat rataRata sama dengan jumlah bagi panjang nilai"
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Rata-rata " tambah (kutipContoh) tambah " tambah rataRata")
+    selesai jika
+    jika baris sama dengan 8
+        kembali "jika rataRata lebih dari 84"
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Hasilnya sangat baik" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 10
+        kembali "kalau tidak"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Terus berlatih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 12
+        kembali "selesai jika"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh08 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "fungsi hargaSesudahDiskon harga persen"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "    buat potongan sama dengan harga kali persen bagi 100"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "    kembali harga kurang potongan"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "buat harga sama dengan 100000"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "buat bayar sama dengan hargaSesudahDiskon harga 20"
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Harga awal " tambah (kutipContoh) tambah " tambah rupiah harga")
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Bayar " tambah (kutipContoh) tambah " tambah rupiah bayar")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh09 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "buat nomor sama dengan 1"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "ulangi selama nomor kurang dari 6"
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Nomor " tambah (kutipContoh) tambah " tambah nomor tambah " tambah (kutipContoh) tambah ", silakan maju" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali "    buat nomor sama dengan nomor tambah 1"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "selesai ulangi"
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Antrean selesai" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh10 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "fungsi sapa nama"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("    kembali " tambah (kutipContoh) tambah "Halo, " tambah (kutipContoh) tambah " tambah nama tambah " tambah (kutipContoh) tambah ". Selamat belajar Bahasa Nusantara" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("buat nama sama dengan tanya " tambah (kutipContoh) tambah "Siapa nama Bos" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 5
+        kembali "ucapkan sapa nama"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh11 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali ("buat menu sama dengan daftar " tambah (kutipContoh) tambah "Nasi" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Ayam" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Teh" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 2
+        kembali "buat nomor sama dengan 1"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "untuk setiap isi dalam menu"
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Menu " tambah (kutipContoh) tambah " tambah nomor tambah " tambah (kutipContoh) tambah ": " tambah (kutipContoh) tambah " tambah isi")
+    selesai jika
+    jika baris sama dengan 5
+        kembali "    buat nomor sama dengan nomor tambah 1"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "selesai ulangi"
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Silakan pilih nomor menu" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh12 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "buat nilai sama dengan daftar 70, 85, 60, 92"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "buat tertinggi sama dengan ambil nilai 1"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "untuk setiap isi dalam nilai"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "    jika isi lebih dari tertinggi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "        buat tertinggi sama dengan isi"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "selesai ulangi"
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Nilai tertinggi " tambah (kutipContoh) tambah " tambah tertinggi")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh13A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Layar warung ditulis Nusantara"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("buat pilihan sama dengan " tambah (kutipContoh) tambah "belum dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("buat statusPesanan sama dengan " tambah (kutipContoh) tambah "Belum ada pesanan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("layar " tambah (kutipContoh) tambah "Warung Nusantara" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("judul " tambah (kutipContoh) tambah "Menu hari ini" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("tulisan " tambah (kutipContoh) tambah "Pilih menu, lalu isi nama pembeli." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("baris menu " tambah (kutipContoh) tambah "Nasi ayam" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Rp15.000" tambah (kutipContoh) tambah " ketuk pilihMenu")
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("baris menu " tambah (kutipContoh) tambah "Mie goreng" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Rp12.000" tambah (kutipContoh) tambah " ketuk pilihMenu")
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("baris menu " tambah (kutipContoh) tambah "Teh manis" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Rp5.000" tambah (kutipContoh) tambah " ketuk pilihMenu")
+    selesai jika
+    jika baris sama dengan 10
+        kembali ("isian namaPembeli " tambah (kutipContoh) tambah "Nama pembeli" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 11
+        kembali "tulisan statusPesanan"
+    selesai jika
+    jika baris sama dengan 12
+        kembali ("tombol " tambah (kutipContoh) tambah "Pesan sekarang" tambah (kutipContoh) tambah " ketuk pesanSekarang")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh13B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 14
+        kembali "fungsi pilihMenu menuDipilih"
+    selesai jika
+    jika baris sama dengan 15
+        kembali "    ubah pilihan sama dengan menuDipilih"
+    selesai jika
+    jika baris sama dengan 16
+        kembali ("    ubah statusPesanan sama dengan " tambah (kutipContoh) tambah "Dipilih " tambah (kutipContoh) tambah " tambah menuDipilih")
+    selesai jika
+    jika baris sama dengan 17
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Menu dipilih: " tambah (kutipContoh) tambah " tambah menuDipilih")
+    selesai jika
+    jika baris sama dengan 18
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 19
+        kembali "fungsi pesanSekarang"
+    selesai jika
+    jika baris sama dengan 20
+        kembali ("    jika namaPembeli sama dengan " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 21
+        kembali ("        ucapkan " tambah (kutipContoh) tambah "Isi nama pembeli dulu" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 22
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 23
+        kembali ("        jika pilihan sama dengan " tambah (kutipContoh) tambah "belum dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 24
+        kembali ("            ucapkan " tambah (kutipContoh) tambah "Pilih menu dulu" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh13C baris berjenis angka menghasilkan teks
+    jika baris sama dengan 25
+        kembali "        kalau tidak"
+    selesai jika
+    jika baris sama dengan 26
+        kembali ("            ubah statusPesanan sama dengan " tambah (kutipContoh) tambah "Pesanan " tambah (kutipContoh) tambah " tambah pilihan tambah " tambah (kutipContoh) tambah " untuk " tambah (kutipContoh) tambah " tambah namaPembeli")
+    selesai jika
+    jika baris sama dengan 27
+        kembali ("            ucapkan " tambah (kutipContoh) tambah "Pesanan diterima untuk " tambah (kutipContoh) tambah " tambah namaPembeli")
+    selesai jika
+    jika baris sama dengan 28
+        kembali "        selesai jika"
+    selesai jika
+    jika baris sama dengan 29
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 30
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh13 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh13A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh13B baris
+    selesai jika
+    jika baris kurang dari 37
+        kembali kodeContoh13C baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh14A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Satu layar PLA sederhana ditulis Nusantara"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("buat statusPla sama dengan " tambah (kutipContoh) tambah "Pilih menu PLA" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("layar " tambah (kutipContoh) tambah "PLA Sederhana" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("judul " tambah (kutipContoh) tambah "Menu utama" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("tulisan " tambah (kutipContoh) tambah "Layar ini ditulis dengan kata tampilan Nusantara." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("baris menu " tambah (kutipContoh) tambah "Deteksi Warna" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Kenali warna benda" tambah (kutipContoh) tambah " ketuk bukaMenu")
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("baris menu " tambah (kutipContoh) tambah "Deteksi Wajah" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Foto wajah otomatis" tambah (kutipContoh) tambah " ketuk bukaMenu")
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("baris menu " tambah (kutipContoh) tambah "Cek Uang" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Kenali pecahan uang" tambah (kutipContoh) tambah " ketuk bukaMenu")
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("baris menu " tambah (kutipContoh) tambah "Bantuan" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Cara memakai aplikasi" tambah (kutipContoh) tambah " ketuk bukaMenu")
+    selesai jika
+    jika baris sama dengan 10
+        kembali "tulisan statusPla"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("tombol " tambah (kutipContoh) tambah "Ucapkan keadaan" tambah (kutipContoh) tambah " ketuk ucapkanKeadaan")
+    selesai jika
+    jika baris sama dengan 12
+        kembali "selesai layar"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh14B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali "fungsi bukaMenu menuDipilih"
+    selesai jika
+    jika baris sama dengan 14
+        kembali ("    ubah statusPla sama dengan " tambah (kutipContoh) tambah "Menu " tambah (kutipContoh) tambah " tambah menuDipilih tambah " tambah (kutipContoh) tambah " dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 15
+        kembali ("    ucapkan menuDipilih tambah " tambah (kutipContoh) tambah " siap dibuka" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 16
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 17
+        kembali "fungsi ucapkanKeadaan"
+    selesai jika
+    jika baris sama dengan 18
+        kembali "    ucapkan statusPla"
+    selesai jika
+    jika baris sama dengan 19
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh14 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh14A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh14B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh15A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Baris menu lahir dari isi daftar program"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("buat belanja sama dengan daftar " tambah (kutipContoh) tambah "Beras" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Gula" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Kopi" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("buat statusBelanja sama dengan " tambah (kutipContoh) tambah "Ketuk barang untuk memilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("layar " tambah (kutipContoh) tambah "Belanja Hari Ini" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("judul " tambah (kutipContoh) tambah "Isi belanja" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("tulisan " tambah (kutipContoh) tambah "Baris di bawah lahir dari daftar program." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 7
+        kembali "daftar menu dalam belanja ketuk pilihBarang"
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("isian barangBaru " tambah (kutipContoh) tambah "Barang baru" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 9
+        kembali "tulisan statusBelanja"
+    selesai jika
+    jika baris sama dengan 10
+        kembali ("tombol " tambah (kutipContoh) tambah "Tambah barang" tambah (kutipContoh) tambah " ketuk tambahBarang")
+    selesai jika
+    jika baris sama dengan 11
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 12
+        kembali "fungsi pilihBarang barangDipilih"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh15B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("    ubah statusBelanja sama dengan " tambah (kutipContoh) tambah "Dipilih " tambah (kutipContoh) tambah " tambah barangDipilih")
+    selesai jika
+    jika baris sama dengan 14
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Barang dipilih: " tambah (kutipContoh) tambah " tambah barangDipilih")
+    selesai jika
+    jika baris sama dengan 15
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 16
+        kembali "fungsi tambahBarang"
+    selesai jika
+    jika baris sama dengan 17
+        kembali ("    jika barangBaru sama dengan " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 18
+        kembali ("        ucapkan " tambah (kutipContoh) tambah "Isi nama barang dulu" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 19
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 20
+        kembali "        tambahKe belanja barangBaru"
+    selesai jika
+    jika baris sama dengan 21
+        kembali ("        ubah statusBelanja sama dengan barangBaru tambah " tambah (kutipContoh) tambah " ditambahkan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 22
+        kembali ("        ucapkan barangBaru tambah " tambah (kutipContoh) tambah " ditambahkan ke belanja" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 23
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 24
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh15 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh15A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh15B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh16A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Centang, pilih satu, dan pindah antar layar"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("buat statusSuara sama dengan " tambah (kutipContoh) tambah "Belum disimpan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("layar " tambah (kutipContoh) tambah "Pengaturan Suara" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("judul " tambah (kutipContoh) tambah "Suara aplikasi" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("centang suaraAktif " tambah (kutipContoh) tambah "Suara aktif" tambah (kutipContoh) tambah " benar")
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("pilih satu ukuranSuara " tambah (kutipContoh) tambah "Ukuran suara" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Kecil" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Sedang" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Besar" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 7
+        kembali "tulisan statusSuara"
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("tombol " tambah (kutipContoh) tambah "Buka rincian" tambah (kutipContoh) tambah " ketuk bukaRincian")
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("tombol " tambah (kutipContoh) tambah "Simpan pengaturan" tambah (kutipContoh) tambah " ketuk simpanPengaturan")
+    selesai jika
+    jika baris sama dengan 10
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("layar " tambah (kutipContoh) tambah "Rincian Pengaturan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 12
+        kembali ("judul " tambah (kutipContoh) tambah "Rincian pilihan" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh16B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("tulisan " tambah (kutipContoh) tambah "Layar kedua ini dibuka dari layar pertama." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 14
+        kembali "tulisan statusSuara"
+    selesai jika
+    jika baris sama dengan 15
+        kembali ("tombol " tambah (kutipContoh) tambah "Kembali ke pengaturan" tambah (kutipContoh) tambah " ketuk kembaliKePengaturan")
+    selesai jika
+    jika baris sama dengan 16
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 17
+        kembali "fungsi simpanPengaturan"
+    selesai jika
+    jika baris sama dengan 18
+        kembali "    jika suaraAktif"
+    selesai jika
+    jika baris sama dengan 19
+        kembali ("        ubah statusSuara sama dengan " tambah (kutipContoh) tambah "Suara aktif, ukuran " tambah (kutipContoh) tambah " tambah ukuranSuara")
+    selesai jika
+    jika baris sama dengan 20
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 21
+        kembali ("        ubah statusSuara sama dengan " tambah (kutipContoh) tambah "Suara mati, ukuran " tambah (kutipContoh) tambah " tambah ukuranSuara")
+    selesai jika
+    jika baris sama dengan 22
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 23
+        kembali "    ucapkan statusSuara"
+    selesai jika
+    jika baris sama dengan 24
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh16C baris berjenis angka menghasilkan teks
+    jika baris sama dengan 25
+        kembali "fungsi bukaRincian"
+    selesai jika
+    jika baris sama dengan 26
+        kembali ("    buka layar " tambah (kutipContoh) tambah "Rincian Pengaturan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 27
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Sudah pindah ke layar kedua" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 28
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 29
+        kembali "fungsi kembaliKePengaturan"
+    selesai jika
+    jika baris sama dengan 30
+        kembali "    tutup layar"
+    selesai jika
+    jika baris sama dengan 31
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Sudah kembali ke layar pertama" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 32
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh16 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh16A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh16B baris
+    selesai jika
+    jika baris kurang dari 37
+        kembali kodeContoh16C baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh17A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Jenis nilai diperiksa sebelum program berjalan"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "fungsi hitungTotal harga berjenis angka ongkir berjenis angka menghasilkan angka"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "    kembali harga tambah ongkir"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "buat harga berjenis angka sama dengan 5000"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "tetap ongkir berjenis angka sama dengan 2000"
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("buat belanja berjenis daftar teks sama dengan daftar " tambah (kutipContoh) tambah "beras" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "gula" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("tambahKe belanja " tambah (kutipContoh) tambah "kopi" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("buat catatanTambahan berjenis teks sama dengan " tambah (kutipContoh) tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 10
+        kembali "jika panjang catatanTambahan sama dengan 0"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Belum ada catatan tambahan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 12
+        kembali "selesai jika"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh17B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Total belanja " tambah (kutipContoh) tambah " tambah rupiah (hitungTotal harga ongkir)")
+    selesai jika
+    jika baris sama dengan 14
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Isi belanja ada " tambah (kutipContoh) tambah " tambah panjang belanja tambah " tambah (kutipContoh) tambah " macam" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh17 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh17A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh17B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh18A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Data bernama dan kesalahan terstruktur"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "bentuk Barang"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "    nama berjenis teks"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "    harga berjenis angka"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "    stok berjenis angka"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "selesai bentuk"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "fungsi jual barang berjenis Barang jumlah berjenis angka menghasilkan Barang"
+    selesai jika
+    jika baris sama dengan 8
+        kembali "    jika jumlah lebih dari barang punya stok"
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("        lempar " tambah (kutipContoh) tambah "Stok " tambah (kutipContoh) tambah " tambah barang punya nama tambah " tambah (kutipContoh) tambah " tidak cukup" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 10
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 11
+        kembali "    kembali Barang (barang punya nama) (barang punya harga) (barang punya stok kurang jumlah)"
+    selesai jika
+    jika baris sama dengan 12
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh18B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("buat kopi sama dengan Barang " tambah (kutipContoh) tambah "Kopi" tambah (kutipContoh) tambah " 5000 10")
+    selesai jika
+    jika baris sama dengan 14
+        kembali "coba"
+    selesai jika
+    jika baris sama dengan 15
+        kembali "    buat terjual sama dengan jual kopi 12"
+    selesai jika
+    jika baris sama dengan 16
+        kembali "    ucapkan terjual punya stok"
+    selesai jika
+    jika baris sama dengan 17
+        kembali "tangkap kesalahan"
+    selesai jika
+    jika baris sama dengan 18
+        kembali "    ucapkan kesalahan punya pesan"
+    selesai jika
+    jika baris sama dengan 19
+        kembali "selesai coba"
+    selesai jika
+    jika baris sama dengan 20
+        kembali "buat kopiBaru sama dengan jual kopi 3"
+    selesai jika
+    jika baris sama dengan 21
+        kembali ("ucapkan kopiBaru punya nama tambah " tambah (kutipContoh) tambah " sisa " tambah (kutipContoh) tambah " tambah kopiBaru punya stok")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh18 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh18A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh18B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh19A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Daftar harga diolah fungsi dan pengulangan"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "fungsi gandakan nilai berjenis angka menghasilkan angka"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "    kembali nilai kali 2"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "fungsi mahal harga berjenis angka menghasilkan benar salah"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "    kembali harga lebih dari 6000"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 8
+        kembali "buat harga sama dengan daftar 5000, 12000, 7000"
+    selesai jika
+    jika baris sama dengan 9
+        kembali "buat termurah sama dengan ambil harga 1"
+    selesai jika
+    jika baris sama dengan 10
+        kembali "buat total sama dengan 0"
+    selesai jika
+    jika baris sama dengan 11
+        kembali "buat hargaGanda sama dengan daftar"
+    selesai jika
+    jika baris sama dengan 12
+        kembali "buat hargaMahal sama dengan daftar"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh19B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali "untuk setiap h dalam harga"
+    selesai jika
+    jika baris sama dengan 14
+        kembali "    jika h kurang dari termurah"
+    selesai jika
+    jika baris sama dengan 15
+        kembali "        ubah termurah sama dengan h"
+    selesai jika
+    jika baris sama dengan 16
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 17
+        kembali "    ubah total sama dengan total tambah h"
+    selesai jika
+    jika baris sama dengan 18
+        kembali "    tambahKe hargaGanda (gandakan h)"
+    selesai jika
+    jika baris sama dengan 19
+        kembali "    jika mahal h"
+    selesai jika
+    jika baris sama dengan 20
+        kembali "        tambahKe hargaMahal h"
+    selesai jika
+    jika baris sama dengan 21
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 22
+        kembali "selesai ulangi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh19C baris berjenis angka menghasilkan teks
+    jika baris sama dengan 23
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Harga termurah " tambah (kutipContoh) tambah " tambah rupiah termurah")
+    selesai jika
+    jika baris sama dengan 24
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Total " tambah (kutipContoh) tambah " tambah rupiah total")
+    selesai jika
+    jika baris sama dengan 25
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Rata-rata " tambah (kutipContoh) tambah " tambah rupiah (total bagi panjang harga)")
+    selesai jika
+    jika baris sama dengan 26
+        kembali ("ucapkan gabung hargaGanda " tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 27
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Yang mahal ada " tambah (kutipContoh) tambah " tambah panjang hargaMahal tambah " tambah (kutipContoh) tambah " macam" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 28
+        kembali ("buat nama sama dengan " tambah (kutipContoh) tambah "Kopi Nusantara" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 29
+        kembali ("ucapkan nama tambah " tambah (kutipContoh) tambah " siap dijual" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh19 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh19A baris
+    selesai jika
+    jika baris kurang dari 23
+        kembali kodeContoh19B baris
+    selesai jika
+    jika baris kurang dari 30
+        kembali kodeContoh19C baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh20 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Menyimpan data di HP tanpa internet"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("buat kunjungan sama dengan bacaData " tambah (kutipContoh) tambah "kunjungan" tambah (kutipContoh) tambah " 0")
+    selesai jika
+    jika baris sama dengan 3
+        kembali "ubah kunjungan sama dengan kunjungan tambah 1"
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("simpanData " tambah (kutipContoh) tambah "kunjungan" tambah (kutipContoh) tambah " kunjungan")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("simpanData " tambah (kutipContoh) tambah "catatan belanja" tambah (kutipContoh) tambah " daftar " tambah (kutipContoh) tambah "kopi" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "gula" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 6
+        kembali ("buat belanja sama dengan bacaData " tambah (kutipContoh) tambah "catatan belanja" tambah (kutipContoh) tambah " daftar")
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Kunjungan ke-" tambah (kutipContoh) tambah " tambah kunjungan")
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("ucapkan " tambah (kutipContoh) tambah "Belanja tersimpan " tambah (kutipContoh) tambah " tambah gabung belanja " tambah (kutipContoh) tambah " dan " tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 9
+        kembali ("jika adaData " tambah (kutipContoh) tambah "kunjungan" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 10
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Data kunjungan tersimpan di HP" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 11
+        kembali "selesai jika"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh21A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Gambar ikon buatan sendiri dan animasi halus"
+    selesai jika
+    jika baris sama dengan 2
+        kembali ("buat status sama dengan " tambah (kutipContoh) tambah "Pilih menu di bawah" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("layar " tambah (kutipContoh) tambah "Beranda PLA" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("gambar mata " tambah (kutipContoh) tambah "Mata untuk melihat" tambah (kutipContoh) tambah " animasi membesar")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("judul " tambah (kutipContoh) tambah "Menu utama" tambah (kutipContoh) tambah " animasi memudar")
+    selesai jika
+    jika baris sama dengan 6
+        kembali "tulisan status animasi memudar"
+    selesai jika
+    jika baris sama dengan 7
+        kembali ("baris menu " tambah (kutipContoh) tambah "Cek uang" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Kenali uang kertas" tambah (kutipContoh) tambah " ketuk cekUang animasi geser")
+    selesai jika
+    jika baris sama dengan 8
+        kembali ("baris menu " tambah (kutipContoh) tambah "Deteksi warna" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Sebut warna benda" tambah (kutipContoh) tambah " ketuk deteksiWarna animasi geser")
+    selesai jika
+    jika baris sama dengan 9
+        kembali "gambar suara hiasan"
+    selesai jika
+    jika baris sama dengan 10
+        kembali ("tombol " tambah (kutipContoh) tambah "Buka bantuan" tambah (kutipContoh) tambah " ketuk bukaBantuan animasi memudar")
+    selesai jika
+    jika baris sama dengan 11
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 12
+        kembali "fungsi cekUang"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh21B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("    ubah status sama dengan " tambah (kutipContoh) tambah "Cek uang dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 14
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Cek uang dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 15
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 16
+        kembali "fungsi deteksiWarna"
+    selesai jika
+    jika baris sama dengan 17
+        kembali ("    ubah status sama dengan " tambah (kutipContoh) tambah "Deteksi warna dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 18
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Deteksi warna dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 19
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 20
+        kembali "fungsi bukaBantuan"
+    selesai jika
+    jika baris sama dengan 21
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Bantuan dibuka" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 22
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh21 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh21A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh21B baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22A baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "catatan Teka Teki Cerdas ditulis 100 persen dengan Bahasa Nusantara"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "catatan Layar, soal, jawaban, skor, petunjuk, tingkat, dan suara hasil semua kata Nusantara"
+    selesai jika
+    jika baris sama dengan 3
+        kembali ("buat skorTerbaik sama dengan bacaData " tambah (kutipContoh) tambah "skor terbaik teka teki" tambah (kutipContoh) tambah " 0")
+    selesai jika
+    jika baris sama dengan 4
+        kembali ("buat teksSkorTerbaik sama dengan " tambah (kutipContoh) tambah "Skor terbaik " tambah (kutipContoh) tambah " tambah skorTerbaik")
+    selesai jika
+    jika baris sama dengan 5
+        kembali ("buat paketAktif sama dengan " tambah (kutipContoh) tambah "Paket Nusantara" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 6
+        kembali "buat nomorSoal sama dengan 1"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "buat skor sama dengan 0"
+    selesai jika
+    jika baris sama dengan 8
+        kembali "buat benarJumlah sama dengan 0"
+    selesai jika
+    jika baris sama dengan 9
+        kembali "buat percobaan sama dengan 0"
+    selesai jika
+    jika baris sama dengan 10
+        kembali "buat petunjukDipakai sama dengan salah"
+    selesai jika
+    jika baris sama dengan 11
+        kembali ("buat soalSekarang sama dengan " tambah (kutipContoh) tambah "Pilih paket untuk mulai bermain." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 12
+        kembali ("buat statusSkor sama dengan " tambah (kutipContoh) tambah "Skor 0" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22B baris berjenis angka menghasilkan teks
+    jika baris sama dengan 13
+        kembali ("buat petunjukSekarang sama dengan " tambah (kutipContoh) tambah "Petunjuk belum dibuka." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 14
+        kembali ("buat hasilSekarang sama dengan " tambah (kutipContoh) tambah "Jawab soal lalu ketuk Periksa jawaban." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 15
+        kembali ("buat hasilAkhir sama dengan " tambah (kutipContoh) tambah "Permainan selesai." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 16
+        kembali ("buat skorAkhir sama dengan " tambah (kutipContoh) tambah "Skor akhir 0" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 17
+        kembali ("buat daftarSoal sama dengan daftar " tambah (kutipContoh) tambah "Soal belum dipilih" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 18
+        kembali ("buat daftarJawaban sama dengan daftar " tambah (kutipContoh) tambah "belum" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 19
+        kembali ("buat daftarPetunjuk sama dengan daftar " tambah (kutipContoh) tambah "Pilih paket dulu." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 20
+        kembali ("buat daftarPenjelasan sama dengan daftar " tambah (kutipContoh) tambah "Belum ada penjelasan." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 21
+        kembali ("buat soalNusantara sama dengan daftar " tambah (kutipContoh) tambah "Apa ibu kota Indonesia?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Apa bahasa resmi Indonesia?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Pulau apa yang terbesar di Indonesia?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Apa judul lagu kebangsaan Indonesia?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Apa nama lambang negara Indonesia?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Apa mata uang Indonesia?" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 22
+        kembali ("buat jawabanNusantara sama dengan daftar " tambah (kutipContoh) tambah "jakarta" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "bahasa indonesia" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "kalimantan|borneo" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "indonesia raya" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "garuda pancasila|garuda" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "rupiah" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 23
+        kembali ("buat petunjukNusantara sama dengan daftar " tambah (kutipContoh) tambah "Kota ini ada di Pulau Jawa." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bahasa ini dipakai di sekolah dan kantor." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Pulau ini dilalui garis khatulistiwa." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Lagu ini diciptakan Wage Rudolf Supratman." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Lambangnya berupa burung besar." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Uang ini dipakai untuk belanja setiap hari." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 24
+        kembali ("buat penjelasanNusantara sama dengan daftar " tambah (kutipContoh) tambah "Ibu kota Indonesia adalah Jakarta." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bahasa resmi Indonesia adalah Bahasa Indonesia." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Pulau terbesar di Indonesia adalah Kalimantan." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Lagu kebangsaan Indonesia adalah Indonesia Raya." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Lambang negara Indonesia adalah Garuda Pancasila." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Mata uang Indonesia adalah Rupiah." tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22C baris berjenis angka menghasilkan teks
+    jika baris sama dengan 25
+        kembali ("buat soalAlam sama dengan daftar " tambah (kutipContoh) tambah "Benda langit apa yang menerangi siang hari?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Air yang membeku berubah menjadi apa?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Tumbuhan membuat makanan dengan bantuan cahaya. Proses itu disebut apa?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Hewan terbesar di laut adalah apa?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Gas apa yang dihirup manusia untuk bernapas?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Di planet apa kita tinggal?" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 26
+        kembali ("buat jawabanAlam sama dengan daftar " tambah (kutipContoh) tambah "matahari" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "es" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "fotosintesis" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "paus biru|paus" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "oksigen" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "bumi" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 27
+        kembali ("buat petunjukAlam sama dengan daftar " tambah (kutipContoh) tambah "Benda ini terbit di timur." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bentuknya padat dan terasa dingin." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Daun hijau melakukannya pada siang hari." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Hewan ini menyusui anaknya." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Gas ini juga ada di udara bebas." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Planet ini disebut planet biru." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 28
+        kembali ("buat penjelasanAlam sama dengan daftar " tambah (kutipContoh) tambah "Matahari menerangi siang hari." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Air yang membeku menjadi es." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Proses tumbuhan membuat makanan disebut fotosintesis." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Hewan terbesar di laut adalah paus biru." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Manusia bernapas dengan oksigen." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Kita tinggal di planet Bumi." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 29
+        kembali ("buat soalLogika sama dengan daftar " tambah (kutipContoh) tambah "Berapa hasil 7 tambah 8?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bilangan apa sesudah 99?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Berapa setengah dari 50?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Segitiga mempunyai berapa sisi?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Berapa hasil 6 kali 6?" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bilangan genap apa sesudah 14?" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 30
+        kembali ("buat jawabanLogika sama dengan daftar " tambah (kutipContoh) tambah "15|lima belas" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "100|seratus" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "25|dua puluh lima" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "3|tiga" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "36|tiga puluh enam" tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "16|enam belas" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 31
+        kembali ("buat petunjukLogika sama dengan daftar " tambah (kutipContoh) tambah "Hitung naik delapan langkah dari tujuh." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Tambahkan satu pada sembilan puluh sembilan." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bagi lima puluh menjadi dua bagian sama besar." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Gambar bentuknya lalu hitung garis tepinya." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Enam kelompok berisi enam." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bilangan genap naik dua setiap langkah." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 32
+        kembali ("buat penjelasanLogika sama dengan daftar " tambah (kutipContoh) tambah "Tujuh tambah delapan sama dengan lima belas." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Sesudah sembilan puluh sembilan adalah seratus." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Setengah dari lima puluh adalah dua puluh lima." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Segitiga mempunyai tiga sisi." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Enam kali enam sama dengan tiga puluh enam." tambah (kutipContoh) tambah ", " tambah (kutipContoh) tambah "Bilangan genap sesudah empat belas adalah enam belas." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 33
+        kembali ("layar " tambah (kutipContoh) tambah "Teka Teki Cerdas" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 34
+        kembali ("gambar bantuan " tambah (kutipContoh) tambah "Otak untuk berpikir cerdas" tambah (kutipContoh) tambah " animasi membesar")
+    selesai jika
+    jika baris sama dengan 35
+        kembali ("judul " tambah (kutipContoh) tambah "Pilih paket soal" tambah (kutipContoh) tambah " animasi memudar")
+    selesai jika
+    jika baris sama dengan 36
+        kembali ("tulisan " tambah (kutipContoh) tambah "Jawab enam soal. Huruf besar dan kecil tidak masalah." tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22D baris berjenis angka menghasilkan teks
+    jika baris sama dengan 37
+        kembali ("pilih satu tingkatKesulitan " tambah (kutipContoh) tambah "Tingkat kesulitan" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Mudah" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Sedang" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Sulit" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 38
+        kembali ("baris menu " tambah (kutipContoh) tambah "Paket Nusantara" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Ibu kota, bahasa, dan lambang" tambah (kutipContoh) tambah " ketuk mulaiPaket animasi geser")
+    selesai jika
+    jika baris sama dengan 39
+        kembali ("baris menu " tambah (kutipContoh) tambah "Paket Alam" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Matahari, tumbuhan, dan hewan" tambah (kutipContoh) tambah " ketuk mulaiPaket animasi geser")
+    selesai jika
+    jika baris sama dengan 40
+        kembali ("baris menu " tambah (kutipContoh) tambah "Paket Logika" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "Angka dan bentuk" tambah (kutipContoh) tambah " ketuk mulaiPaket animasi geser")
+    selesai jika
+    jika baris sama dengan 41
+        kembali "tulisan teksSkorTerbaik"
+    selesai jika
+    jika baris sama dengan 42
+        kembali ("tombol " tambah (kutipContoh) tambah "Dengarkan cara main" tambah (kutipContoh) tambah " ketuk dengarkanCaraMain animasi memudar")
+    selesai jika
+    jika baris sama dengan 43
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 44
+        kembali ("layar " tambah (kutipContoh) tambah "Soal Teka Teki" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 45
+        kembali ("judul " tambah (kutipContoh) tambah "Soal" tambah (kutipContoh) tambah " animasi memudar")
+    selesai jika
+    jika baris sama dengan 46
+        kembali "tulisan soalSekarang"
+    selesai jika
+    jika baris sama dengan 47
+        kembali "tulisan statusSkor"
+    selesai jika
+    jika baris sama dengan 48
+        kembali ("isian jawabanPemain " tambah (kutipContoh) tambah "Jawaban Bos" tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22E baris berjenis angka menghasilkan teks
+    jika baris sama dengan 49
+        kembali "tulisan petunjukSekarang"
+    selesai jika
+    jika baris sama dengan 50
+        kembali "tulisan hasilSekarang"
+    selesai jika
+    jika baris sama dengan 51
+        kembali ("tombol " tambah (kutipContoh) tambah "Periksa jawaban" tambah (kutipContoh) tambah " ketuk periksaJawaban animasi memudar")
+    selesai jika
+    jika baris sama dengan 52
+        kembali ("tombol " tambah (kutipContoh) tambah "Minta petunjuk" tambah (kutipContoh) tambah " ketuk mintaPetunjuk animasi memudar")
+    selesai jika
+    jika baris sama dengan 53
+        kembali ("tombol " tambah (kutipContoh) tambah "Lewati soal" tambah (kutipContoh) tambah " ketuk lewatiSoal animasi memudar")
+    selesai jika
+    jika baris sama dengan 54
+        kembali ("tombol " tambah (kutipContoh) tambah "Berhenti bermain" tambah (kutipContoh) tambah " ketuk berhentiBermain animasi memudar")
+    selesai jika
+    jika baris sama dengan 55
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 56
+        kembali ("layar " tambah (kutipContoh) tambah "Hasil Teka Teki" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 57
+        kembali ("gambar selesai " tambah (kutipContoh) tambah "Tanda permainan selesai" tambah (kutipContoh) tambah " animasi membesar")
+    selesai jika
+    jika baris sama dengan 58
+        kembali ("judul " tambah (kutipContoh) tambah "Permainan selesai" tambah (kutipContoh) tambah " animasi memudar")
+    selesai jika
+    jika baris sama dengan 59
+        kembali "tulisan hasilAkhir"
+    selesai jika
+    jika baris sama dengan 60
+        kembali "tulisan skorAkhir"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22F baris berjenis angka menghasilkan teks
+    jika baris sama dengan 61
+        kembali ("tombol " tambah (kutipContoh) tambah "Main lagi" tambah (kutipContoh) tambah " ketuk mainLagi animasi memudar")
+    selesai jika
+    jika baris sama dengan 62
+        kembali ("tombol " tambah (kutipContoh) tambah "Kembali ke menu" tambah (kutipContoh) tambah " ketuk kembaliKeMenu animasi memudar")
+    selesai jika
+    jika baris sama dengan 63
+        kembali "selesai layar"
+    selesai jika
+    jika baris sama dengan 64
+        kembali "fungsi dengarkanCaraMain"
+    selesai jika
+    jika baris sama dengan 65
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Pilih tingkat kesulitan, lalu ketuk paket soal. Tulis jawaban, lalu ketuk Periksa jawaban. Petunjuk mengurangi nilai soal menjadi setengah." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 66
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 67
+        kembali "fungsi poinDasar menghasilkan angka"
+    selesai jika
+    jika baris sama dengan 68
+        kembali ("    jika tingkatKesulitan sama dengan " tambah (kutipContoh) tambah "Sulit" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 69
+        kembali "        kembali 30"
+    selesai jika
+    jika baris sama dengan 70
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 71
+        kembali ("    jika tingkatKesulitan sama dengan " tambah (kutipContoh) tambah "Sedang" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 72
+        kembali "        kembali 20"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22G baris berjenis angka menghasilkan teks
+    jika baris sama dengan 73
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 74
+        kembali "    kembali 10"
+    selesai jika
+    jika baris sama dengan 75
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 76
+        kembali "fungsi tampilkanSoal"
+    selesai jika
+    jika baris sama dengan 77
+        kembali "    ubah soalSekarang sama dengan ambil daftarSoal nomorSoal"
+    selesai jika
+    jika baris sama dengan 78
+        kembali ("    ubah statusSkor sama dengan " tambah (kutipContoh) tambah "Skor " tambah (kutipContoh) tambah " tambah skor tambah " tambah (kutipContoh) tambah ". Soal " tambah (kutipContoh) tambah " tambah nomorSoal tambah " tambah (kutipContoh) tambah " dari " tambah (kutipContoh) tambah " tambah panjang daftarSoal tambah " tambah (kutipContoh) tambah "." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 79
+        kembali ("    ubah petunjukSekarang sama dengan " tambah (kutipContoh) tambah "Petunjuk belum dibuka." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 80
+        kembali ("    ubah hasilSekarang sama dengan " tambah (kutipContoh) tambah "Jawab soal lalu ketuk Periksa jawaban." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 81
+        kembali ("    ubah jawabanPemain sama dengan " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 82
+        kembali "    ubah percobaan sama dengan 0"
+    selesai jika
+    jika baris sama dengan 83
+        kembali "    ubah petunjukDipakai sama dengan salah"
+    selesai jika
+    jika baris sama dengan 84
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22H baris berjenis angka menghasilkan teks
+    jika baris sama dengan 85
+        kembali "fungsi mulaiPaket paketDipilih"
+    selesai jika
+    jika baris sama dengan 86
+        kembali "    ubah paketAktif sama dengan paketDipilih"
+    selesai jika
+    jika baris sama dengan 87
+        kembali ("    jika paketDipilih sama dengan " tambah (kutipContoh) tambah "Paket Alam" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 88
+        kembali "        ubah daftarSoal sama dengan soalAlam"
+    selesai jika
+    jika baris sama dengan 89
+        kembali "        ubah daftarJawaban sama dengan jawabanAlam"
+    selesai jika
+    jika baris sama dengan 90
+        kembali "        ubah daftarPetunjuk sama dengan petunjukAlam"
+    selesai jika
+    jika baris sama dengan 91
+        kembali "        ubah daftarPenjelasan sama dengan penjelasanAlam"
+    selesai jika
+    jika baris sama dengan 92
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 93
+        kembali ("        jika paketDipilih sama dengan " tambah (kutipContoh) tambah "Paket Logika" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 94
+        kembali "            ubah daftarSoal sama dengan soalLogika"
+    selesai jika
+    jika baris sama dengan 95
+        kembali "            ubah daftarJawaban sama dengan jawabanLogika"
+    selesai jika
+    jika baris sama dengan 96
+        kembali "            ubah daftarPetunjuk sama dengan petunjukLogika"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22I baris berjenis angka menghasilkan teks
+    jika baris sama dengan 97
+        kembali "            ubah daftarPenjelasan sama dengan penjelasanLogika"
+    selesai jika
+    jika baris sama dengan 98
+        kembali "        kalau tidak"
+    selesai jika
+    jika baris sama dengan 99
+        kembali "            ubah daftarSoal sama dengan soalNusantara"
+    selesai jika
+    jika baris sama dengan 100
+        kembali "            ubah daftarJawaban sama dengan jawabanNusantara"
+    selesai jika
+    jika baris sama dengan 101
+        kembali "            ubah daftarPetunjuk sama dengan petunjukNusantara"
+    selesai jika
+    jika baris sama dengan 102
+        kembali "            ubah daftarPenjelasan sama dengan penjelasanNusantara"
+    selesai jika
+    jika baris sama dengan 103
+        kembali "        selesai jika"
+    selesai jika
+    jika baris sama dengan 104
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 105
+        kembali "    ubah nomorSoal sama dengan 1"
+    selesai jika
+    jika baris sama dengan 106
+        kembali "    ubah skor sama dengan 0"
+    selesai jika
+    jika baris sama dengan 107
+        kembali "    ubah benarJumlah sama dengan 0"
+    selesai jika
+    jika baris sama dengan 108
+        kembali "    tampilkanSoal"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22J baris berjenis angka menghasilkan teks
+    jika baris sama dengan 109
+        kembali ("    buka layar " tambah (kutipContoh) tambah "Soal Teka Teki" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 110
+        kembali ("    ucapkan paketDipilih tambah " tambah (kutipContoh) tambah " tingkat " tambah (kutipContoh) tambah " tambah tingkatKesulitan tambah " tambah (kutipContoh) tambah " dimulai. Soal pertama: " tambah (kutipContoh) tambah " tambah soalSekarang")
+    selesai jika
+    jika baris sama dengan 111
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 112
+        kembali "fungsi rapikanJawaban jawaban berjenis teks menghasilkan teks"
+    selesai jika
+    jika baris sama dengan 113
+        kembali "    buat hasil sama dengan hurufKecil (rapikan jawaban)"
+    selesai jika
+    jika baris sama dengan 114
+        kembali ("    ubah hasil sama dengan gantiTeks hasil " tambah (kutipContoh) tambah "." tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 115
+        kembali ("    ubah hasil sama dengan gantiTeks hasil " tambah (kutipContoh) tambah "!" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 116
+        kembali ("    ubah hasil sama dengan gantiTeks hasil " tambah (kutipContoh) tambah "?" tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 117
+        kembali "    kembali rapikan hasil"
+    selesai jika
+    jika baris sama dengan 118
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 119
+        kembali "fungsi jawabanBenar menghasilkan benar salah"
+    selesai jika
+    jika baris sama dengan 120
+        kembali "    buat jawabanBos sama dengan rapikanJawaban jawabanPemain"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22K baris berjenis angka menghasilkan teks
+    jika baris sama dengan 121
+        kembali ("    buat pilihanJawaban sama dengan pisahTeks (ambil daftarJawaban nomorSoal) " tambah (kutipContoh) tambah "|" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 122
+        kembali "    buat ditemukan sama dengan salah"
+    selesai jika
+    jika baris sama dengan 123
+        kembali "    untuk setiap satuJawaban dalam pilihanJawaban"
+    selesai jika
+    jika baris sama dengan 124
+        kembali "        jika jawabanBos sama dengan satuJawaban"
+    selesai jika
+    jika baris sama dengan 125
+        kembali "            ubah ditemukan sama dengan benar"
+    selesai jika
+    jika baris sama dengan 126
+        kembali "        selesai jika"
+    selesai jika
+    jika baris sama dengan 127
+        kembali "    selesai ulangi"
+    selesai jika
+    jika baris sama dengan 128
+        kembali "    kembali ditemukan"
+    selesai jika
+    jika baris sama dengan 129
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 130
+        kembali "fungsi jawabanPertama menghasilkan teks"
+    selesai jika
+    jika baris sama dengan 131
+        kembali ("    buat pilihanJawaban sama dengan pisahTeks (ambil daftarJawaban nomorSoal) " tambah (kutipContoh) tambah "|" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 132
+        kembali "    kembali ambil pilihanJawaban 1"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22L baris berjenis angka menghasilkan teks
+    jika baris sama dengan 133
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 134
+        kembali "fungsi lanjutkanSoal pesanHasil"
+    selesai jika
+    jika baris sama dengan 135
+        kembali "    jika nomorSoal sama dengan panjang daftarSoal"
+    selesai jika
+    jika baris sama dengan 136
+        kembali "        selesaikanPermainan pesanHasil"
+    selesai jika
+    jika baris sama dengan 137
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 138
+        kembali "        ubah nomorSoal sama dengan nomorSoal tambah 1"
+    selesai jika
+    jika baris sama dengan 139
+        kembali "        tampilkanSoal"
+    selesai jika
+    jika baris sama dengan 140
+        kembali "        ubah hasilSekarang sama dengan pesanHasil"
+    selesai jika
+    jika baris sama dengan 141
+        kembali ("        ucapkan pesanHasil tambah " tambah (kutipContoh) tambah " Soal berikutnya: " tambah (kutipContoh) tambah " tambah soalSekarang")
+    selesai jika
+    jika baris sama dengan 142
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 143
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 144
+        kembali "fungsi selesaikanPermainan pesanHasil"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22M baris berjenis angka menghasilkan teks
+    jika baris sama dengan 145
+        kembali ("    ubah skorAkhir sama dengan " tambah (kutipContoh) tambah "Skor akhir " tambah (kutipContoh) tambah " tambah skor tambah " tambah (kutipContoh) tambah ". Benar " tambah (kutipContoh) tambah " tambah benarJumlah tambah " tambah (kutipContoh) tambah " dari " tambah (kutipContoh) tambah " tambah panjang daftarSoal tambah " tambah (kutipContoh) tambah " soal." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 146
+        kembali "    jika benarJumlah sama dengan panjang daftarSoal"
+    selesai jika
+    jika baris sama dengan 147
+        kembali ("        ubah hasilAkhir sama dengan " tambah (kutipContoh) tambah "Hebat, Bos. Semua soal terjawab benar." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 148
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 149
+        kembali "        jika benarJumlah lebih dari 3"
+    selesai jika
+    jika baris sama dengan 150
+        kembali ("            ubah hasilAkhir sama dengan " tambah (kutipContoh) tambah "Bagus, Bos. Permainan selesai dengan baik." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 151
+        kembali "        kalau tidak"
+    selesai jika
+    jika baris sama dengan 152
+        kembali ("            ubah hasilAkhir sama dengan " tambah (kutipContoh) tambah "Permainan selesai. Ayo berlatih lagi, Bos." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 153
+        kembali "        selesai jika"
+    selesai jika
+    jika baris sama dengan 154
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 155
+        kembali "    jika skor lebih dari skorTerbaik"
+    selesai jika
+    jika baris sama dengan 156
+        kembali "        ubah skorTerbaik sama dengan skor"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22N baris berjenis angka menghasilkan teks
+    jika baris sama dengan 157
+        kembali ("        simpanData " tambah (kutipContoh) tambah "skor terbaik teka teki" tambah (kutipContoh) tambah " skorTerbaik")
+    selesai jika
+    jika baris sama dengan 158
+        kembali ("        ubah teksSkorTerbaik sama dengan " tambah (kutipContoh) tambah "Skor terbaik " tambah (kutipContoh) tambah " tambah skorTerbaik")
+    selesai jika
+    jika baris sama dengan 159
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 160
+        kembali ("    buka layar " tambah (kutipContoh) tambah "Hasil Teka Teki" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 161
+        kembali ("    ucapkan pesanHasil tambah " tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah " tambah hasilAkhir tambah " tambah (kutipContoh) tambah " " tambah (kutipContoh) tambah " tambah skorAkhir")
+    selesai jika
+    jika baris sama dengan 162
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 163
+        kembali "fungsi periksaJawaban"
+    selesai jika
+    jika baris sama dengan 164
+        kembali ("    jika rapikan jawabanPemain sama dengan " tambah (kutipContoh) tambah "" tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 165
+        kembali ("        ubah hasilSekarang sama dengan " tambah (kutipContoh) tambah "Isi jawaban dulu, Bos." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 166
+        kembali ("        ucapkan " tambah (kutipContoh) tambah "Isi jawaban dulu, Bos." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 167
+        kembali "    kalau tidak"
+    selesai jika
+    jika baris sama dengan 168
+        kembali "        jika jawabanBenar"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22O baris berjenis angka menghasilkan teks
+    jika baris sama dengan 169
+        kembali "            buat nilaiSoal sama dengan poinDasar"
+    selesai jika
+    jika baris sama dengan 170
+        kembali "            jika petunjukDipakai"
+    selesai jika
+    jika baris sama dengan 171
+        kembali "                ubah nilaiSoal sama dengan nilaiSoal bagi 2"
+    selesai jika
+    jika baris sama dengan 172
+        kembali "            selesai jika"
+    selesai jika
+    jika baris sama dengan 173
+        kembali "            ubah skor sama dengan skor tambah nilaiSoal"
+    selesai jika
+    jika baris sama dengan 174
+        kembali "            ubah benarJumlah sama dengan benarJumlah tambah 1"
+    selesai jika
+    jika baris sama dengan 175
+        kembali ("            lanjutkanSoal " tambah (kutipContoh) tambah "Benar, Bos. Nilai tambah " tambah (kutipContoh) tambah " tambah nilaiSoal tambah " tambah (kutipContoh) tambah ". " tambah (kutipContoh) tambah " tambah ambil daftarPenjelasan nomorSoal")
+    selesai jika
+    jika baris sama dengan 176
+        kembali "        kalau tidak"
+    selesai jika
+    jika baris sama dengan 177
+        kembali "            ubah percobaan sama dengan percobaan tambah 1"
+    selesai jika
+    jika baris sama dengan 178
+        kembali "            jika percobaan kurang dari 2"
+    selesai jika
+    jika baris sama dengan 179
+        kembali ("                ubah hasilSekarang sama dengan " tambah (kutipContoh) tambah "Belum tepat. Coba sekali lagi, Bos." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 180
+        kembali ("                ucapkan " tambah (kutipContoh) tambah "Belum tepat. Coba sekali lagi, Bos." tambah (kutipContoh) tambah "")
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22P baris berjenis angka menghasilkan teks
+    jika baris sama dengan 181
+        kembali "            kalau tidak"
+    selesai jika
+    jika baris sama dengan 182
+        kembali ("                lanjutkanSoal " tambah (kutipContoh) tambah "Belum tepat. Jawabannya " tambah (kutipContoh) tambah " tambah jawabanPertama tambah " tambah (kutipContoh) tambah ". " tambah (kutipContoh) tambah " tambah ambil daftarPenjelasan nomorSoal")
+    selesai jika
+    jika baris sama dengan 183
+        kembali "            selesai jika"
+    selesai jika
+    jika baris sama dengan 184
+        kembali "        selesai jika"
+    selesai jika
+    jika baris sama dengan 185
+        kembali "    selesai jika"
+    selesai jika
+    jika baris sama dengan 186
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 187
+        kembali "fungsi mintaPetunjuk"
+    selesai jika
+    jika baris sama dengan 188
+        kembali "    ubah petunjukDipakai sama dengan benar"
+    selesai jika
+    jika baris sama dengan 189
+        kembali ("    ubah petunjukSekarang sama dengan " tambah (kutipContoh) tambah "Petunjuk: " tambah (kutipContoh) tambah " tambah ambil daftarPetunjuk nomorSoal")
+    selesai jika
+    jika baris sama dengan 190
+        kembali "    ucapkan petunjukSekarang"
+    selesai jika
+    jika baris sama dengan 191
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 192
+        kembali "fungsi lewatiSoal"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22Q baris berjenis angka menghasilkan teks
+    jika baris sama dengan 193
+        kembali ("    lanjutkanSoal " tambah (kutipContoh) tambah "Soal dilewati. Jawabannya " tambah (kutipContoh) tambah " tambah jawabanPertama tambah " tambah (kutipContoh) tambah ". " tambah (kutipContoh) tambah " tambah ambil daftarPenjelasan nomorSoal")
+    selesai jika
+    jika baris sama dengan 194
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 195
+        kembali "fungsi berhentiBermain"
+    selesai jika
+    jika baris sama dengan 196
+        kembali "    tutup layar"
+    selesai jika
+    jika baris sama dengan 197
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Permainan berhenti. Skor Bos " tambah (kutipContoh) tambah " tambah skor tambah " tambah (kutipContoh) tambah "." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 198
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 199
+        kembali "fungsi mainLagi"
+    selesai jika
+    jika baris sama dengan 200
+        kembali "    tutup layar"
+    selesai jika
+    jika baris sama dengan 201
+        kembali "    tutup layar"
+    selesai jika
+    jika baris sama dengan 202
+        kembali "    mulaiPaket paketAktif"
+    selesai jika
+    jika baris sama dengan 203
+        kembali "selesai fungsi"
+    selesai jika
+    jika baris sama dengan 204
+        kembali "fungsi kembaliKeMenu"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22R baris berjenis angka menghasilkan teks
+    jika baris sama dengan 205
+        kembali "    tutup layar"
+    selesai jika
+    jika baris sama dengan 206
+        kembali "    tutup layar"
+    selesai jika
+    jika baris sama dengan 207
+        kembali ("    ucapkan " tambah (kutipContoh) tambah "Kembali ke menu Teka Teki Cerdas." tambah (kutipContoh) tambah "")
+    selesai jika
+    jika baris sama dengan 208
+        kembali "selesai fungsi"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi kodeContoh22 baris berjenis angka menghasilkan teks
+    jika baris kurang dari 13
+        kembali kodeContoh22A baris
+    selesai jika
+    jika baris kurang dari 25
+        kembali kodeContoh22B baris
+    selesai jika
+    jika baris kurang dari 37
+        kembali kodeContoh22C baris
+    selesai jika
+    jika baris kurang dari 49
+        kembali kodeContoh22D baris
+    selesai jika
+    jika baris kurang dari 61
+        kembali kodeContoh22E baris
+    selesai jika
+    jika baris kurang dari 73
+        kembali kodeContoh22F baris
+    selesai jika
+    jika baris kurang dari 85
+        kembali kodeContoh22G baris
+    selesai jika
+    jika baris kurang dari 97
+        kembali kodeContoh22H baris
+    selesai jika
+    jika baris kurang dari 109
+        kembali kodeContoh22I baris
+    selesai jika
+    jika baris kurang dari 121
+        kembali kodeContoh22J baris
+    selesai jika
+    jika baris kurang dari 133
+        kembali kodeContoh22K baris
+    selesai jika
+    jika baris kurang dari 145
+        kembali kodeContoh22L baris
+    selesai jika
+    jika baris kurang dari 157
+        kembali kodeContoh22M baris
+    selesai jika
+    jika baris kurang dari 169
+        kembali kodeContoh22N baris
+    selesai jika
+    jika baris kurang dari 181
+        kembali kodeContoh22O baris
+    selesai jika
+    jika baris kurang dari 193
+        kembali kodeContoh22P baris
+    selesai jika
+    jika baris kurang dari 205
+        kembali kodeContoh22Q baris
+    selesai jika
+    jika baris kurang dari 217
+        kembali kodeContoh22R baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisKodeContohKeA contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh sama dengan 1
+        kembali kodeContoh01 baris
+    selesai jika
+    jika contoh sama dengan 2
+        kembali kodeContoh02 baris
+    selesai jika
+    jika contoh sama dengan 3
+        kembali kodeContoh03 baris
+    selesai jika
+    jika contoh sama dengan 4
+        kembali kodeContoh04 baris
+    selesai jika
+    jika contoh sama dengan 5
+        kembali kodeContoh05 baris
+    selesai jika
+    jika contoh sama dengan 6
+        kembali kodeContoh06 baris
+    selesai jika
+    jika contoh sama dengan 7
+        kembali kodeContoh07 baris
+    selesai jika
+    jika contoh sama dengan 8
+        kembali kodeContoh08 baris
+    selesai jika
+    jika contoh sama dengan 9
+        kembali kodeContoh09 baris
+    selesai jika
+    jika contoh sama dengan 10
+        kembali kodeContoh10 baris
+    selesai jika
+    jika contoh sama dengan 11
+        kembali kodeContoh11 baris
+    selesai jika
+    jika contoh sama dengan 12
+        kembali kodeContoh12 baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisKodeContohKeB contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh sama dengan 13
+        kembali kodeContoh13 baris
+    selesai jika
+    jika contoh sama dengan 14
+        kembali kodeContoh14 baris
+    selesai jika
+    jika contoh sama dengan 15
+        kembali kodeContoh15 baris
+    selesai jika
+    jika contoh sama dengan 16
+        kembali kodeContoh16 baris
+    selesai jika
+    jika contoh sama dengan 17
+        kembali kodeContoh17 baris
+    selesai jika
+    jika contoh sama dengan 18
+        kembali kodeContoh18 baris
+    selesai jika
+    jika contoh sama dengan 19
+        kembali kodeContoh19 baris
+    selesai jika
+    jika contoh sama dengan 20
+        kembali kodeContoh20 baris
+    selesai jika
+    jika contoh sama dengan 21
+        kembali kodeContoh21 baris
+    selesai jika
+    jika contoh sama dengan 22
+        kembali kodeContoh22 baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisKodeContohKe contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh kurang dari 13
+        kembali barisKodeContohKeA contoh baris
+    selesai jika
+    jika contoh kurang dari 23
+        kembali barisKodeContohKeB contoh baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh01 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Total belanja Rp7.000"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh02 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Kembalian Rp2.500"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh03 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Minum air waktu pagi"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Minum air waktu siang"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Minum air waktu sore"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "Minum air waktu malam"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "Selesai, badan segar"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh04 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Terlalu kecil"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Terlalu besar"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Benar, angkanya 7"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh05 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Isi belanja ada 4 macam"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "beras"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "gula"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "kopi"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "susu"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh06 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Hari 1, tabungan Rp5.000"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Hari 2, tabungan Rp10.000"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Hari 3, tabungan Rp15.000"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "Hari 4, tabungan Rp20.000"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "Hari 5, tabungan Rp25.000"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "Hari 6, tabungan Rp30.000"
+    selesai jika
+    jika baris sama dengan 7
+        kembali "Hari 7, tabungan Rp35.000"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh07 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Rata-rata 85"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Hasilnya sangat baik"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh08 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Harga awal Rp100.000"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Bayar Rp80.000"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh09 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Nomor 1, silakan maju"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Nomor 2, silakan maju"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Nomor 3, silakan maju"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "Nomor 4, silakan maju"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "Nomor 5, silakan maju"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "Antrean selesai"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh10 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Halo, Rasa. Selamat belajar Bahasa Nusantara"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh11 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Menu 1: Nasi"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Menu 2: Ayam"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Menu 3: Teh"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "Silakan pilih nomor menu"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh12 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Nilai tertinggi 92"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh13 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh14 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh15 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh16 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh17 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Belum ada catatan tambahan"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Total belanja Rp7.000"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Isi belanja ada 3 macam"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh18 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Stok Kopi tidak cukup"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Kopi sisa 7"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh19 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Harga termurah Rp5.000"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Total Rp24.000"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Rata-rata Rp8.000"
+    selesai jika
+    jika baris sama dengan 4
+        kembali "10000, 24000, 14000"
+    selesai jika
+    jika baris sama dengan 5
+        kembali "Yang mahal ada 2 macam"
+    selesai jika
+    jika baris sama dengan 6
+        kembali "Kopi Nusantara siap dijual"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh20 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Kunjungan ke-1"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "Belanja tersimpan kopi dan gula"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "Data kunjungan tersimpan di HP"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh21 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi keluaranContoh22 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi barisKeluaranContohKeA contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh sama dengan 1
+        kembali keluaranContoh01 baris
+    selesai jika
+    jika contoh sama dengan 2
+        kembali keluaranContoh02 baris
+    selesai jika
+    jika contoh sama dengan 3
+        kembali keluaranContoh03 baris
+    selesai jika
+    jika contoh sama dengan 4
+        kembali keluaranContoh04 baris
+    selesai jika
+    jika contoh sama dengan 5
+        kembali keluaranContoh05 baris
+    selesai jika
+    jika contoh sama dengan 6
+        kembali keluaranContoh06 baris
+    selesai jika
+    jika contoh sama dengan 7
+        kembali keluaranContoh07 baris
+    selesai jika
+    jika contoh sama dengan 8
+        kembali keluaranContoh08 baris
+    selesai jika
+    jika contoh sama dengan 9
+        kembali keluaranContoh09 baris
+    selesai jika
+    jika contoh sama dengan 10
+        kembali keluaranContoh10 baris
+    selesai jika
+    jika contoh sama dengan 11
+        kembali keluaranContoh11 baris
+    selesai jika
+    jika contoh sama dengan 12
+        kembali keluaranContoh12 baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisKeluaranContohKeB contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh sama dengan 13
+        kembali keluaranContoh13 baris
+    selesai jika
+    jika contoh sama dengan 14
+        kembali keluaranContoh14 baris
+    selesai jika
+    jika contoh sama dengan 15
+        kembali keluaranContoh15 baris
+    selesai jika
+    jika contoh sama dengan 16
+        kembali keluaranContoh16 baris
+    selesai jika
+    jika contoh sama dengan 17
+        kembali keluaranContoh17 baris
+    selesai jika
+    jika contoh sama dengan 18
+        kembali keluaranContoh18 baris
+    selesai jika
+    jika contoh sama dengan 19
+        kembali keluaranContoh19 baris
+    selesai jika
+    jika contoh sama dengan 20
+        kembali keluaranContoh20 baris
+    selesai jika
+    jika contoh sama dengan 21
+        kembali keluaranContoh21 baris
+    selesai jika
+    jika contoh sama dengan 22
+        kembali keluaranContoh22 baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisKeluaranContohKe contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh kurang dari 13
+        kembali barisKeluaranContohKeA contoh baris
+    selesai jika
+    jika contoh kurang dari 23
+        kembali barisKeluaranContohKeB contoh baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi masukanContoh01 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh02 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh03 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh04 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "5"
+    selesai jika
+    jika baris sama dengan 2
+        kembali "9"
+    selesai jika
+    jika baris sama dengan 3
+        kembali "7"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi masukanContoh05 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh06 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh07 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh08 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh09 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh10 baris berjenis angka menghasilkan teks
+    jika baris sama dengan 1
+        kembali "Rasa"
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi masukanContoh11 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh12 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh13 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh14 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh15 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh16 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh17 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh18 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh19 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh20 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh21 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi masukanContoh22 baris berjenis angka menghasilkan teks
+    kembali ""
+selesai fungsi
+fungsi barisMasukanContohKeA contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh sama dengan 1
+        kembali masukanContoh01 baris
+    selesai jika
+    jika contoh sama dengan 2
+        kembali masukanContoh02 baris
+    selesai jika
+    jika contoh sama dengan 3
+        kembali masukanContoh03 baris
+    selesai jika
+    jika contoh sama dengan 4
+        kembali masukanContoh04 baris
+    selesai jika
+    jika contoh sama dengan 5
+        kembali masukanContoh05 baris
+    selesai jika
+    jika contoh sama dengan 6
+        kembali masukanContoh06 baris
+    selesai jika
+    jika contoh sama dengan 7
+        kembali masukanContoh07 baris
+    selesai jika
+    jika contoh sama dengan 8
+        kembali masukanContoh08 baris
+    selesai jika
+    jika contoh sama dengan 9
+        kembali masukanContoh09 baris
+    selesai jika
+    jika contoh sama dengan 10
+        kembali masukanContoh10 baris
+    selesai jika
+    jika contoh sama dengan 11
+        kembali masukanContoh11 baris
+    selesai jika
+    jika contoh sama dengan 12
+        kembali masukanContoh12 baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisMasukanContohKeB contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh sama dengan 13
+        kembali masukanContoh13 baris
+    selesai jika
+    jika contoh sama dengan 14
+        kembali masukanContoh14 baris
+    selesai jika
+    jika contoh sama dengan 15
+        kembali masukanContoh15 baris
+    selesai jika
+    jika contoh sama dengan 16
+        kembali masukanContoh16 baris
+    selesai jika
+    jika contoh sama dengan 17
+        kembali masukanContoh17 baris
+    selesai jika
+    jika contoh sama dengan 18
+        kembali masukanContoh18 baris
+    selesai jika
+    jika contoh sama dengan 19
+        kembali masukanContoh19 baris
+    selesai jika
+    jika contoh sama dengan 20
+        kembali masukanContoh20 baris
+    selesai jika
+    jika contoh sama dengan 21
+        kembali masukanContoh21 baris
+    selesai jika
+    jika contoh sama dengan 22
+        kembali masukanContoh22 baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi barisMasukanContohKe contoh berjenis angka baris berjenis angka menghasilkan teks
+    jika contoh kurang dari 13
+        kembali barisMasukanContohKeA contoh baris
+    selesai jika
+    jika contoh kurang dari 23
+        kembali barisMasukanContohKeB contoh baris
+    selesai jika
+    kembali ""
+selesai fungsi
+fungsi teksSamaPersis a berjenis teks b berjenis teks menghasilkan angka
+    buat isiA sama dengan teksByte a
+    buat isiB sama dengan teksByte b
+    jika panjang isiA sama dengan panjang isiB
+        buat i sama dengan 1
+        ulangi selama i kurang dari panjang isiA tambah 1
+            jika ambilByte isiA i sama dengan ambilByte isiB i
+                ubah i sama dengan i tambah 1
+            kalau tidak
+                kembali 0
+            selesai jika
+        selesai ulangi
+        kembali 1
+    selesai jika
+    kembali 0
+selesai fungsi
+fungsi jumlahContoh menghasilkan angka
+    buat jumlah sama dengan 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari 31
+        jika panjang (judulContohKe i) lebih dari 0
+            ubah jumlah sama dengan jumlah tambah 1
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali jumlah
+selesai fungsi
+fungsi cariContoh judul berjenis teks menghasilkan angka
+    buat i sama dengan 1
+    ulangi selama i kurang dari 23
+        jika teksSamaPersis (judulContohKe i) judul sama dengan 1
+            kembali i
+        selesai jika
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali 0
+selesai fungsi
+fungsi totalBarisKodeContoh menghasilkan angka
+    buat total sama dengan 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari 23
+        ubah total sama dengan total tambah jumlahKodeContohKe i
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali total
+selesai fungsi
+fungsi totalKeluaranContoh menghasilkan angka
+    buat total sama dengan 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari 23
+        ubah total sama dengan total tambah jumlahKeluaranContohKe i
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali total
+selesai fungsi
+fungsi totalMasukanContoh menghasilkan angka
+    buat total sama dengan 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari 23
+        ubah total sama dengan total tambah jumlahMasukanContohKe i
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali total
+selesai fungsi
+fungsi totalLayarContoh menghasilkan angka
+    buat total sama dengan 0
+    buat i sama dengan 1
+    ulangi selama i kurang dari 23
+        ubah total sama dengan total tambah adaLayarContohKe i
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali total
+selesai fungsi
+fungsi sidikTeksContoh sidik berjenis angka nilai berjenis teks menghasilkan angka
+    buat isi sama dengan teksByte nilai
+    buat hasil sama dengan sidik
+    buat i sama dengan 1
+    ulangi selama i kurang dari panjang isi tambah 1
+        ubah hasil sama dengan sisaBagi (hasil kali 31 tambah ambilByte isi i) 1000003
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali sisaBagi (hasil kali 31 tambah 10) 1000003
+selesai fungsi
+fungsi sidikSemuaContoh menghasilkan angka
+    buat hasil sama dengan 7
+    buat i sama dengan 1
+    ulangi selama i kurang dari 23
+        ubah hasil sama dengan sidikTeksContoh hasil (judulContohKe i)
+        ubah hasil sama dengan sidikTeksContoh hasil (keteranganContohKe i)
+        buat j sama dengan 1
+        ulangi selama j kurang dari jumlahKodeContohKe i tambah 1
+            ubah hasil sama dengan sidikTeksContoh hasil (barisKodeContohKe i j)
+            ubah j sama dengan j tambah 1
+        selesai ulangi
+        buat k sama dengan 1
+        ulangi selama k kurang dari jumlahKeluaranContohKe i tambah 1
+            ubah hasil sama dengan sidikTeksContoh hasil (barisKeluaranContohKe i k)
+            ubah k sama dengan k tambah 1
+        selesai ulangi
+        buat m sama dengan 1
+        ulangi selama m kurang dari jumlahMasukanContohKe i tambah 1
+            ubah hasil sama dengan sidikTeksContoh hasil (barisMasukanContohKe i m)
+            ubah m sama dengan m tambah 1
+        selesai ulangi
+        ubah hasil sama dengan sisaBagi (hasil kali 31 tambah adaLayarContohKe i) 1000003
+        ubah hasil sama dengan sisaBagi (hasil kali 31 tambah acakContohKe i) 1000003
+        ubah i sama dengan i tambah 1
+    selesai ulangi
+    kembali hasil
+selesai fungsi
+fungsi hasilPeriksaContoh menghasilkan angka
+    kembali jumlahContoh kali 10000 tambah totalBarisKodeContoh kali 10 tambah totalLayarContoh
+selesai fungsi
+fungsi berikutnya kini berjenis angka menghasilkan angka
+    kembali kini tambah hasilPeriksaContoh tambah sidikSemuaContoh
+selesai fungsi
+layar ContohProgramBadan
+judul "Dua Puluh Dua Contoh Editor"
+daftar
+butir "Daftar Contoh Badan"
+butir "Kode Contoh Badan"
+butir "Keluaran Contoh Badan"
+selesai daftar
+tombol "Periksa Semua Contoh"
+ketika ditekan berikutnya
+status "Hasil Contoh: "
+selesai layar

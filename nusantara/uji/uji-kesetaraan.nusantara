@@ -1,0 +1,89 @@
+catatan Uji kesetaraan semantik aturan 0.9, sesi fokus100-0712.
+catatan Padanan Nusantara dari cermin_kesetaraan.py: format
+catatan rupiah, angka dari jawaban Indonesia, dan label sekali
+catatan dengan galat Bahasa Indonesia bernomor baris, meniru
+catatan perilaku BahasaInti.kt formatRupiah, ubahJadiAngka,
+catatan dan periksaLabel. Belum dijalankan penyusun umum5 pada
+catatan sesi ini; yang terukur lulus adalah cermin Python-nya
+catatan (26 kasus). Jangan klaim setara DEX sebelum umum5
+catatan menyusun berkas ini dan keluarannya sama persis.
+buat ksStatus sama dengan "Belum jalan"
+layar "Uji Kesetaraan Nusantara"
+tulisan ksStatus
+tombol "Jalan" ketuk ksJalan
+selesai layar
+fungsi ksJalan
+    buat lulus sama dengan 0
+    jika ksRupiah 1234567 sama dengan "Rp1.234.567"
+        ubah lulus sama dengan lulus tambah 1
+    selesai jika
+    jika ksRupiah 15000 sama dengan "Rp15.000"
+        ubah lulus sama dengan lulus tambah 1
+    selesai jika
+    jika ksRupiah 0 sama dengan "Rp0"
+        ubah lulus sama dengan lulus tambah 1
+    selesai jika
+    jika ksAngkaTeks "12.500" sama dengan 12500
+        ubah lulus sama dengan lulus tambah 1
+    selesai jika
+    jika ksGalatLabel "Menu hari ini" 3 "Menu hari ini" 2 sama dengan "Baris 3: Label sudah dipakai di baris 2, jadi nama itu terbaca dobel. Perbaikan: Setiap nama dan label cukup satu kali."
+        ubah lulus sama dengan lulus tambah 1
+    selesai jika
+    jika panjang (ksGalatLabel "" 2 "Warung" 1) lebih dari 0
+        ubah lulus sama dengan lulus tambah 1
+    selesai jika
+    ubah ksStatus sama dengan "kesetaraan lulus " tambah lulus tambah " dari 6"
+selesai fungsi
+fungsi ksRupiah nilai berjenis angka menghasilkan teks
+    catatan Kelompok ribuan dipisah titik, awalan Rp, sen
+    catatan dua angka sesudah koma bila ada, negatif di depan.
+    buat negatif sama dengan nilai kurang dari 0
+    buat mutlakNilai sama dengan mutlak nilai
+    buat bulat sama dengan lantai mutlakNilai
+    buat sen sama dengan lantai ((mutlakNilai kurang bulat) kali 100 tambah 0,5)
+    buat hasil sama dengan ksKelompok bulat
+    jika sen lebih dari 0
+        jika sen kurang dari 10
+            ubah hasil sama dengan hasil tambah ",0" tambah sen
+        kalau tidak
+            ubah hasil sama dengan hasil tambah "," tambah sen
+        selesai jika
+    selesai jika
+    jika negatif
+        kembali "-Rp" tambah hasil
+    selesai jika
+    kembali "Rp" tambah hasil
+selesai fungsi
+fungsi ksKelompok bulat berjenis angka menghasilkan teks
+    jika bulat kurang dari 1000
+        kembali teks bulat
+    selesai jika
+    buat sisa sama dengan bulat kurang ((lantai (bulat bagi 1000)) kali 1000)
+    buat ekor sama dengan teks sisa
+    jika sisa kurang dari 10
+        ubah ekor sama dengan "00" tambah ekor
+    kalau tidak
+        jika sisa kurang dari 100
+            ubah ekor sama dengan "0" tambah ekor
+        selesai jika
+    selesai jika
+    kembali (ksKelompok (lantai (bulat bagi 1000))) tambah "." tambah ekor
+selesai fungsi
+fungsi ksAngkaTeks jawaban berjenis teks menghasilkan angka
+    catatan Tulisan uang Indonesia: 12.500 berarti 12500,
+    catatan 3,14 berarti tiga koma empat belas. Fungsi angka
+    catatan bawaan yang mengerjakan aturan ini; di sini hanya
+    catatan dibungkus supaya kasus uji terbaca satu-satu.
+    kembali angka jawaban
+selesai fungsi
+fungsi ksGalatLabel label berjenis teks baris berjenis angka labelLama berjenis teks barisLama berjenis angka menghasilkan teks
+    catatan Hasil kosong berarti sah; hasil berisi galat siap
+    catatan dibacakan, persis pola BahasaError Kotlin.
+    jika panjang (rapikan label) sama dengan 0
+        kembali "Baris " tambah baris tambah ": Label kosong, jadi pembaca layar tidak bisa menyebutnya. Perbaikan: Isi label dengan nama yang jelas dalam tanda kutip."
+    selesai jika
+    jika rapikan label sama dengan rapikan labelLama
+        kembali "Baris " tambah baris tambah ": Label sudah dipakai di baris " tambah barisLama tambah ", jadi nama itu terbaca dobel. Perbaikan: Setiap nama dan label cukup satu kali."
+    selesai jika
+    kembali ""
+selesai fungsi

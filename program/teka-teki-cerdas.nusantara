@@ -1,0 +1,208 @@
+catatan Teka Teki Cerdas ditulis 100 persen dengan Bahasa Nusantara
+catatan Layar, soal, jawaban, skor, petunjuk, tingkat, dan suara hasil semua kata Nusantara
+buat skorTerbaik sama dengan bacaData "skor terbaik teka teki" 0
+buat teksSkorTerbaik sama dengan "Skor terbaik " tambah skorTerbaik
+buat paketAktif sama dengan "Paket Nusantara"
+buat nomorSoal sama dengan 1
+buat skor sama dengan 0
+buat benarJumlah sama dengan 0
+buat percobaan sama dengan 0
+buat petunjukDipakai sama dengan salah
+buat soalSekarang sama dengan "Pilih paket untuk mulai bermain."
+buat statusSkor sama dengan "Skor 0"
+buat petunjukSekarang sama dengan "Petunjuk belum dibuka."
+buat hasilSekarang sama dengan "Jawab soal lalu ketuk Periksa jawaban."
+buat hasilAkhir sama dengan "Permainan selesai."
+buat skorAkhir sama dengan "Skor akhir 0"
+buat daftarSoal sama dengan daftar "Soal belum dipilih"
+buat daftarJawaban sama dengan daftar "belum"
+buat daftarPetunjuk sama dengan daftar "Pilih paket dulu."
+buat daftarPenjelasan sama dengan daftar "Belum ada penjelasan."
+buat soalNusantara sama dengan daftar "Apa ibu kota Indonesia?", "Apa bahasa resmi Indonesia?", "Pulau apa yang terbesar di Indonesia?", "Apa judul lagu kebangsaan Indonesia?", "Apa nama lambang negara Indonesia?", "Apa mata uang Indonesia?"
+buat jawabanNusantara sama dengan daftar "jakarta", "bahasa indonesia", "kalimantan|borneo", "indonesia raya", "garuda pancasila|garuda", "rupiah"
+buat petunjukNusantara sama dengan daftar "Kota ini ada di Pulau Jawa.", "Bahasa ini dipakai di sekolah dan kantor.", "Pulau ini dilalui garis khatulistiwa.", "Lagu ini diciptakan Wage Rudolf Supratman.", "Lambangnya berupa burung besar.", "Uang ini dipakai untuk belanja setiap hari."
+buat penjelasanNusantara sama dengan daftar "Ibu kota Indonesia adalah Jakarta.", "Bahasa resmi Indonesia adalah Bahasa Indonesia.", "Pulau terbesar di Indonesia adalah Kalimantan.", "Lagu kebangsaan Indonesia adalah Indonesia Raya.", "Lambang negara Indonesia adalah Garuda Pancasila.", "Mata uang Indonesia adalah Rupiah."
+buat soalAlam sama dengan daftar "Benda langit apa yang menerangi siang hari?", "Air yang membeku berubah menjadi apa?", "Tumbuhan membuat makanan dengan bantuan cahaya. Proses itu disebut apa?", "Hewan terbesar di laut adalah apa?", "Gas apa yang dihirup manusia untuk bernapas?", "Di planet apa kita tinggal?"
+buat jawabanAlam sama dengan daftar "matahari", "es", "fotosintesis", "paus biru|paus", "oksigen", "bumi"
+buat petunjukAlam sama dengan daftar "Benda ini terbit di timur.", "Bentuknya padat dan terasa dingin.", "Daun hijau melakukannya pada siang hari.", "Hewan ini menyusui anaknya.", "Gas ini juga ada di udara bebas.", "Planet ini disebut planet biru."
+buat penjelasanAlam sama dengan daftar "Matahari menerangi siang hari.", "Air yang membeku menjadi es.", "Proses tumbuhan membuat makanan disebut fotosintesis.", "Hewan terbesar di laut adalah paus biru.", "Manusia bernapas dengan oksigen.", "Kita tinggal di planet Bumi."
+buat soalLogika sama dengan daftar "Berapa hasil 7 tambah 8?", "Bilangan apa sesudah 99?", "Berapa setengah dari 50?", "Segitiga mempunyai berapa sisi?", "Berapa hasil 6 kali 6?", "Bilangan genap apa sesudah 14?"
+buat jawabanLogika sama dengan daftar "15|lima belas", "100|seratus", "25|dua puluh lima", "3|tiga", "36|tiga puluh enam", "16|enam belas"
+buat petunjukLogika sama dengan daftar "Hitung naik delapan langkah dari tujuh.", "Tambahkan satu pada sembilan puluh sembilan.", "Bagi lima puluh menjadi dua bagian sama besar.", "Gambar bentuknya lalu hitung garis tepinya.", "Enam kelompok berisi enam.", "Bilangan genap naik dua setiap langkah."
+buat penjelasanLogika sama dengan daftar "Tujuh tambah delapan sama dengan lima belas.", "Sesudah sembilan puluh sembilan adalah seratus.", "Setengah dari lima puluh adalah dua puluh lima.", "Segitiga mempunyai tiga sisi.", "Enam kali enam sama dengan tiga puluh enam.", "Bilangan genap sesudah empat belas adalah enam belas."
+layar "Teka Teki Cerdas"
+gambar bantuan "Otak untuk berpikir cerdas" animasi membesar
+judul "Pilih paket soal" animasi memudar
+tulisan "Jawab enam soal. Huruf besar dan kecil tidak masalah."
+pilih satu tingkatKesulitan "Tingkat kesulitan" "Mudah" "Sedang" "Sulit"
+baris menu "Paket Nusantara" "Ibu kota, bahasa, dan lambang" ketuk mulaiPaket animasi geser
+baris menu "Paket Alam" "Matahari, tumbuhan, dan hewan" ketuk mulaiPaket animasi geser
+baris menu "Paket Logika" "Angka dan bentuk" ketuk mulaiPaket animasi geser
+tulisan teksSkorTerbaik
+tombol "Dengarkan cara main" ketuk dengarkanCaraMain animasi memudar
+selesai layar
+layar "Soal Teka Teki"
+judul "Soal" animasi memudar
+tulisan soalSekarang
+tulisan statusSkor
+isian jawabanPemain "Jawaban Bos"
+tulisan petunjukSekarang
+tulisan hasilSekarang
+tombol "Periksa jawaban" ketuk periksaJawaban animasi memudar
+tombol "Minta petunjuk" ketuk mintaPetunjuk animasi memudar
+tombol "Lewati soal" ketuk lewatiSoal animasi memudar
+tombol "Berhenti bermain" ketuk berhentiBermain animasi memudar
+selesai layar
+layar "Hasil Teka Teki"
+gambar selesai "Tanda permainan selesai" animasi membesar
+judul "Permainan selesai" animasi memudar
+tulisan hasilAkhir
+tulisan skorAkhir
+tombol "Main lagi" ketuk mainLagi animasi memudar
+tombol "Kembali ke menu" ketuk kembaliKeMenu animasi memudar
+selesai layar
+fungsi dengarkanCaraMain
+    ucapkan "Pilih tingkat kesulitan, lalu ketuk paket soal. Tulis jawaban, lalu ketuk Periksa jawaban. Petunjuk mengurangi nilai soal menjadi setengah."
+selesai fungsi
+fungsi poinDasar menghasilkan angka
+    jika tingkatKesulitan sama dengan "Sulit"
+        kembali 30
+    selesai jika
+    jika tingkatKesulitan sama dengan "Sedang"
+        kembali 20
+    selesai jika
+    kembali 10
+selesai fungsi
+fungsi tampilkanSoal
+    ubah soalSekarang sama dengan ambil daftarSoal nomorSoal
+    ubah statusSkor sama dengan "Skor " tambah skor tambah ". Soal " tambah nomorSoal tambah " dari " tambah panjang daftarSoal tambah "."
+    ubah petunjukSekarang sama dengan "Petunjuk belum dibuka."
+    ubah hasilSekarang sama dengan "Jawab soal lalu ketuk Periksa jawaban."
+    ubah jawabanPemain sama dengan ""
+    ubah percobaan sama dengan 0
+    ubah petunjukDipakai sama dengan salah
+selesai fungsi
+fungsi mulaiPaket paketDipilih
+    ubah paketAktif sama dengan paketDipilih
+    jika paketDipilih sama dengan "Paket Alam"
+        ubah daftarSoal sama dengan soalAlam
+        ubah daftarJawaban sama dengan jawabanAlam
+        ubah daftarPetunjuk sama dengan petunjukAlam
+        ubah daftarPenjelasan sama dengan penjelasanAlam
+    kalau tidak
+        jika paketDipilih sama dengan "Paket Logika"
+            ubah daftarSoal sama dengan soalLogika
+            ubah daftarJawaban sama dengan jawabanLogika
+            ubah daftarPetunjuk sama dengan petunjukLogika
+            ubah daftarPenjelasan sama dengan penjelasanLogika
+        kalau tidak
+            ubah daftarSoal sama dengan soalNusantara
+            ubah daftarJawaban sama dengan jawabanNusantara
+            ubah daftarPetunjuk sama dengan petunjukNusantara
+            ubah daftarPenjelasan sama dengan penjelasanNusantara
+        selesai jika
+    selesai jika
+    ubah nomorSoal sama dengan 1
+    ubah skor sama dengan 0
+    ubah benarJumlah sama dengan 0
+    tampilkanSoal
+    buka layar "Soal Teka Teki"
+    ucapkan paketDipilih tambah " tingkat " tambah tingkatKesulitan tambah " dimulai. Soal pertama: " tambah soalSekarang
+selesai fungsi
+fungsi rapikanJawaban jawaban berjenis teks menghasilkan teks
+    buat hasil sama dengan hurufKecil (rapikan jawaban)
+    ubah hasil sama dengan gantiTeks hasil "." ""
+    ubah hasil sama dengan gantiTeks hasil "!" ""
+    ubah hasil sama dengan gantiTeks hasil "?" ""
+    kembali rapikan hasil
+selesai fungsi
+fungsi jawabanBenar menghasilkan benar salah
+    buat jawabanBos sama dengan rapikanJawaban jawabanPemain
+    buat pilihanJawaban sama dengan pisahTeks (ambil daftarJawaban nomorSoal) "|"
+    buat ditemukan sama dengan salah
+    untuk setiap satuJawaban dalam pilihanJawaban
+        jika jawabanBos sama dengan satuJawaban
+            ubah ditemukan sama dengan benar
+        selesai jika
+    selesai ulangi
+    kembali ditemukan
+selesai fungsi
+fungsi jawabanPertama menghasilkan teks
+    buat pilihanJawaban sama dengan pisahTeks (ambil daftarJawaban nomorSoal) "|"
+    kembali ambil pilihanJawaban 1
+selesai fungsi
+fungsi lanjutkanSoal pesanHasil
+    jika nomorSoal sama dengan panjang daftarSoal
+        selesaikanPermainan pesanHasil
+    kalau tidak
+        ubah nomorSoal sama dengan nomorSoal tambah 1
+        tampilkanSoal
+        ubah hasilSekarang sama dengan pesanHasil
+        ucapkan pesanHasil tambah " Soal berikutnya: " tambah soalSekarang
+    selesai jika
+selesai fungsi
+fungsi selesaikanPermainan pesanHasil
+    ubah skorAkhir sama dengan "Skor akhir " tambah skor tambah ". Benar " tambah benarJumlah tambah " dari " tambah panjang daftarSoal tambah " soal."
+    jika benarJumlah sama dengan panjang daftarSoal
+        ubah hasilAkhir sama dengan "Hebat, Bos. Semua soal terjawab benar."
+    kalau tidak
+        jika benarJumlah lebih dari 3
+            ubah hasilAkhir sama dengan "Bagus, Bos. Permainan selesai dengan baik."
+        kalau tidak
+            ubah hasilAkhir sama dengan "Permainan selesai. Ayo berlatih lagi, Bos."
+        selesai jika
+    selesai jika
+    jika skor lebih dari skorTerbaik
+        ubah skorTerbaik sama dengan skor
+        simpanData "skor terbaik teka teki" skorTerbaik
+        ubah teksSkorTerbaik sama dengan "Skor terbaik " tambah skorTerbaik
+    selesai jika
+    buka layar "Hasil Teka Teki"
+    ucapkan pesanHasil tambah " " tambah hasilAkhir tambah " " tambah skorAkhir
+selesai fungsi
+fungsi periksaJawaban
+    jika rapikan jawabanPemain sama dengan ""
+        ubah hasilSekarang sama dengan "Isi jawaban dulu, Bos."
+        ucapkan "Isi jawaban dulu, Bos."
+    kalau tidak
+        jika jawabanBenar
+            buat nilaiSoal sama dengan poinDasar
+            jika petunjukDipakai
+                ubah nilaiSoal sama dengan nilaiSoal bagi 2
+            selesai jika
+            ubah skor sama dengan skor tambah nilaiSoal
+            ubah benarJumlah sama dengan benarJumlah tambah 1
+            lanjutkanSoal "Benar, Bos. Nilai tambah " tambah nilaiSoal tambah ". " tambah ambil daftarPenjelasan nomorSoal
+        kalau tidak
+            ubah percobaan sama dengan percobaan tambah 1
+            jika percobaan kurang dari 2
+                ubah hasilSekarang sama dengan "Belum tepat. Coba sekali lagi, Bos."
+                ucapkan "Belum tepat. Coba sekali lagi, Bos."
+            kalau tidak
+                lanjutkanSoal "Belum tepat. Jawabannya " tambah jawabanPertama tambah ". " tambah ambil daftarPenjelasan nomorSoal
+            selesai jika
+        selesai jika
+    selesai jika
+selesai fungsi
+fungsi mintaPetunjuk
+    ubah petunjukDipakai sama dengan benar
+    ubah petunjukSekarang sama dengan "Petunjuk: " tambah ambil daftarPetunjuk nomorSoal
+    ucapkan petunjukSekarang
+selesai fungsi
+fungsi lewatiSoal
+    lanjutkanSoal "Soal dilewati. Jawabannya " tambah jawabanPertama tambah ". " tambah ambil daftarPenjelasan nomorSoal
+selesai fungsi
+fungsi berhentiBermain
+    tutup layar
+    ucapkan "Permainan berhenti. Skor Bos " tambah skor tambah "."
+selesai fungsi
+fungsi mainLagi
+    tutup layar
+    tutup layar
+    mulaiPaket paketAktif
+selesai fungsi
+fungsi kembaliKeMenu
+    tutup layar
+    tutup layar
+    ucapkan "Kembali ke menu Teka Teki Cerdas."
+selesai fungsi
