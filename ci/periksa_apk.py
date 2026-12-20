@@ -128,7 +128,14 @@ def periksa_v2(apk):
     wajib(id_pasangan == 0x7109871A,
           "id pasangan v2 bukan 0x7109871a: %#x" % id_pasangan)
     nilai = apk[awal_blok + 20:awal_blok + 16 + panjang_pasangan]
-    penanda = baca_urutan(nilai)
+    # Spesifikasi resmi: nilai v2 adalah urutan
+    # berpanjang berisi penanda berpanjang. APK lama
+    # tanpa bungkus urutan (v1.0.2/v0.8.2) wajib gagal
+    # di sini, seperti ditolak Android sungguhan.
+    urutan_penanda, sisa_nilai = baca_berpanjang(nilai, 0)
+    wajib(sisa_nilai == len(nilai),
+          "nilai v2 punya sisa sesudah urutan penanda")
+    penanda = baca_urutan(urutan_penanda)
     wajib(len(penanda) == 1, "penanda v2 harus tepat satu")
     data, sisa = baca_berpanjang(penanda[0], 0)
     daftar_tanda, sisa = baca_berpanjang(penanda[0], sisa)

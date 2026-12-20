@@ -24028,7 +24028,9 @@ catatan tangan, kunci umum SPKI, semuanya berpanjang.
     buat penanda sama dengan tdBerpanjang data
     ubah penanda sama dengan gabungByte penanda (tdBerpanjang daftarTanda)
     ubah penanda sama dengan gabungByte penanda (tdBerpanjang tdSpkiSimpanan)
-    buat nilai sama dengan tdBerpanjang penanda
+catatan Nilai v2 urutan berpanjang penanda berpanjang,
+catatan tanpa bungkus urutan Android menolak tanda.
+    buat nilai sama dengan tdBerpanjang (tdBerpanjang penanda)
     buat pasangan sama dengan gabungByte (tdAngka64Byte (panjang nilai tambah 4)) (tdAngka32Byte 1896449818)
     ubah pasangan sama dengan gabungByte pasangan nilai
     buat ukuranBlok sama dengan panjang pasangan tambah 24

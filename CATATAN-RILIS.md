@@ -112,3 +112,8 @@ ada sama sekali berarti APK uji berlabel jujur belum
 kunci bersama. Tidak berpura-pura memakai kunci bersama. Belum terbukti
 dengan secret sungguhan di CI Actions.
 Aplikasi ini belum dimasukkan ke katalog PLA Store.
+
+Perbaikan tanda tangan: nilai blok tanda tangan v2 kini
+memakai bungkus urutan berpanjang penanda berpanjang sesuai
+spesifikasi resmi Android, sehingga APK diterima pemasang
+Android. Pemeriksa APK diperketat dan menolak bentuk lama.
