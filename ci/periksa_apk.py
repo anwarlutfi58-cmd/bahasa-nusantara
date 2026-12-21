@@ -170,6 +170,10 @@ def periksa_v2(apk):
           == 0x0103, "algoritma tanda tangan v2 bukan 0x0103")
     tanda, _ = baca_berpanjang(tanda_daftar[0], 4)
     n, e = rsa_dari_spki(spki)
+    wajib(n.bit_length() >= 2048,
+          "kunci RSA v2 %d bit terlalu lemah, Android "
+          "menolaknya: wajib sekurang-kurangnya 2048 bit"
+          % n.bit_length())
     ukuran_kunci = (n.bit_length() + 7) // 8
     wajib(len(tanda) == ukuran_kunci,
           "panjang tanda tangan %d bukan ukuran kunci %d"

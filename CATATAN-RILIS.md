@@ -1,5 +1,7 @@
 # Nusantara
 
+Versi uji 0.8.4 (21 Desember 2026): kunci uji RSA naik dari 1024 ke 2048 bit, karena Android menolak kunci di bawah 2048 bit walau pemeriksa desktop meloloskan. Pemeriksa APK kini menolak kunci di bawah 2048 bit. Isi aplikasi sama dengan 0.8.3, hanya tanda tangan dan nomor versi yang berubah. Kunci uji, bukan kunci bersama PLA, tidak masuk PLA Store.
+
 Bahasa Nusantara adalah bahasa pemrograman buatan kita sendiri,
 dengan nama resmi yang diputuskan Bos rasa pada 15 Desember 2026.
 

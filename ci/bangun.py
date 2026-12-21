@@ -391,7 +391,7 @@ def mode_uji(a, kode):
         kunci_pem = os.path.join(folder_tmp, "kunci.pem")
         for argumen in (
                 [openssl, "genrsa", "-traditional", "-out",
-                 kunci_pem, "1024"],
+                 kunci_pem, "2048"],
                 [openssl, "rsa", "-in", kunci_pem, "-outform",
                  "DER", "-out",
                  os.path.join(folder_tmp, "kunci.der")],
