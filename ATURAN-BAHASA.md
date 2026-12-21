@@ -18,7 +18,10 @@ Aturan 0.8 menambah gambar dan animasi: dua kata kunci baru
 gambar dan animasi, ikon garis buatan sendiri, dan gerakan
 halus yang aman untuk pembaca layar. Aturan 0.9 menambah
 jaringan aman: satu fungsi ambilTeks, tanpa kata kunci baru,
-sehingga kata kunci tetap 46 dan fungsi bawaan menjadi 47.
+sehingga kata kunci tetap 46 dan fungsi bawaan aturan 0.9
+menjadi 47. Sesudah aturan 0.9 penyusun menambah enam kata
+berkas dan kata bit bukanBit, tanpa kata kunci baru; lihat
+bagian Berkas dan operasi bit.
 
 ## Aturan tetap Bos rasa
 
@@ -579,7 +582,8 @@ ucapkan "Halo"
 ## Jaringan aman
 
 Aturan 0.9 menambah satu fungsi, jadi seluruhnya 47 fungsi
-bawaan: `ambilTeks` mengambil teks dari internet lewat satu
+bawaan pada aturan 0.9: `ambilTeks` mengambil teks dari
+internet lewat satu
 pintu yang dijaga berlapis, pilihan Bos nomor 23.
 
 ```text
@@ -618,6 +622,61 @@ selesai coba
   pilihan pengguna" bila tidak dinyatakan. Badan aplikasi
   menyatakan izin itu di kepalanya karena penafsirnya
   menyediakan `ambilTeks` untuk program pengguna.
+
+## Berkas dan operasi bit
+
+Sesudah aturan 0.9 ada enam kata berkas untuk katalog dan
+cadangan mandiri tanpa internet, tanpa kata kunci baru dan
+tanpa izin internet. Nama berkasnya teks, jenis masukan dan
+hasilnya diperiksa sebelum program berjalan, dan masukan
+salah jenis ditolak dengan pesan Indonesia menyebut baris,
+fungsi, dan jenis yang wajib, misalnya masukan ke-2
+`salinBerkas` yang angka ditolak karena harus teks:
+
+- `sidikBerkas nama` menghasilkan teks: sidik SHA-256 isi
+  berkas sebagai teks heks 64 huruf, untuk membuktikan isi
+  katalog atau cadangan tidak berubah.
+- `ukuranBerkas nama` menghasilkan angka: ukuran isi berkas
+  dalam byte.
+- `salinBerkas asal tujuan` menghasilkan benar salah:
+  benar bila isi berkas asal tersalin utuh ke tujuan.
+- `crc32Berkas nama` menghasilkan angka: nilai CRC32 isi
+  berkas, pemeriksaan cepat isi salinan sama dengan asal.
+- `pindahBerkas asal tujuan` menghasilkan benar salah:
+  benar bila isi tersalin ke tujuan dan berkas asal
+  terhapus, jadi berkas berpindah tempat.
+- `samaBerkas namaPertama namaKedua` menghasilkan benar
+  salah: benar bila isi kedua berkas sama persis byte demi
+  byte, untuk membuktikan hasil salin atau pindah utuh.
+
+Contoh katalog dan cadangan:
+
+```text
+buat sidikKatalog sama dengan sidikBerkas "katalog.txt"
+buat ukuranKatalog sama dengan ukuranBerkas "katalog.txt"
+buat crcKatalog sama dengan crc32Berkas "katalog.txt"
+buat tersalin sama dengan salinBerkas "katalog.txt" "katalog-cadangan.txt"
+buat isiSama sama dengan samaBerkas "katalog.txt" "katalog-cadangan.txt"
+buat terpindah sama dengan pindahBerkas "katalog-cadangan.txt" "katalog-tetap.txt"
+```
+
+Kata bit `bukanBit angka` menghasilkan angka: membalik
+semua bit masukannya, misalnya `bukanBit 5` menghasilkan
+kurang 6. Masukannya wajib angka; teks ditolak sebelum
+program berjalan dengan pesan Indonesia. Ia melengkapi
+kata bit dua masukan yang sudah ada, seperti `danBit`,
+`atauBit`, dan `xorBit`.
+
+Kata katalog bertanda tangan
+`periksaTandaKatalog isi tandaBase64 kunciUmumBase64`
+menghasilkan benar salah: benar hanya bila tanda tangan
+RSA SHA256withRSA atas byte UTF-8 isi persis cocok dengan
+kunci umum X.509 yang diberikan, keduanya dalam Base64.
+Isi yang diubah, tanda yang rusak, atau kunci yang rusak
+menghasilkan salah, bukan membuat program berhenti.
+Katalog hanya dipercaya sesudah kata ini menghasilkan
+benar; kunci katalog sungguhannya keputusan pemilik
+katalog, kata ini kemampuannya saja.
 
 ## Penyusun langsung Nusantara
 

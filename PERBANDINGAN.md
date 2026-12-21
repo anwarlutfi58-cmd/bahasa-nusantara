@@ -238,8 +238,10 @@ Sudah ada di pohon ini dan hijau di CI GitHub Actions:
   kosong, label dobel, label beremoji, kata terbaca dua kali,
   tombol tanpa penangan, dan penangan yang belum dibuat
   ditolak dengan pesan Indonesia menyebut barisnya.
-- Pustaka aturan 0.7, kini 47 fungsi bawaan bersama ambilTeks
-  aturan 0.9, nama Indonesia untuk
+- Pustaka aturan 0.7, 47 fungsi bawaan bersama ambilTeks
+  aturan 0.9 ditambah enam kata berkas (sidikBerkas,
+  ukuranBerkas, salinBerkas, crc32Berkas, pindahBerkas,
+  samaBerkas) dan bukanBit sesudahnya, nama Indonesia untuk
   angka, teks, daftar, fungsi tingkat tinggi ubahSetiap serta
   saringIsi, dan menyimpan data di HP (simpanData, bacaData,
   adaData, hapusData, kunciData) dengan format NSD1 milik

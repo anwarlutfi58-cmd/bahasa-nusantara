@@ -15,13 +15,23 @@ PKCS#12, verifikator DEX, dan simulator61 terpangkas
 ditanam di bawah (MODUL_TERTANAM, sha256 isi tercatat)
 supaya pohon repo tetap 20 berkas.
 
-Mode --uji: kunci uji sementara dibuat openssl runner,
-APK diverifikasi blok v2 penuh sebelum ditulis.
+Mode --uji: kunci uji tetap RSA 2048 bit di luar repo
+(~/.pla-kunci-uji-tetap, atau folder env
+PLA_KUNCI_UJI_TETAP) dipakai ulang supaya bangun uji
+berikutnya bisa menimpa yang lama; bila belum ada,
+dibuat openssl. Di CI folder itu tidak menetap, jadi
+kunci uji CI hanya cadangan. APK diverifikasi blok v2
+penuh sebelum ditulis. Program galat yang ditolak
+penyusun atau pemeriksaan kepala keluar dengan tepat
+satu baris "Ditolak: <pesan Indonesia>" di stderr dan
+kode keluar 1, tanpa traceback dan tanpa APK keluaran;
+galat sungguhan lain (misalnya berkas sumber hilang)
+tetap terang apa adanya.
 Mode --rilis-atau-uji (jalan mundur CI Rabu): empat
 secret lengkap -> persis --rilis (kunci bersama + gerbang
 sidik resmi) dan nama keluaran TIDAK boleh berakhiran
 -uji.apk; tidak ada secret sama sekali -> persis --uji
-(kunci uji/debug sementara) dan nama keluaran WAJIB
+(kunci uji RSA 2048 bit) dan nama keluaran WAJIB
 berakhiran -uji.apk supaya tidak menyamar jadi rilis
 kunci bersama; secret sebagian -> gagal terang menyebut
 nama yang kurang saja (nilai tidak pernah dicetak).
@@ -361,9 +371,16 @@ def susun_dengan_der(a, kode, kunci_der, sertifikat_der):
         pkcs12_der.tulis_pribadi(
             os.path.join(folder_tmp, "sertifikat.der"),
             sertifikat_der)
-        return susun_gabungan.susun_jadi_apk_dari_der(
-            kode, folder_tmp, paket=a.paket,
-            kode_versi=a.kode_versi, nama_versi=a.nama_versi)
+        try:
+            return susun_gabungan.susun_jadi_apk_dari_der(
+                kode, folder_tmp, paket=a.paket,
+                kode_versi=a.kode_versi,
+                nama_versi=a.nama_versi)
+        except ValueError as galat:
+            # Penolakan program oleh cermin: pesan
+            # Indonesianya diteruskan ke penangan
+            # Ditolak satu baris di bawah.
+            raise AssertionError(str(galat)) from None
     finally:
         pkcs12_der.shred_folder(folder_tmp)
 
@@ -388,10 +405,27 @@ def mode_uji(a, kode):
     folder_tmp = tempfile.mkdtemp(prefix="pla-uji-")
     os.chmod(folder_tmp, 0o700)
     try:
-        kunci_pem = os.path.join(folder_tmp, "kunci.pem")
-        for argumen in (
+        # Kunci uji TETAP di komputer ana (di luar repo/ZIP)
+        # supaya bangun uji berikutnya menimpa yang lama tanpa
+        # bentrok tanda tangan. Di CI folder ini tidak ada dan
+        # dibuat baru; hasil CI hanya cadangan.
+        folder_tetap = os.environ.get(
+            "PLA_KUNCI_UJI_TETAP",
+            os.path.expanduser("~/.pla-kunci-uji-tetap"))
+        kunci_tetap = os.path.join(folder_tetap, "kunci.pem")
+        sertifikat_tetap = os.path.join(
+            folder_tetap, "sertifikat.der")
+        if os.path.exists(kunci_tetap) and os.path.exists(
+                sertifikat_tetap):
+            kunci_pem = kunci_tetap
+            perintah = []
+        else:
+            os.makedirs(folder_tetap, mode=0o700, exist_ok=True)
+            kunci_pem = kunci_tetap
+            perintah = [
                 [openssl, "genrsa", "-traditional", "-out",
-                 kunci_pem, "2048"],
+                 kunci_pem, "2048"]]
+        for argumen in perintah + [
                 [openssl, "rsa", "-in", kunci_pem, "-outform",
                  "DER", "-out",
                  os.path.join(folder_tmp, "kunci.der")],
@@ -399,13 +433,18 @@ def mode_uji(a, kode):
                  kunci_pem, "-days", "3650", "-subj",
                  "/CN=Nusantara Uji", "-outform", "DER",
                  "-out",
-                 os.path.join(folder_tmp, "sertifikat.der")]):
+                 os.path.join(folder_tmp, "sertifikat.der")]]:
             subprocess.run(argumen, check=True,
                            capture_output=True)
         kunci_der = open(os.path.join(
             folder_tmp, "kunci.der"), "rb").read()
-        sertifikat_der = open(os.path.join(
-            folder_tmp, "sertifikat.der"), "rb").read()
+        if perintah:
+            import shutil
+            shutil.copyfile(os.path.join(
+                folder_tmp, "sertifikat.der"), sertifikat_tetap)
+            os.chmod(kunci_tetap, 0o600)
+            os.chmod(sertifikat_tetap, 0o600)
+        sertifikat_der = open(sertifikat_tetap, "rb").read()
     finally:
         pkcs12_der.shred_folder(folder_tmp)
     apk = susun_dengan_der(a, kode, kunci_der, sertifikat_der)
@@ -574,4 +613,21 @@ def main():
         print("CI DUA TAHAP LULUS")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except AssertionError as galat:
+        # Penolakan program/pemeriksaan: satu baris saja,
+        # tanpa traceback; APK belum ditulis pada titik ini.
+        pesan = " ".join(str(galat).split()) or \
+            "pemeriksaan gagal"
+        print("Ditolak: " + pesan, file=sys.stderr)
+        sys.exit(1)
+    except ValueError as galat:
+        # Cermin menolak program galat dengan pesan
+        # Indonesia berawalan "galat"; ValueError lain
+        # adalah galat sungguhan dan tetap terang.
+        pesan = " ".join(str(galat).split())
+        if not pesan.startswith("galat"):
+            raise
+        print("Ditolak: " + pesan, file=sys.stderr)
+        sys.exit(1)

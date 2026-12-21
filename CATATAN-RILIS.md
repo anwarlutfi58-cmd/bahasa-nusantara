@@ -1,5 +1,33 @@
 # Nusantara
 
+Versi uji 0.8.7 (21 Desember 2026): enam kata berkas untuk
+katalog dan cadangan tanpa internet, yaitu sidikBerkas
+menghasilkan teks heks SHA-256, ukuranBerkas dan
+crc32Berkas menghasilkan angka, serta salinBerkas,
+pindahBerkas, dan samaBerkas menghasilkan benar salah,
+semuanya bermasukan nama berkas teks dan diperiksa
+jenisnya sebelum program berjalan. Kata katalog
+periksaTandaKatalog memeriksa tanda tangan RSA atas isi
+katalog dan menghasilkan benar salah; isi, tanda, atau
+kunci yang rusak menghasilkan salah. Kata bit bukanBit
+angka menghasilkan angka. Program galat yang ditolak kini
+keluar dengan satu baris Ditolak berpesan Indonesia dan
+kode keluar 1, tanpa traceback dan tanpa APK keluaran.
+Kunci uji tetap RSA 2048 bit di luar repo, bukan kunci
+bersama PLA, tidak masuk PLA Store. Belum terbukti
+terbaca rapi dengan TalkBack di HP Galaxy A06, jadi belum
+disebut 100 persen.
+
+Versi uji 0.8.6 (21 Desember 2026): perbaikan berhenti
+saat dibuka pada v0.8.5. Perintah pembuka layar penyusun
+memanggil dirinya sendiri tanpa henti; penyusun
+diperbaiki dan pemeriksa APK kini menolak cacat DEX
+sekelas itu sebelum aplikasi dikirim. Kunci uji tetap
+RSA 2048 bit, bukan kunci bersama PLA, tidak masuk
+PLA Store.
+
+Versi uji 0.8.5 (21 Desember 2026): isi entri ZIP kini sejajar 4 byte. Android 11 ke atas menolak resources.arsc yang tidak sejajar 4 byte untuk aplikasi targetSdk 30 ke atas; itulah sebab v0.8.4 dan sebelumnya ditolak Galaxy A06 walau tanda tangan lulus. Pemeriksa APK kini menolak entri tersimpan yang tidak sejajar. Kunci uji kini tetap di komputer pembangun di luar repo supaya bangun uji berikutnya bisa menimpa. Kunci uji, bukan kunci bersama PLA, tidak masuk PLA Store.
+
 Versi uji 0.8.4 (21 Desember 2026): kunci uji RSA naik dari 1024 ke 2048 bit, karena Android menolak kunci di bawah 2048 bit walau pemeriksa desktop meloloskan. Pemeriksa APK kini menolak kunci di bawah 2048 bit. Isi aplikasi sama dengan 0.8.3, hanya tanda tangan dan nomor versi yang berubah. Kunci uji, bukan kunci bersama PLA, tidak masuk PLA Store.
 
 Bahasa Nusantara adalah bahasa pemrograman buatan kita sendiri,
@@ -29,8 +57,8 @@ pesan kesalahan sendiri. Penghentian keamanan, yaitu batas
 langkah, batas waktu, dan panggilan terlalu dalam, tidak bisa
 ditangkap supaya pengulangan tanpa akhir tetap berhenti.
 
-Pustaka dasar berisi 47 fungsi bawaan nama Indonesia untuk
-angka, teks, dan daftar, termasuk mutlak, batasi, rapikan,
+Pustaka dasar pada aturan 0.9 berisi 47 fungsi bawaan
+nama Indonesia untuk angka, teks, dan daftar, termasuk mutlak, batasi, rapikan,
 mengandung, pisahTeks, totalDaftar, rataRata, urutkan, berisi,
 dan cariIsi. Fungsi tingkat tinggi ubahSetiap mengubah setiap
 isi daftar dengan fungsi buatan sendiri, dan saringIsi

@@ -28,7 +28,7 @@ Bahasa dirancang dari telinga tunanetra Indonesia:
 - operator berupa kata;
 - tanpa titik koma dan tanpa indentasi bermakna;
 - 46 kata kunci sintaks pada aturan 0.9, termasuk kata tampilan, kata jenis nilai, kata data bernama, dan kata gambar serta animasi;
-- 47 fungsi pustaka nama Indonesia untuk angka, teks, daftar, fungsi tingkat tinggi, menyimpan data di HP, dan jaringan aman;
+- 47 fungsi pustaka nama Indonesia pada aturan 0.9 untuk angka, teks, daftar, fungsi tingkat tinggi, menyimpan data di HP, dan jaringan aman, ditambah enam kata berkas dan `bukanBit` sesudahnya;
 - program berjalan penuh di HP tanpa internet. `ambilTeks`
   memakai izin internet tepat sekali di manifes, dari
   kepala izin internet beralasan atau dibangkitkan
@@ -84,6 +84,16 @@ ditolak, alamat hasil DNS diperiksa tidak pribadi lalu
 sambungan dipaku ke alamat itu, pengalihan diperiksa ulang,
 isi dibatasi 262.144 huruf dan hanya teks atau json, dan
 kegagalannya bisa ditangkap `coba` dan `tangkap`.
+Sesudah aturan 0.9 penyusun menambah enam kata berkas
+tanpa izin internet untuk katalog dan cadangan:
+`sidikBerkas` menghasilkan teks heks SHA-256,
+`ukuranBerkas` dan `crc32Berkas` menghasilkan angka, serta
+`salinBerkas`, `pindahBerkas`, dan `samaBerkas`
+menghasilkan benar salah, semuanya bermasukan nama berkas
+teks. Kata bit `bukanBit angka` menghasilkan angka.
+Jenisnya diperiksa sebelum jalan dan masukan salah jenis
+ditolak berpesan Indonesia. Rinciannya di ATURAN-BAHASA.md
+bagian Berkas dan operasi bit.
 Satu baris satu unsur, ditutup `selesai layar`. Label unsur wajib
 ada dan cukup satu kali di layarnya; label kosong, label dobel,
 label beremoji, tombol tanpa penangan, penangan yang belum

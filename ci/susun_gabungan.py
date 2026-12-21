@@ -250,6 +250,13 @@ ALIRAN_BERKAS_MASUK = "Ljava/io/FileInputStream;"
 ALIRAN_BERKAS_KELUAR = "Ljava/io/FileOutputStream;"
 LARIK_UTIL = "Ljava/util/Arrays;"
 RINGKASAN_PESAN = "Ljava/security/MessageDigest;"
+BASE64_JAVA = "Ljava/util/Base64;"
+PENGURAI_BASE64 = "Ljava/util/Base64$Decoder;"
+PABRIK_KUNCI = "Ljava/security/KeyFactory;"
+SPESIFIKASI_KUNCI = "Ljava/security/spec/KeySpec;"
+SPESIFIKASI_X509 = "Ljava/security/spec/X509EncodedKeySpec;"
+KUNCI_UMUM = "Ljava/security/PublicKey;"
+TANDA_TANGAN = "Ljava/security/Signature;"
 ADLER32 = "Ljava/util/zip/Adler32;"
 CRC32 = "Ljava/util/zip/CRC32;"
 SISTEM = "Ljava/lang/System;"
@@ -297,7 +304,11 @@ FUNGSI_BYTE = ("buatByte", "ambilByte", "ubahByte",
                "gabungByte", "potongByte", "teksByte",
                "byteTeks", "sha256Byte", "sha1Byte",
                "adler32Byte", "crc32Byte", "tulisBerkas",
-               "bacaBerkas", "adaBerkas", "hapusBerkas",
+               "bacaBerkas", "sidikBerkas", "ukuranBerkas",
+               "salinBerkas", "crc32Berkas",
+               "pindahBerkas", "samaBerkas",
+               "periksaTandaKatalog",
+               "adaBerkas", "hapusBerkas",
                "simpanTeksAtomik", "bacaTeks")
 FUNGSI_BIT = ("danBit", "atauBit", "xorBit", "bukanBit",
               "geserKiri", "geserKanan", "geserKananLogis")
@@ -409,6 +420,14 @@ FUNGSI_BAWAAN = {
     "crc32Byte": (["byte"], "angka"),
     "tulisBerkas": (["teks", "byte"], "benarsalah"),
     "bacaBerkas": (["teks"], "byte"),
+    "sidikBerkas": (["teks"], "teks"),
+    "ukuranBerkas": (["teks"], "angka"),
+    "salinBerkas": (["teks", "teks"], "benarsalah"),
+    "crc32Berkas": (["teks"], "angka"),
+    "pindahBerkas": (["teks", "teks"], "benarsalah"),
+    "samaBerkas": (["teks", "teks"], "benarsalah"),
+    "periksaTandaKatalog": (["teks", "teks", "teks"],
+                            "benarsalah"),
     "adaBerkas": (["teks"], "benarsalah"),
     "hapusBerkas": (["teks"], "benarsalah"),
     "simpanTeksAtomik": (["teks", "teks"], "benarsalah"),
@@ -2550,7 +2569,8 @@ class Perakit:
             "<BB", opcode, (asal << 4) | tujuan)
 
     def pindah16(self, tujuan, asal, objek=False):
-        # move-object/16 atau move/16, format 22x, untuk
+        # move-object/from16 atau move/from16, format
+        # 22x dua satuan, untuk
         # register masukan di atas 15.
         opcode = 0x08 if objek else 0x02
         self.perintah += struct.pack(
@@ -3058,6 +3078,8 @@ class Penyusun:
             u.get("animasi") for u in program.unsur)
         self.ada_jaringan = _program_memakai(program, "ambilTeks") or \
             _program_memakai(program, "ambilTeksAman")
+        self.ada_tanda_katalog = _program_memakai(
+            program, "periksaTandaKatalog")
         self.ada_byte = any(
             _program_memakai(program, nama)
             for nama in FUNGSI_BYTE) or any(
@@ -4373,6 +4395,29 @@ class Penyusun:
                 (PEMBANGUN_TEKS, "append",
                  (PEMBANGUN_TEKS, ["C"])),
             ]
+            if self.ada_tanda_katalog:
+                luar += [
+                    (BASE64_JAVA, "getDecoder",
+                     (PENGURAI_BASE64, [])),
+                    (PENGURAI_BASE64, "decode",
+                     (LARIK_BYTE, [TEKS_JAVA])),
+                    (SPESIFIKASI_X509, "<init>",
+                     (KOSONG, [LARIK_BYTE])),
+                    (PABRIK_KUNCI, "getInstance",
+                     (PABRIK_KUNCI, [TEKS_JAVA])),
+                    (PABRIK_KUNCI, "generatePublic",
+                     (KUNCI_UMUM, [SPESIFIKASI_KUNCI])),
+                    (TANDA_TANGAN, "getInstance",
+                     (TANDA_TANGAN, [TEKS_JAVA])),
+                    (TANDA_TANGAN, "initVerify",
+                     (KOSONG, [KUNCI_UMUM])),
+                    (TANDA_TANGAN, "update",
+                     (KOSONG, [LARIK_BYTE])),
+                    (TANDA_TANGAN, "verify",
+                     (BENAR_SALAH, [LARIK_BYTE])),
+                ]
+                p.tambah_string("RSA")
+                p.tambah_string("SHA256withRSA")
             for teks_b in (
                     "UTF-8", "SHA-256", "SHA-1",
                     "0123456789abcdef", "..", ".sementara",
@@ -4944,6 +4989,12 @@ class Penyusun:
                  (BENAR_SALAH, [TEKS_JAVA, TEKS_JAVA])),
                 ("bacaTeks$byte", (TEKS_JAVA, [TEKS_JAVA])),
             ]
+            if self.ada_tanda_katalog:
+                pembantu_byte += [
+                    ("periksaTandaKatalog$byte",
+                     (BENAR_SALAH,
+                      [TEKS_JAVA, TEKS_JAVA, TEKS_JAVA])),
+                ]
             for nama_m, proto_m in pembantu_byte:
                 metode_m = dex.Metode(
                     self.nama_kelas, nama_m, proto_m, AKSES_PRIBADI)
@@ -5593,8 +5644,9 @@ class Bingkai:
             # tidak kehabisan register sementara.
             if nama == "bukanBit":
                 self.nilai_ungkapan(masukan[0], tujuan, geser)
+                # not-int 0x7C format 12x.
                 r.mentah(struct.pack(
-                    "<BB", 0x9C, (tujuan << 4) | tujuan))
+                    "<BB", 0x7C, (tujuan << 4) | tujuan))
                 return "angka"
             kanan = self.sementara(geser)
             self.nilai_ungkapan(masukan[0], tujuan, geser + 1)
@@ -5859,6 +5911,104 @@ class Bingkai:
             r.hasil_panggilan(panjang)
             r.panjang_ke_bilangan(tujuan, panjang)
             return "angka"
+        if nama == "samaBerkas":
+            isi_a = self.sementara(geser + 2)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(isi_a, objek=True)
+            isi_b = self.sementara(geser + 3)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[1]])
+            r.hasil_panggilan(isi_b, objek=True)
+            r.panggil(0x71, self.indeks_metode(
+                LARIK_UTIL, "equals",
+                (BENAR_SALAH, [LARIK_BYTE, LARIK_BYTE])),
+                [isi_a, isi_b])
+            r.hasil_panggilan(tujuan)
+            return "benarsalah"
+        if nama == "pindahBerkas":
+            isi = self.sementara(geser + 2)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(isi, objek=True)
+            hasil_salin = self.sementara(geser + 3)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "tulisBerkas$byte",
+                (BENAR_SALAH, [TEKS_JAVA, LARIK_BYTE])),
+                [self.register_diri, register[1], isi])
+            r.hasil_panggilan(hasil_salin)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "hapusBerkas$byte",
+                (BENAR_SALAH, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(tujuan)
+            r.hitung(0x95, tujuan, tujuan, hasil_salin)
+            return "benarsalah"
+        if nama == "salinBerkas":
+            isi = self.sementara(geser + 2)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(isi, objek=True)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "tulisBerkas$byte",
+                (BENAR_SALAH, [TEKS_JAVA, LARIK_BYTE])),
+                [self.register_diri, register[1], isi])
+            r.hasil_panggilan(tujuan)
+            return "benarsalah"
+        if nama == "crc32Berkas":
+            isi = self.sementara(geser + 1)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(isi, objek=True)
+            objek = self.sementara(geser + 2)
+            r.buat_objek(objek, self.p.indeks_tipe_dari(CRC32))
+            r.panggil(0x70, self.indeks_metode(
+                CRC32, "<init>", (KOSONG, [])), [objek])
+            r.panggil(0x6E, self.indeks_metode(
+                CRC32, "update", (KOSONG, [LARIK_BYTE])),
+                [objek, isi])
+            r.panggil(0x6E, self.indeks_metode(
+                CRC32, "getValue", (PANJANG_JAVA, [])),
+                [objek])
+            panjang = self.sementara(geser + 3)
+            r.hasil_panggilan(panjang)
+            r.panjang_ke_bilangan(tujuan, panjang)
+            return "angka"
+        if nama == "ukuranBerkas":
+            isi = self.sementara(geser + 1)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(isi, objek=True)
+            r.panjang_larik(tujuan, isi)
+            return "angka"
+        if nama == "sidikBerkas":
+            isi = self.sementara(geser + 1)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "bacaBerkas$byte",
+                (LARIK_BYTE, [TEKS_JAVA])),
+                [self.register_diri, register[0]])
+            r.hasil_panggilan(isi, objek=True)
+            algoritma = self.sementara(geser + 2)
+            r.const_teks(algoritma, self.p.indeks_string_dari(
+                "SHA-256"))
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas, "ringkasan$byte",
+                (TEKS_JAVA, [LARIK_BYTE, TEKS_JAVA])),
+                [self.register_diri, isi, algoritma])
+            r.hasil_panggilan(tujuan, objek=True)
+            return "teks"
         if nama in ("sha256Byte", "sha1Byte"):
             algoritma = self.sementara(geser + 1)
             r.const_teks(algoritma, self.p.indeks_string_dari(
@@ -5905,6 +6055,11 @@ class Bingkai:
                 "benarsalah"),
             "bacaTeks": ("bacaTeks$byte",
                          (TEKS_JAVA, [TEKS_JAVA]), "teks"),
+            "periksaTandaKatalog": (
+                "periksaTandaKatalog$byte",
+                (BENAR_SALAH,
+                 [TEKS_JAVA, TEKS_JAVA, TEKS_JAVA]),
+                "benarsalah"),
         }[nama]
         nama_pembantu, proto, hasil = pembantu
         r.panggil(0x6E, self.indeks_metode(
@@ -14314,6 +14469,62 @@ def _isi_byte(penyusun):
             hasil=1, objek=True)
     r.kembali(1, objek=True)
     selesai(b, "bacaTeks$byte", 1)
+
+    if penyusun.ada_tanda_katalog:
+        # periksaTandaKatalog$byte(isi, tanda, kunci):
+        # Base64, KeyFactory RSA + X509, Signature
+        # SHA256withRSA atas byte UTF-8 isi; rusak
+        # apa pun kembali salah, tidak crash.
+        b = bingkai_baru(5, 3, "benarsalah")
+        r = b.perakit
+        isi, tanda, kunci = b.register_masukan
+        label_akhir_coba = r.label_baru()
+        label_penangkap = r.label_baru()
+        label_selesai = r.label_baru()
+        awal_coba = r.letak
+        panggil(b, BASE64_JAVA, "getDecoder",
+                (PENGURAI_BASE64, []), [], hasil=0,
+                objek=True, opcode=0x71)
+        panggil(b, PENGURAI_BASE64, "decode",
+                (LARIK_BYTE, [TEKS_JAVA]), [0, tanda],
+                hasil=1, objek=True)
+        panggil(b, PENGURAI_BASE64, "decode",
+                (LARIK_BYTE, [TEKS_JAVA]), [0, kunci],
+                hasil=2, objek=True)
+        r.buat_objek(3, p.indeks_tipe_dari(SPESIFIKASI_X509))
+        panggil(b, SPESIFIKASI_X509, "<init>",
+                (KOSONG, [LARIK_BYTE]), [3, 2], opcode=0x70)
+        r.const_teks(0, p.indeks_string_dari("RSA"))
+        panggil(b, PABRIK_KUNCI, "getInstance",
+                (PABRIK_KUNCI, [TEKS_JAVA]), [0], hasil=0,
+                objek=True, opcode=0x71)
+        panggil(b, PABRIK_KUNCI, "generatePublic",
+                (KUNCI_UMUM, [SPESIFIKASI_KUNCI]), [0, 3],
+                hasil=3, objek=True)
+        r.const_teks(0, p.indeks_string_dari("SHA256withRSA"))
+        panggil(b, TANDA_TANGAN, "getInstance",
+                (TANDA_TANGAN, [TEKS_JAVA]), [0], hasil=0,
+                objek=True, opcode=0x71)
+        panggil(b, TANDA_TANGAN, "initVerify",
+                (KOSONG, [KUNCI_UMUM]), [0, 3])
+        r.const_teks(2, p.indeks_string_dari("UTF-8"))
+        panggil(b, TEKS_JAVA, "getBytes",
+                (LARIK_BYTE, [TEKS_JAVA]), [isi, 2],
+                hasil=4, objek=True)
+        panggil(b, TANDA_TANGAN, "update",
+                (KOSONG, [LARIK_BYTE]), [0, 4])
+        panggil(b, TANDA_TANGAN, "verify",
+                (BENAR_SALAH, [LARIK_BYTE]), [0, 1], hasil=0)
+        r.tandai(label_akhir_coba)
+        r.coba.append((awal_coba, label_akhir_coba,
+                       label_penangkap))
+        r.lompat(label_selesai)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(0)
+        r.const_bilangan(0, 0)
+        r.tandai(label_selesai)
+        r.kembali(0)
+        selesai(b, "periksaTandaKatalog$byte", 3)
 
 
 def buat_dex_program(program, paket_kelas="id/pla/hasil",

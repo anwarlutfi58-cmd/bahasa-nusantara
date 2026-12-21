@@ -82,10 +82,10 @@ jobs:
 
       - name: "Tahap 2: penyusun Nusantara menyusun APK uji"
         run: |
-          test "$GITHUB_RUN_NUMBER" -gt 26 || {
-            echo "rumus versi 0.8.(run-26) tidak sah untuk run $GITHUB_RUN_NUMBER"
+          test "$GITHUB_RUN_NUMBER" -gt 30 || {
+            echo "rumus versi 0.8.(run-24) tidak sah untuk run $GITHUB_RUN_NUMBER"
             exit 1; }
-          VERSI="0.8.$((GITHUB_RUN_NUMBER - 26))"
+          VERSI="0.8.$((GITHUB_RUN_NUMBER - 24))"
           echo "VERSI_APK=$VERSI" >> "$GITHUB_ENV"
           python3 ci/bangun.py --dua-tahap --uji \
             --pakai-dex-penyusun \
@@ -93,7 +93,7 @@ jobs:
             --sumber "$SUMBER" \
             --keluaran "Nusantara-v$VERSI-uji.apk" \
             --paket id.pla.bahasa --label Nusantara \
-            --kode-versi $((10000 + GITHUB_RUN_NUMBER)) \
+            --kode-versi $((10010 + GITHUB_RUN_NUMBER)) \
             --nama-versi "$VERSI"
 
       - name: Periksa APK uji (pemeriksa mandiri tanpa JDK)
@@ -167,7 +167,7 @@ jobs:
         run: |
           set -euo pipefail
           # MULAI-LOGIKA-SECRET
-          VERSI="0.8.$((GITHUB_RUN_NUMBER - 26))"
+          VERSI="0.8.$((GITHUB_RUN_NUMBER - 24))"
           ADA=0
           KURANG=""
           for NAMA in PLA_KEYSTORE_BASE64 \
@@ -213,7 +213,7 @@ jobs:
             --sumber "$SUMBER" \
             --keluaran "$ASET_APK" \
             --paket id.pla.bahasa --label Nusantara \
-            --kode-versi $((10000 + GITHUB_RUN_NUMBER)) \
+            --kode-versi $((10010 + GITHUB_RUN_NUMBER)) \
             --nama-versi "$VERSI_APK"
 
       - name: Periksa APK rilis (sidik resmi hanya untuk kunci bersama)

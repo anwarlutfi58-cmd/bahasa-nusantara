@@ -196,6 +196,10 @@ buat b30PetaTipe berjenis daftar angka sama dengan daftar
 buat b30PetaTeks berjenis daftar angka sama dengan daftar
 catatan --- pustaka jaringan jn tahap 47 ---
 buat bkAdaJaringan sama dengan 0
+catatan Katalog bertanda tangan pilihan 9+116:
+catatan pembantu periksa tanda hanya didaftarkan
+catatan bila kata periksaTandaKatalog dipakai.
+buat bkAdaTandaKatalog sama dengan 0
 buat jnKata berjenis daftar angka sama dengan daftar
 buat jnLabelLetak berjenis daftar angka sama dengan daftar
 buat jnPLetak berjenis daftar angka sama dengan daftar
@@ -5300,6 +5304,9 @@ catatan register bkButuh tidak naik.
     ubah u5KelasKesalahan sama dengan u5AwalanKelas tambah "Kesalahan;"
 selesai fungsi
 fungsi jenisDexUmum5 jenisNilai berjenis teks menghasilkan teks
+    jika dxTeksSama jenisNilai "kosong" sama dengan 1
+        kembali "V"
+    selesai jika
     jika dxTeksSama jenisNilai "angka" sama dengan 1
         kembali "I"
     selesai jika
@@ -5438,6 +5445,13 @@ catatan pola adaBerkas, File.delete wadah 14, gagal
 catatan apa pun kembali salah; indeks bk sesudah frasa.
     dxDaftarMetode u5KelasPustakaBerkas "hapusBerkasByte" "Z" "Landroid/content/Context; Ljava/lang/String;"
     dxAturMetodeTerakhir 9 0
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Pembantu periksa tanda katalog pilihan 9+116,
+catatan badan statisnya dibangkitkan
+catatan b1712BangkitPeriksaTanda di bawah.
+        dxDaftarMetode u5KelasPustakaBerkas "periksaTandaKatalogByte" "Z" "Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;"
+        dxAturMetodeTerakhir 9 0
+    selesai jika
     dxTambahMetodeRef "Landroid/content/Context;" "getFilesDir" "Ljava/io/File;" ""
     dxTambahMetodeRef "Ljava/io/File;" "<init>" "V" "Ljava/io/File; Ljava/lang/String;"
     dxTambahMetodeRef "Ljava/io/FileOutputStream;" "<init>" "V" "Ljava/io/File;"
@@ -5500,6 +5514,25 @@ catatan 45 update, 46 getValue.
     dxTambahMetodeRef "Ljava/util/zip/CRC32;" "<init>" "V" ""
     dxTambahMetodeRef "Ljava/util/zip/CRC32;" "update" "V" "[B"
     dxTambahMetodeRef "Ljava/util/zip/CRC32;" "getValue" "J" ""
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Rujukan wadah periksa tanda katalog sesudah
+catatan wadah lama 0 sampai 46, urutan sama peta
+catatan isiPetaBerkasUmum5: getDecoder, decode, init
+catatan X509, getInstance kunci, generatePublic,
+catatan getInstance tanda, initVerify, update, verify.
+        dxTambahMetodeRef "Ljava/util/Base64;" "getDecoder" "Ljava/util/Base64$Decoder;" ""
+        dxTambahMetodeRef "Ljava/util/Base64$Decoder;" "decode" "[B" "Ljava/lang/String;"
+        dxTambahMetodeRef "Ljava/security/spec/X509EncodedKeySpec;" "<init>" "V" "[B"
+        dxTambahMetodeRef "Ljava/security/KeyFactory;" "getInstance" "Ljava/security/KeyFactory;" "Ljava/lang/String;"
+        dxTambahMetodeRef "Ljava/security/KeyFactory;" "generatePublic" "Ljava/security/PublicKey;" "Ljava/security/spec/KeySpec;"
+        dxTambahMetodeRef "Ljava/security/Signature;" "getInstance" "Ljava/security/Signature;" "Ljava/lang/String;"
+        dxTambahMetodeRef "Ljava/security/Signature;" "initVerify" "V" "Ljava/security/PublicKey;"
+        dxTambahMetodeRef "Ljava/security/Signature;" "update" "V" "[B"
+        dxTambahMetodeRef "Ljava/security/Signature;" "verify" "Z" "[B"
+        dxTambahTipe "Ljava/security/spec/X509EncodedKeySpec;"
+        dxTambahString "RSA"
+        dxTambahString "SHA256withRSA"
+    selesai jika
 catatan Rujukan daftar byte tahap 34 untuk program pengguna,
 catatan urutannya sama dengan indeks luar sesudah berkas.
     dxTambahMetodeRef "Ljava/util/ArrayList;" "<init>" "V" ""
@@ -5890,6 +5923,11 @@ catatan Toast untuk ucapkan sesudah pintu jembatan,
 catatan urutan makeText lalu show, sama bkBangkitUcapkan.
     tambahKe u5IndeksMetode (dxIndeksMetode "Landroid/widget/Toast;" "makeText" "Landroid/widget/Toast;" "Landroid/content/Context; Ljava/lang/CharSequence; I")
     tambahKe u5IndeksMetode (dxIndeksMetode "Landroid/widget/Toast;" "show" "V" "")
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Indeks pembantu periksa tanda katalog sesudah
+catatan Toast, sama rumus bkIndeksTandaKatalog.
+        tambahKe u5IndeksMetode (dxIndeksMetode u5KelasPustakaBerkas "periksaTandaKatalogByte" "Z" "Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;")
+    selesai jika
 catatan Medan konteks sesudah semua medan bentuk bk,
 catatan lalu medan global tahap 52 berurutan; nomor urut
 catatan global ke-g adalah panjang bkMdNama tambah g.
@@ -5918,11 +5956,11 @@ fungsi panjangPerintahUmum5 opcode berjenis angka menghasilkan angka
 catatan Panjang kata perintah subset bentuk coba daftar
 catatan byte; invoke-virtual 110 tiga kata seperti 112 113,
 catatan move-result-object 12 satu kata.
-    jika opcode sama dengan 1 atau opcode sama dengan 7 atau opcode sama dengan 10 atau opcode sama dengan 11 atau opcode sama dengan 12 atau opcode sama dengan 13 atau opcode sama dengan 14 atau opcode sama dengan 15 atau opcode sama dengan 16 atau opcode sama dengan 17 atau opcode sama dengan 18 atau opcode sama dengan 33 atau opcode sama dengan 39 atau opcode sama dengan 127 atau opcode sama dengan 130 atau opcode sama dengan 135 atau opcode sama dengan 156
+    jika opcode sama dengan 1 atau opcode sama dengan 7 atau opcode sama dengan 10 atau opcode sama dengan 11 atau opcode sama dengan 12 atau opcode sama dengan 13 atau opcode sama dengan 14 atau opcode sama dengan 15 atau opcode sama dengan 16 atau opcode sama dengan 17 atau opcode sama dengan 18 atau opcode sama dengan 33 atau opcode sama dengan 39 atau opcode sama dengan 127 atau opcode sama dengan 130 atau opcode sama dengan 124 atau opcode sama dengan 135
         kembali 1
     selesai jika
 catatan Perintah hitung 144 sampai 154 format 23x dua kata,
-catatan not-int 156 format 12x satu kata di atas.
+catatan not-int 124 format 12x satu kata di atas; 156 sub-float 23x dua kata.
     jika opcode sama dengan 20 atau opcode sama dengan 110 atau opcode sama dengan 112 atau opcode sama dengan 113
         kembali 3
     selesai jika
@@ -6066,6 +6104,19 @@ catatan daftarkanBerkasUmum5, 41 sampai 46.
     tambahKe b30PetaMetode (dxIndeksMetode "Ljava/util/zip/CRC32;" "<init>" "V" "")
     tambahKe b30PetaMetode (dxIndeksMetode "Ljava/util/zip/CRC32;" "update" "V" "[B")
     tambahKe b30PetaMetode (dxIndeksMetode "Ljava/util/zip/CRC32;" "getValue" "J" "")
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Peta wadah periksa tanda katalog 47 sampai 55
+catatan urutan sama rujukan di daftarkanBerkasUmum5.
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/util/Base64;" "getDecoder" "Ljava/util/Base64$Decoder;" "")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/util/Base64$Decoder;" "decode" "[B" "Ljava/lang/String;")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/spec/X509EncodedKeySpec;" "<init>" "V" "[B")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/KeyFactory;" "getInstance" "Ljava/security/KeyFactory;" "Ljava/lang/String;")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/KeyFactory;" "generatePublic" "Ljava/security/PublicKey;" "Ljava/security/spec/KeySpec;")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/Signature;" "getInstance" "Ljava/security/Signature;" "Ljava/lang/String;")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/Signature;" "initVerify" "V" "Ljava/security/PublicKey;")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/Signature;" "update" "V" "[B")
+        tambahKe b30PetaMetode (dxIndeksMetode "Ljava/security/Signature;" "verify" "Z" "[B")
+    selesai jika
     tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/io/File;")
     tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/io/FileOutputStream;")
     tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/io/FileInputStream;")
@@ -6076,6 +6127,11 @@ catatan daftarkanBerkasUmum5, 41 sampai 46.
     tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/io/ByteArrayOutputStream;")
     tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/util/zip/Adler32;")
     tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/util/zip/CRC32;")
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Tipe wadah periksa tanda katalog sesudah tipe
+catatan lama 0 sampai 9: X509EncodedKeySpec wadah 10.
+        tambahKe b30PetaTipe (dxIndeksTipeDari "Ljava/security/spec/X509EncodedKeySpec;")
+    selesai jika
     tambahKe b30PetaTeks (dxIndeksStringDari "UTF-8")
     tambahKe b30PetaTeks (dxIndeksStringDari "")
     tambahKe b30PetaTeks (dxIndeksStringDari ".sementara")
@@ -6089,6 +6145,12 @@ catatan daftarkanBerkasUmum5, 41 sampai 46.
     tambahKe b30PetaTeks (dxIndeksStringDari "SHA-256")
     tambahKe b30PetaTeks (dxIndeksStringDari "0123456789abcdef")
     tambahKe b30PetaTeks (dxIndeksStringDari "SHA-1")
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Teks wadah periksa tanda katalog sesudah teks
+catatan lama 0 sampai 12: RSA 13, SHA256withRSA 14.
+        tambahKe b30PetaTeks (dxIndeksStringDari "RSA")
+        tambahKe b30PetaTeks (dxIndeksStringDari "SHA256withRSA")
+    selesai jika
 selesai fungsi
 fungsi kodeInitPustakaUmum5 menghasilkan byte
     buat kode sama dengan buatByte 8
@@ -6210,6 +6272,16 @@ catatan algoritma SHA-1, adler dan crc tanpa coba.
     ubah u5BerkasKembali sama dengan "Z"
     ubah u5BerkasMasukan sama dengan "Landroid/content/Context; Ljava/lang/String;"
     pasangSatuBerkasUmum5 10 2 3 17
+    jika bkAdaTandaKatalog sama dengan 1
+catatan Pembantu periksa tanda katalog pilihan 9+116,
+catatan penangkap satuan 50 dihitung dari pembangkit
+catatan b1712BangkitPeriksaTanda.
+        b1712BangkitPeriksaTanda
+        ubah u5BerkasNama sama dengan "periksaTandaKatalogByte"
+        ubah u5BerkasKembali sama dengan "Z"
+        ubah u5BerkasMasukan sama dengan "Ljava/lang/String; Ljava/lang/String; Ljava/lang/String;"
+        pasangSatuBerkasUmum5 8 3 2 50
+    selesai jika
 selesai fungsi
 catatan Tahap 47: kelas PustakaJaringan hanya didaftarkan
 catatan bila program memakai ambilTeks atau ambilTeksAman;
@@ -13752,7 +13824,7 @@ catatan lawan nol di v7: nol berarti skala nol, animasi
 catatan sistem dimatikan pengguna.
     svAtur1 regThis
     ly2PanggilVirtual "Landroid/content/Context;" "getContentResolver" "Landroid/content/ContentResolver;" ""
-    jnHasil 8 0
+    jnHasil 8 1
     ly2Teks 9 namaSkala
     ly2Float 7 16256
     svAtur3 8 9 7
@@ -13951,7 +14023,7 @@ selesai fungsi
 fungsi ly2EmitFloatInt reg berjenis angka nilai berjenis angka
 catatan const int lalu int-to-float di register sama.
     jnConstAngka reg nilai
-    jnEmit (140 tambah reg kali 256 tambah reg kali 4096)
+    jnEmit (130 tambah reg kali 256 tambah reg kali 4096)
 selesai fungsi
 fungsi ly2EmitBitmapIkon namaIkon berjenis teks warnaTerang berjenis angka warnaGelap berjenis angka
 catatan Gambar ikon garis PlaIcons ke Bitmap v9, warna
@@ -13971,7 +14043,7 @@ catatan v0 wadah v1 unsur v2 kelompok v10 diri aman.
     ubah ly2Rujukan sama dengan ly2IndeksMetodeCepat "Landroid/graphics/Bitmap;" "createBitmap" "Landroid/graphics/Bitmap;" "I I Landroid/graphics/Bitmap$Config;"
     svInvoke 113 ly2Rujukan
     jnHasil 3 1
-    jnEmit (7 tambah 9 kali 256 tambah 3 kali 4096)
+    jnEmit (7 tambah 11 kali 256 tambah 3 kali 4096)
     ly2Baru 4 "Landroid/graphics/Canvas;"
     svAtur2 4 3
     ly2PanggilKonstruktor "Landroid/graphics/Canvas;" "Landroid/graphics/Bitmap;"
@@ -14022,7 +14094,7 @@ catatan perhentian pembaca layar sendiri, label unsur
 catatan tetap tepat sekali.
     ly2EmitBitmapIkon namaIkon warnaTerang warnaGelap
     ly2Baru 3 "Landroid/graphics/drawable/BitmapDrawable;"
-    svAtur3 3 ly2EmitRegThisKini 9
+    svAtur3 3 ly2EmitRegThisKini 11
     ly2PanggilKonstruktor "Landroid/graphics/drawable/BitmapDrawable;" "Landroid/content/Context; Landroid/graphics/Bitmap;"
     jnConstAngka 4 0
     ubah svBanyakReg sama dengan 5
@@ -14060,7 +14132,7 @@ catatan bukan perhentian, warna primary adaptif.
     ly2Baru 1 "Landroid/widget/ImageView;"
     svAtur2 1 regThis
     ly2PanggilKonstruktor "Landroid/widget/ImageView;" "Landroid/content/Context;"
-    svAtur2 1 9
+    svAtur2 1 11
     ly2PanggilVirtual "Landroid/widget/ImageView;" "setImageBitmap" "V" "Landroid/graphics/Bitmap;"
     ly2PanggilAngka 1 "Landroid/view/View;" "setImportantForAccessibility" 2
     ly2PanggilBool 1 "Landroid/view/View;" "setFocusable" 0
@@ -14220,14 +14292,15 @@ catatan v10 diri v11 Bundle.
     jnMulaiMetode ((panjang ly2UJenis tambah panjang ly2BLabel) kali 16 tambah 32)
     ubah ly2LabelBerikut sama dengan 0
     svAtur2 10 11
-    ly2PanggilVirtual "Landroid/app/Activity;" "onCreate" "V" "Landroid/os/Bundle;"
+    ubah ly2Rujukan sama dengan ly2IndeksMetodeCepat "Landroid/app/Activity;" "onCreate" "V" "Landroid/os/Bundle;"
+    svInvoke 111 ly2Rujukan
     svMedanStatis 105 10 (dxIndeksMedan u5KelasPustakaBerkas "konteks" "Landroid/content/Context;")
     svAtur1 10
     ly2PanggilVirtual "Landroid/content/Context;" "getResources" "Landroid/content/res/Resources;" ""
-    jnHasil 8 0
+    jnHasil 8 1
     svAtur1 8
     ly2PanggilVirtual "Landroid/content/res/Resources;" "getConfiguration" "Landroid/content/res/Configuration;" ""
-    jnHasil 8 0
+    jnHasil 8 1
     ubah ly2Rujukan sama dengan ly2IndeksMedanCepat "Landroid/content/res/Configuration;" "uiMode" "I"
     svMedan 82 8 8 ly2Rujukan
     jnEmit (213 tambah 8 kali 256 tambah 8 kali 4096)
@@ -15811,6 +15884,60 @@ catatan panjang getValue rujukan wadah 46.
     b30Emit12x 132 0 1
     b30Emit11x 15 0
 selesai fungsi
+fungsi b1712BangkitPeriksaTanda
+catatan periksaTandaKatalogByte(isi, tanda, kunci)
+catatan register 8 masuk 3: v5 isi, v6 tanda Base64,
+catatan v7 kunci umum Base64, v0 sementara, v1 byte
+catatan tanda, v2 byte kunci lalu teks UTF-8, v3
+catatan spesifikasi lalu kunci umum, v4 byte isi.
+catatan Hasil benar hanya bila Signature SHA256withRSA
+catatan verify lulus; Base64, kunci, atau tanda rusak
+catatan melempar dan penangkap satuan 50 kembali salah.
+catatan Wadah pohon utama: metode dasar 47, tipe X509
+catatan 10, teks RSA 13, SHA256withRSA 14.
+    buat dasar sama dengan 47
+    b30KosongkanAngka b30Kata
+    b30MulaiInvoke 113 dasar 0 0
+    b30SelesaiInvoke 0 0 0 0
+    b30Emit11x 12 0
+    b30MulaiInvoke 110 (dasar tambah 1) 2 0
+    b30SelesaiInvoke 0 6 0 0
+    b30Emit11x 12 1
+    b30MulaiInvoke 110 (dasar tambah 1) 2 0
+    b30SelesaiInvoke 0 7 0 0
+    b30Emit11x 12 2
+    b30Emit21c 34 3 10
+    b30MulaiInvoke 112 (dasar tambah 2) 2 0
+    b30SelesaiInvoke 3 2 0 0
+    b30Emit21c 26 0 13
+    b30MulaiInvoke 113 (dasar tambah 3) 1 0
+    b30SelesaiInvoke 0 0 0 0
+    b30Emit11x 12 0
+    b30MulaiInvoke 110 (dasar tambah 4) 2 0
+    b30SelesaiInvoke 0 3 0 0
+    b30Emit11x 12 3
+    b30Emit21c 26 0 14
+    b30MulaiInvoke 113 (dasar tambah 5) 1 0
+    b30SelesaiInvoke 0 0 0 0
+    b30Emit11x 12 0
+    b30MulaiInvoke 110 (dasar tambah 6) 2 0
+    b30SelesaiInvoke 0 3 0 0
+    b30Emit21c 26 2 0
+    b30MulaiInvoke 110 3 2 0
+    b30SelesaiInvoke 5 2 0 0
+    b30Emit11x 12 4
+    b30MulaiInvoke 110 (dasar tambah 7) 2 0
+    b30SelesaiInvoke 0 4 0 0
+    b30MulaiInvoke 110 (dasar tambah 8) 2 0
+    b30SelesaiInvoke 0 1 0 0
+    b30Emit11x 10 0
+    b30Emit11x 15 0
+catatan Penangkap di satuan 50: masukan rusak apa pun
+catatan kembali salah, tidak crash.
+    b30Emit11x 13 0
+    b30Emit11n 18 0 0
+    b30Emit11x 15 0
+selesai fungsi
 fungsi b52BangkitTulis
 catatan tulisBerkasByte(konteks, nama, isi) register 8
 catatan masuk 3: v5 konteks, v6 nama, v7 isi, v0 tujuan,
@@ -16093,6 +16220,7 @@ fungsi bkAturUlang
     ubah bkAdaGalat sama dengan 0
     ubah bkGalat sama dengan ""
     ubah bkAdaJaringan sama dengan 0
+    ubah bkAdaTandaKatalog sama dengan 0
 selesai fungsi
 fungsi bkBuatGalatDi nomor berjenis angka pesan berjenis teks
     jika bkAdaGalat sama dengan 0
@@ -17633,6 +17761,9 @@ fungsi bkKataCadanganDasar isi berjenis teks menghasilkan angka
     jika bkKataSama isi "gabungByte" sama dengan 1 atau bkKataSama isi "potongByte" sama dengan 1 atau bkKataSama isi "ubahByte" sama dengan 1
         kembali 1
     selesai jika
+    jika bkKataSama isi "sidikBerkas" sama dengan 1 atau bkKataSama isi "ukuranBerkas" sama dengan 1 atau bkKataSama isi "salinBerkas" sama dengan 1 atau bkKataSama isi "crc32Berkas" sama dengan 1 atau bkKataSama isi "pindahBerkas" sama dengan 1 atau bkKataSama isi "samaBerkas" sama dengan 1 atau bkKataSama isi "periksaTandaKatalog" sama dengan 1
+        kembali 1
+    selesai jika
     jika bkKataSama isi "bacaBerkas" sama dengan 1 atau bkKataSama isi "tulisBerkas" sama dengan 1 atau bkApakahSidikByte isi sama dengan 1
         kembali 1
     selesai jika
@@ -17817,13 +17948,16 @@ fungsi bkUraiDasarNama menghasilkan angka
     jika bkKataSama isi "ambilTeksAman" sama dengan 1
         kembali bkUraiPanggil isi barisAwal 2
     selesai jika
-    jika bkKataSama isi "bacaBerkas" sama dengan 1 atau bkApakahSidikByte isi sama dengan 1
+    jika bkKataSama isi "bacaBerkas" sama dengan 1 atau bkKataSama isi "sidikBerkas" sama dengan 1 atau bkKataSama isi "ukuranBerkas" sama dengan 1 atau bkKataSama isi "crc32Berkas" sama dengan 1 atau bkApakahSidikByte isi sama dengan 1
         kembali bkUraiPanggil isi barisAwal 1
     selesai jika
-    jika bkKataSama isi "tulisBerkas" sama dengan 1
+    jika bkKataSama isi "tulisBerkas" sama dengan 1 atau bkKataSama isi "salinBerkas" sama dengan 1 atau bkKataSama isi "pindahBerkas" sama dengan 1 atau bkKataSama isi "samaBerkas" sama dengan 1
         kembali bkUraiPanggil isi barisAwal 2
     selesai jika
     jika bkKataSama isi "ubahIsi" sama dengan 1
+        kembali bkUraiPanggil isi barisAwal 3
+    selesai jika
+    jika bkKataSama isi "periksaTandaKatalog" sama dengan 1
         kembali bkUraiPanggil isi barisAwal 3
     selesai jika
     jika bkKataSama isi "hapusIsi" sama dengan 1 atau bkApakahBitDua isi sama dengan 1
@@ -18188,7 +18322,7 @@ fungsi bkApakahNamaBawaan nama berjenis teks menghasilkan angka
     jika bkKataSama nama "sisaBagi" sama dengan 1 atau bkKataSama nama "panjang" sama dengan 1 atau bkKataSama nama "ambil" sama dengan 1 atau bkKataSama nama "ambilByte" sama dengan 1 atau bkKataSama nama "tambahKe" sama dengan 1
         kembali 1
     selesai jika
-    jika bkApakahBawaanByte nama sama dengan 1 atau bkApakahBerkas nama sama dengan 1 atau bkApakahSidikByte nama sama dengan 1 atau bkApakahJaringan nama sama dengan 1
+    jika bkApakahBawaanByte nama sama dengan 1 atau bkApakahBerkas nama sama dengan 1 atau bkApakahSidikByte nama sama dengan 1 atau bkApakahJaringan nama sama dengan 1 atau bkKataSama nama "periksaTandaKatalog" sama dengan 1
         kembali 1
     selesai jika
     jika jeApakahJembatan nama sama dengan 1
@@ -19103,7 +19237,20 @@ fungsi bkPeriksaPanggil idx berjenis angka menghasilkan teks
         bkPeriksaArgumenBerkas idx
         kembali "byte"
     selesai jika
-    jika bkKataSama nama "tulisBerkas" sama dengan 1
+    jika bkKataSama nama "sidikBerkas" sama dengan 1
+        bkPeriksaArgumenBerkas idx
+        kembali "teks"
+    selesai jika
+    jika bkKataSama nama "ukuranBerkas" sama dengan 1 atau bkKataSama nama "crc32Berkas" sama dengan 1
+        bkPeriksaArgumenBerkas idx
+        kembali "angka"
+    selesai jika
+    jika bkKataSama nama "tulisBerkas" sama dengan 1 atau bkKataSama nama "salinBerkas" sama dengan 1 atau bkKataSama nama "pindahBerkas" sama dengan 1 atau bkKataSama nama "samaBerkas" sama dengan 1
+        bkPeriksaArgumenBerkas idx
+        kembali "benarSalah"
+    selesai jika
+    jika bkKataSama nama "periksaTandaKatalog" sama dengan 1
+        ubah bkAdaTandaKatalog sama dengan 1
         bkPeriksaArgumenBerkas idx
         kembali "benarSalah"
     selesai jika
@@ -19359,7 +19506,7 @@ catatan masukannya byte saja tanpa konteks.
     jika bkKataSama nama "simpanTeks" sama dengan 1 atau bkKataSama nama "bacaTeks" sama dengan 1 atau bkKataSama nama "adaBerkas" sama dengan 1 atau bkKataSama nama "simpanTeksAtomik" sama dengan 1
         kembali 1
     selesai jika
-    jika bkKataSama nama "bacaBerkas" sama dengan 1 atau bkKataSama nama "tulisBerkas" sama dengan 1 atau bkKataSama nama "hapusBerkas" sama dengan 1
+    jika bkKataSama nama "bacaBerkas" sama dengan 1 atau bkKataSama nama "sidikBerkas" sama dengan 1 atau bkKataSama nama "ukuranBerkas" sama dengan 1 atau bkKataSama nama "salinBerkas" sama dengan 1 atau bkKataSama nama "crc32Berkas" sama dengan 1 atau bkKataSama nama "pindahBerkas" sama dengan 1 atau bkKataSama nama "samaBerkas" sama dengan 1 atau bkKataSama nama "tulisBerkas" sama dengan 1 atau bkKataSama nama "hapusBerkas" sama dengan 1
         kembali 1
     selesai jika
     kembali 0
@@ -19672,6 +19819,12 @@ fungsi bkButuhPanggil idx berjenis angka menghasilkan angka
     selesai jika
     jika bkKataSama nama "ubahIsi" sama dengan 1
         kembali bkMaksDua hasil 4
+    selesai jika
+    jika bkKataSama nama "pindahBerkas" sama dengan 1
+        kembali bkMaksDua hasil 6
+    selesai jika
+    jika bkKataSama nama "samaBerkas" sama dengan 1
+        kembali bkMaksDua hasil 5
     selesai jika
     kembali hasil
 selesai fungsi
@@ -20439,7 +20592,7 @@ fungsi bkBangkitPanggil idx berjenis angka tujuan berjenis angka
         bkBangkitSisaBagi idx tujuan
         kembali
     selesai jika
-    jika bkApakahBerkas nama sama dengan 1 atau bkApakahSidikByte nama sama dengan 1
+    jika bkApakahBerkas nama sama dengan 1 atau bkApakahSidikByte nama sama dengan 1 atau bkKataSama nama "periksaTandaKatalog" sama dengan 1
         bkBangkitPanggilBerkas idx tujuan nama
         kembali
     selesai jika
@@ -20473,8 +20626,8 @@ fungsi bkBangkitPanggil idx berjenis angka tujuan berjenis angka
         ubah k sama dengan k tambah 1
     selesai ulangi
     jika bkKataSama nama "bukanBit" sama dengan 1
-catatan not-int format 12x, dua nibble register sama.
-        bkTulisByteKode 156
+catatan not-int 124 format 12x, dua nibble register sama.
+        bkTulisByteKode 124
         bkTulisByteKode (tujuan kali 16 tambah tujuan)
         kembali
     selesai jika
@@ -20568,6 +20721,12 @@ fungsi bkMetodeDesimal geser berjenis angka menghasilkan angka
 catatan Sesudah fungsi, init bentuk, Object, Runtime, 14
 catatan berkas, 19 luar, jaringan bila ada, dan frasa aktif.
     kembali panjang bkFNama tambah panjang bkBNama tambah 35 tambah bkAdaJaringan kali 3 tambah bkJumlahFrasaAktif tambah geser
+selesai fungsi
+fungsi bkIndeksTandaKatalog menghasilkan angka
+catatan Indeks pembantu periksa tanda katalog sesudah
+catatan desimal 20 butir, jembatan editor, dan Toast
+catatan 2 butir, sama urutan indeksLuarUmum5.
+    kembali bkMetodeDesimal (20 tambah jeAdaSuara kali 2 tambah jeAdaKlip kali 2 tambah 2)
 selesai fungsi
 fungsi bkMetodeLuar geser berjenis angka menghasilkan angka
     kembali panjang bkFNama tambah panjang bkBNama tambah 16 tambah geser
@@ -21307,7 +21466,7 @@ catatan invoke-static pustaka berkas. Sidik byte tahap 52
 catatan dan 56 tanpa konteks, argumen mulai tujuan. Indeks
 catatan urut sesudah fungsi, init bentuk, Object, Runtime,
     buat geserArgumen sama dengan 1
-    jika bkApakahSidikByte nama sama dengan 1
+    jika bkApakahSidikByte nama sama dengan 1 atau bkKataSama nama "periksaTandaKatalog" sama dengan 1
         ubah geserArgumen sama dengan 0
     selesai jika
     buat argIdx sama dengan ambil bkSA idx
@@ -21358,6 +21517,99 @@ catatan dan crc geser 9 hasil angka, sesudah sha256.
     selesai jika
     jika bkKataSama nama "crc32Byte" sama dengan 1
         ubah geserMetode sama dengan 9
+    selesai jika
+    jika bkKataSama nama "sidikBerkas" sama dengan 1
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 2
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 1)
+        bkEmitInvoke 113 (dasar tambah 6) (tujuan tambah 1) 1
+        bkTulisByteKode 12
+        bkTulisByteKode tujuan
+        kembali
+    selesai jika
+    jika bkKataSama nama "crc32Berkas" sama dengan 1
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 2
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 1)
+        bkEmitInvoke 113 (dasar tambah 9) (tujuan tambah 1) 1
+        bkTulisByteKode 10
+        bkTulisByteKode tujuan
+        kembali
+    selesai jika
+    jika bkKataSama nama "ukuranBerkas" sama dengan 1
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 2
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 1)
+        bkTulisByteKode 33
+        bkTulisByteKode ((tujuan tambah 1) kali 16 tambah tujuan)
+        kembali
+    selesai jika
+    jika bkKataSama nama "salinBerkas" sama dengan 1
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 3
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 3)
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 2) kali 16 tambah tujuan tambah 1)
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 3) kali 16 tambah tujuan tambah 2)
+        bkEmitInvoke 113 (dasar tambah 4) tujuan 3
+        bkTulisByteKode 10
+        bkTulisByteKode tujuan
+        kembali
+    selesai jika
+    jika bkKataSama nama "pindahBerkas" sama dengan 1
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 3
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 1) kali 16 tambah tujuan tambah 4)
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 3)
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 2) kali 16 tambah tujuan tambah 1)
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 3) kali 16 tambah tujuan tambah 2)
+        bkEmitInvoke 113 (dasar tambah 4) tujuan 3
+        bkTulisByteKode 10
+        bkTulisByteKode (tujuan tambah 5)
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 4) kali 16 tambah tujuan tambah 1)
+        bkEmitInvoke 113 (bkMetodeDesimal 19) tujuan 2
+        bkTulisByteKode 10
+        bkTulisByteKode tujuan
+        bkTulisByteKode 149
+        bkTulisByteKode tujuan
+        bkTulisByteKode tujuan
+        bkTulisByteKode (tujuan tambah 5)
+        kembali
+    selesai jika
+    jika bkKataSama nama "samaBerkas" sama dengan 1
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 2
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 3)
+        bkTulisByteKode 7
+        bkTulisByteKode ((tujuan tambah 2) kali 16 tambah tujuan tambah 1)
+        bkEmitInvoke 113 (dasar tambah 5) tujuan 2
+        bkTulisByteKode 12
+        bkTulisByteKode (tujuan tambah 4)
+        bkEmitInvokeLuar 113 8 (tujuan tambah 3) 2
+        bkTulisByteKode 10
+        bkTulisByteKode tujuan
+        kembali
+    selesai jika
+    jika bkKataSama nama "periksaTandaKatalog" sama dengan 1
+catatan Indeks pembantu sesudah desimal, jembatan
+catatan editor, dan Toast, sama urutan
+catatan indeksLuarUmum5 sesudah Toast.
+        ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks 3
+        bkEmitInvoke 113 bkIndeksTandaKatalog tujuan 3
+        bkTulisByteKode 10
+        bkTulisByteKode tujuan
+        kembali
     selesai jika
     ubah bkOutsMaks sama dengan bkMaksDua bkOutsMaks (k tambah geserArgumen)
     bkEmitInvoke 113 (dasar tambah geserMetode) tujuan (k tambah geserArgumen)
@@ -22759,7 +23011,11 @@ fungsi dxBangunKode
             buat kepalaKode sama dengan buatByte 16
             dxTulis16 kepalaKode 1 (ambil dxDefRegister i)
             dxTulis16 kepalaKode 3 (ambil dxDefMasuk i)
-            dxTulis16 kepalaKode 5 (ambil dxDefKeluar i)
+            buat keluarKode sama dengan ambil dxDefKeluar i
+            jika keluarKode kurang dari ambil dxDefRegister i
+                ubah keluarKode sama dengan ambil dxDefRegister i
+            selesai jika
+            dxTulis16 kepalaKode 5 keluarKode
             dxTulis16 kepalaKode 7 (ambil dxDefJumlahCoba i)
             dxTulis32 kepalaKode 13 ((ambil dxDefKodePanjang i) bagi 2)
             ubah dxDataDex sama dengan gabungByte dxDataDex kepalaKode
@@ -23957,7 +24213,18 @@ fungsi tdIsiNomor nomor berjenis angka menghasilkan byte
     kembali tdIsiEntri4
 selesai fungsi
 
-fungsi tdKepalaLokal nama berjenis teks isi berjenis byte menghasilkan byte
+fungsi tdKepalaLokal nama berjenis teks isi berjenis byte letak berjenis angka menghasilkan byte
+catatan Isi entri tersimpan wajib sejajar 4 byte: Android
+catatan 11 ke atas menolak resources.arsc yang tidak sejajar
+catatan 4 byte untuk aplikasi targetSdk 30 ke atas. Bantalan
+catatan ditaruh di medan tambahan kepala lokal 0xFFFF.
+    buat bantalan sama dengan sisaBagi (4 kurang sisaBagi (letak tambah 30 tambah panjang nama) 4) 4
+    buat tambahan sama dengan buatByte 0
+    jika bantalan lebih dari 0
+        ubah tambahan sama dengan buatByte (4 tambah bantalan)
+        tdTulis16 tambahan 1 65535
+        tdTulis16 tambahan 3 bantalan
+    selesai jika
     buat kepala sama dengan buatByte 30
     tdTulis32 kepala 1 67324752
     tdTulis16 kepala 5 20
@@ -23966,7 +24233,8 @@ fungsi tdKepalaLokal nama berjenis teks isi berjenis byte menghasilkan byte
     tdTulis32 kepala 19 (panjang isi)
     tdTulis32 kepala 23 (panjang isi)
     tdTulis16 kepala 27 (panjang nama)
-    kembali gabungByte kepala (teksByte nama)
+    tdTulis16 kepala 29 (panjang tambahan)
+    kembali gabungByte (gabungByte kepala (teksByte nama)) tambahan
 selesai fungsi
 
 fungsi tdKepalaTengah i berjenis angka menghasilkan byte
@@ -24103,7 +24371,7 @@ fungsi tdKemasZip menghasilkan byte
         tambahKe tdLetakEntri (panjang hasil)
         tambahKe tdCrcEntri (crc32Byte tdIsiNomor i)
         tambahKe tdUkuranEntri (panjang tdIsiNomor i)
-        ubah hasil sama dengan gabungByte hasil (tdKepalaLokal (ambil tdNamaEntri i) (tdIsiNomor i))
+        ubah hasil sama dengan gabungByte hasil (tdKepalaLokal (ambil tdNamaEntri i) (tdIsiNomor i) (panjang hasil))
         ubah hasil sama dengan gabungByte hasil (tdIsiNomor i)
         ubah i sama dengan i tambah 1
     selesai ulangi
