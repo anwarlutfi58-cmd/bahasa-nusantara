@@ -328,7 +328,7 @@ fungsi jalankanIsiEditor kini berjenis angka menghasilkan angka
     jika menungguTanya sama dengan 1
         ubah sedangMenunggu sama dengan 1
         ubah pertanyaanProgram sama dengan pertanyaanTanya
-        buat berubah sama dengan aturStatus ("Program bertanya: " tambah pertanyaanTanya tambah ". Isi Jawaban lalu ketuk Kirim jawaban.")
+        buat berubah sama dengan aturStatus "Program bertanya. Isi Jawaban lalu ketuk Kirim jawaban."
         kembali kini tambah berubah
     selesai jika
     ubah sedangMenunggu sama dengan 0
@@ -386,7 +386,7 @@ fungsi hentikanProgram kini berjenis angka menghasilkan angka
     ubah pertanyaanProgram sama dengan "Belum ada pertanyaan."
     ubah jawabanProgram sama dengan ""
     ubah keluaranProgram sama dengan "Program dihentikan."
-    buat berubah sama dengan aturStatus "Program dihentikan"
+    buat berubah sama dengan aturStatus "Siap"
     kembali kini tambah berubah
 selesai fungsi
 fungsi dengarkanKeluaran kini berjenis angka menghasilkan angka

@@ -91,9 +91,40 @@ tanpa izin internet untuk katalog dan cadangan:
 `salinBerkas`, `pindahBerkas`, dan `samaBerkas`
 menghasilkan benar salah, semuanya bermasukan nama berkas
 teks. Kata bit `bukanBit angka` menghasilkan angka.
+Lima kata simpan data langsung: `daftarBerkas`
+menghasilkan daftar teks nama berkas internal terurut,
+`simpanAngka` dan `bacaAngka` menyimpan dan membaca angka
+dengan nilai bawaan bila belum ada atau rusak, serta
+`simpanBenar` dan `bacaBenar` untuk benar salah, semuanya
+tanpa izin internet. Empat kata simpan teks dan berkas:
+`simpanTeksAtomik nama isi` dan `hapusBerkas nama`
+menghasilkan benar salah, `bacaTeks nama` menghasilkan
+teks, dan `adaBerkas nama` menghasilkan benar salah,
+semuanya di folder pribadi aplikasi tanpa izin internet.
 Jenisnya diperiksa sebelum jalan dan masukan salah jenis
 ditolak berpesan Indonesia. Rinciannya di ATURAN-BAHASA.md
-bagian Berkas dan operasi bit.
+bagian Berkas dan operasi bit. Kata `bagiBulat a b`
+menghasilkan angka bulat dipotong ke arah nol untuk
+hitungan titik tetap, misalnya kali berskala suara;
+masukan wajib angka atau desimal (desimal dipotong ke
+angka dulu), masukan teks ditolak sebelum jalan, dan
+pembagi nol melempar Kesalahan bernomor baris sama `bagi`
+dan `sisaBagi`. Rinciannya di ATURAN-BAHASA.md bagian
+Hitung. Dua kata jaringan aman pilihan 23:
+`kirimTeksAman alamat isi daftarTuan` menghasilkan teks
+lewat POST https dan `ambilByteAman alamat daftarTuan`
+menghasilkan byte lewat GET https, keduanya daftar tuan
+persis dan jalur TLS `ambilTeksAman` yang sama, izin
+internet tepat sekali hanya bila kata itu dipakai.
+Kepala `tanpa internet` sebelum layar pertama menyatakan
+program bekerja penuh tanpa internet dan menolak izin
+internet, kata jaringan, dan kata server berpesan
+Indonesia bernomor baris. Unsur layar `geser "Label" nilai
+namaGlobal minimal -12 maksimal 12 ketika berubah
+namaFungsi` adalah penggeser terikat global angka atau
+desimal, label dan nilai kini terbaca satu kali.
+Rinciannya di ATURAN-BAHASA.md bagian Jaringan aman dan
+Layar tampilan.
 Satu baris satu unsur, ditutup `selesai layar`. Label unsur wajib
 ada dan cukup satu kali di layarnya; label kosong, label dobel,
 label beremoji, tombol tanpa penangan, penangan yang belum
@@ -157,7 +188,12 @@ A06 dan belum ditandatangani kunci bersama
 PLA. Selama bukti itu belum ada, keadaan ini tidak disebut
 100 persen.
 
-Aturan lengkap ada di [ATURAN-BAHASA.md](ATURAN-BAHASA.md).
+Frasa suara equalizer (`pilih lagu` sampai `matikan suara
+global`) membangkitkan pemutar dan mesin equalizer sendiri
+hanya bila dipakai, tanpa izin internet. Kata `putarPCM`
+memutar blok PCM 16 bit mono buatan program sendiri lewat
+jalur audio yang sama untuk suara sintesis mandiri. Aturan lengkap
+ada di [ATURAN-BAHASA.md](ATURAN-BAHASA.md).
 Perbandingan jujur dengan Java, XML, HTML, dan bahasa antarmuka
 terbaru, beserta peta jalan tahap berikutnya, ada di
 [PERBANDINGAN.md](PERBANDINGAN.md).

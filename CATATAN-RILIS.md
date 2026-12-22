@@ -1,5 +1,77 @@
 # Nusantara
 
+Versi uji 0.8.11 (23 Desember 2026, penerapan Rabu):
+layar panjang kini bisa digulir sampai unsur terakhir
+karena susunan tegak setiap layar dibungkus ScrollView
+satu anak dengan paneTitle judul di wadah terluar dan
+urutan fokus tidak berubah. Label tidak dobel: label
+klik butir aksi daftar menjadi Pilih judul sedangkan
+butir buka layar tetap Buka judul, label geser terlihat
+mata di atas SeekBar tetapi tidak terbaca dobel oleh
+TalkBack, dan pengumuman pertanyaan serta henti di
+Editor tidak lagi terdengar dua kali. Gerbang soft-fail
+verifikator ART dan dexdump resmi tetap wajib lulus di
+CI, tahap1, DEX tersimpan, tahap2, dan periksa APK.
+Penyusun pohon ini sama persis dengan penyusun PLA
+Equalizer v1.0.9. Rumus versi CI digeser 0.8.(run-21)
+berkode 10013+run supaya run berikutnya menerbitkan
+0.8.11 kode 10045, di atas 0.8.10 kode 10044 yang
+disiapkan lokal untuk penerapan Rabu. Kunci uji tetap
+RSA 2048 bit di luar repo untuk APK yang dikirim ke
+Bos, bukan kunci bersama PLA, tidak masuk PLA Store.
+Belum terbukti terpasang, terbuka, dan terbaca rapi
+dengan TalkBack di HP Galaxy A06, jadi belum disebut
+100 persen.
+
+Versi uji 0.8.10 (23 Desember 2026, penerapan Rabu):
+pohon gabungan sesudah semua tambalan crash DEX
+(try tak tumpang tindih, shorty larik L, daftar metode
+sah, register campur, outs invoke) dan tambalan
+soft-fail verifikator ART (register tangkap kesalahan
+tidak lagi campur tipe sesudah try, throw hanya
+Kesalahan, medan Kesalahan dibaca sesudah check-cast,
+konversi float dan long memakai register bertipe
+benar, register audio dan kamera di dalam jumlah
+register metode), dengan gerbang dexdump resmi tanpa
+-j wajib lulus di CI, tahap1, DEX tersimpan, tahap2,
+dan periksa APK. Penyusun pohon ini sama persis
+dengan penyusun PLA Equalizer v1.0.8. Rumus versi
+CI digeser 0.8.(run-22) berkode 10012+run supaya
+run Rabu menerbitkan 0.8.10 kode 10044, di atas
+perbaikan mendesak 0.8.9 kode 10043 yang disiapkan
+lokal tetapi tautan unduhnya ditahan dan belum
+terkirim ke Bos, tidak turun ke rencana lama 0.8.8
+kode 10042. Kunci uji tetap RSA 2048 bit di luar
+repo untuk APK yang dikirim ke Bos, bukan kunci
+bersama PLA, tidak masuk PLA Store. Belum terbukti
+terpasang, terbuka, dan terbaca rapi dengan TalkBack
+di HP Galaxy A06, jadi belum disebut 100 persen.
+
+Versi uji 0.8.9 (22 Desember 2026, perbaikan
+mendesak disiapkan lokal tetapi tautan unduhnya
+ditahan dan belum terkirim ke Bos; direncanakan
+sebagai 0.8.8 untuk Rabu): lima kata simpan
+data daftarBerkas, simpanAngka, bacaAngka, simpanBenar,
+dan bacaBenar; kata bagiBulat membagi bilangan bulat
+memotong ke arah nol dan bagi nol menjadi Kesalahan;
+dua kata jaringan aman ambilByteAman dan kirimTeksAman;
+delapan frasa suara equalizer pilih lagu, putar lagu,
+jeda lagu, lanjut lagu, berhenti lagu, putar nada
+contoh, terapkan suara global, dan matikan suara
+global; kata putarPCM memutar blok PCM 16 bit mono
+buatan program sendiri lewat jalur audio yang sama untuk
+suara sintesis mandiri; kepala tanpa internet menolak
+kata jaringan
+dan server sejak sebelum program berjalan; unsur geser
+SeekBar berlabel keterangan tepat sekali. Cacat lama
+diperbaiki: register invoke lebar dan move-result
+lebar pada runtime suara, serta move-result-wide
+crc32 dan adler32 pada cermin. Kunci uji tetap RSA
+2048 bit di luar repo, bukan kunci bersama PLA, tidak
+masuk PLA Store. Belum terbukti terpasang, terbuka,
+berbunyi, dan terbaca rapi dengan TalkBack di HP
+Galaxy A06, jadi belum disebut 100 persen.
+
 Versi uji 0.8.7 (21 Desember 2026): enam kata berkas untuk
 katalog dan cadangan tanpa internet, yaitu sidikBerkas
 menghasilkan teks heks SHA-256, ukuranBerkas dan

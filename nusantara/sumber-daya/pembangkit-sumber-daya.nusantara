@@ -47,7 +47,7 @@ fungsi angka32 nilai berjenis angka menghasilkan byte
     tulis32 b 1 nilai
     kembali b
 selesai fungsi
-fungsi potongan jenis berjenis angka kepala berjenis angka isi berjenis byte menghasilkan byte
+fungsi potongan jenisPotongan berjenis angka kepala berjenis angka isi berjenis byte menghasilkan byte
     buat ukuran sama dengan 8 tambah panjang isi
     buat sisa sama dengan sisaBagi ukuran 4
     buat tambahan sama dengan 0
@@ -55,7 +55,7 @@ fungsi potongan jenis berjenis angka kepala berjenis angka isi berjenis byte men
         ubah tambahan sama dengan 4 kurang sisa
     selesai jika
     buat hasil sama dengan buatByte 8
-    tulis16 hasil 1 jenis
+    tulis16 hasil 1 jenisPotongan
     tulis16 hasil 3 kepala
     tulis32 hasil 5 (ukuran tambah tambahan)
     ubah hasil sama dengan gabungByte hasil isi
@@ -109,12 +109,12 @@ fungsi letakStringKe daftarString berjenis daftar teks i berjenis angka menghasi
     selesai ulangi
     kembali letakSatu
 selesai fungsi
-fungsi entriSederhana kunci berjenis angka jenis berjenis angka data berjenis angka menghasilkan byte
+fungsi entriSederhana kunci berjenis angka jenisPotongan berjenis angka data berjenis angka menghasilkan byte
     buat hasil sama dengan buatByte 16
     tulis16 hasil 1 8
     tulis32 hasil 5 kunci
     tulis16 hasil 9 8
-    ubahByte hasil 12 jenis
+    ubahByte hasil 12 jenisPotongan
     tulis32 hasil 13 data
     kembali hasil
 selesai fungsi
@@ -315,21 +315,21 @@ fungsi petaIkon menghasilkan byte
     selesai ulangi
     kembali potongan 384 8 isi
 selesai fungsi
-fungsi potonganRuangNamaIkon jenis berjenis angka menghasilkan byte
+fungsi potonganRuangNamaIkon jenisPotongan berjenis angka menghasilkan byte
     buat isi sama dengan buatByte 16
     tulis32 isi 1 1
     tulis32 isi 5 (0 kurang 1)
     tulis32 isi 9 (indeksIkon "android")
     tulis32 isi 13 (indeksIkon ruangNama)
-    kembali potongan jenis 16 isi
+    kembali potongan jenisPotongan 16 isi
 selesai fungsi
-fungsi atributIkon nama berjenis teks jenis berjenis angka data berjenis angka mentah berjenis angka menghasilkan byte
+fungsi atributIkon nama berjenis teks jenisPotongan berjenis angka data berjenis angka mentah berjenis angka menghasilkan byte
     buat hasil sama dengan buatByte 20
     tulis32 hasil 1 (indeksIkon ruangNama)
     tulis32 hasil 5 (indeksIkon nama)
     tulis32 hasil 9 mentah
     tulis16 hasil 13 8
-    ubahByte hasil 16 jenis
+    ubahByte hasil 16 jenisPotongan
     tulis32 hasil 17 data
     kembali hasil
 selesai fungsi

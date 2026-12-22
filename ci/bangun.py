@@ -105,9 +105,9 @@ def siapkan_kode(a):
                       'info "Versi aplikasi" nilai "%s"'
                       % a.nama_versi, kode)
     assert n >= 1, "info Versi aplikasi tidak ditemukan"
-    kode, n = re.subn(r'ucapkan "Nusantara versi [^"]*"',
-                      'ucapkan "Nusantara versi %s"'
-                      % a.nama_versi, kode)
+    kode, n = re.subn(r'ucapkan "[^"]* versi [^"]*"',
+                      'ucapkan "%s versi %s"'
+                      % (a.label, a.nama_versi), kode)
     assert n == 1, "ucapan versi buka tidak tepat sekali"
     return kode
 
@@ -151,18 +151,59 @@ def kepala_sumber(kode):
     # berkutip (izin dibangkitkan penyusun dengan alasan
     # tercatat); tanpa keduanya tidak ada INTERNET.
     memakai = 0
+    memakai_server = 0
     for baris in kode.splitlines():
         potong = baris.lstrip(" ")
         if potong.startswith("catatan ") or \
                 potong == "catatan":
             continue
         bersih = re.sub(r'"[^"]*"', '""', potong)
-        if re.search(r"\bambilTeks(Aman)?\b", bersih):
+        if re.search(r"\b(ambilTeks(Aman)?|kirimTeksAman|"
+                     r"ambilByteAman)\b", bersih):
             memakai = 1
-            break
+        # Kata server pilihan 10 dan 117 (sajikan katalog,
+        # nyalakan/matikan/alamat server) dan kepala izin
+        # layanan latar depan menyalakan LayananServer:
+        # manifesnya INTERNET tepat sekali dengan alasan
+        # tercatat dibangkitkan penyusun, sama kata jaringan.
+        if potong.startswith("izin layanan latar depan") or \
+                any(potong == kata_server or
+                    potong.startswith(kata_server + " ")
+                    for kata_server in ("sajikan katalog",
+                                        "nyalakan server",
+                                        "matikan server",
+                                        "alamat server")):
+            memakai_server = 1
     hasil["izin_internet_harap"] = max(
-        hasil["izin_internet"], memakai)
+        hasil["izin_internet"], memakai, memakai_server)
+    hasil["tanpa_internet"] = len(re.findall(
+        r"^tanpa internet$", kode, flags=re.M))
+    assert hasil["tanpa_internet"] <= 1, \
+        "tanpa internet dobel"
+    if hasil["tanpa_internet"]:
+        # Kata server melawan tanpa internet ditolak
+        # penyusun sendiri dengan pesan Indonesia bernomor
+        # baris; di sini hanya kepala izin internet dan
+        # kata jaringan yang ditolak lebih dulu.
+        assert hasil["izin_internet"] == 0 and memakai == 0, \
+            "tanpa internet tetapi izin internet/kata jaringan ada"
     return hasil
+
+def gerbang_dexdump(dex, nama):
+    """Dexdump resmi tanpa -j exit 0 wajib (gerbang
+    crash buka v0.8.6 di ci/periksa_apk.py, gagal-
+    tertutup). DEX penyusun tahap1 dan DEX tersimpan
+    ikut digerbang, bukan hanya APK akhir."""
+    pasang_modul()
+    import periksa_apk
+    try:
+        hasil = periksa_apk.periksa_dexdump_resmi(dex, nama)
+    except periksa_apk.Gagal as galat:
+        sys.exit("gagal terang: gerbang dexdump resmi: %s"
+                 % galat)
+    print("gerbang dexdump resmi %s: %s" % (nama, hasil),
+          flush=True)
+
 
 def tahap1(jalur_dex):
     """Benih cermin akhir menyusun penyusun gabungan akhir."""
@@ -182,6 +223,7 @@ def tahap1(jalur_dex):
     penyusun.penulis.kelas.sort(key=lambda kelas: kelas.nama)
     dex = penyusun.penulis.tulis(
         lambda penulis: susun_gabungan._isi_kode(penyusun))
+    gerbang_dexdump(dex, "DEX penyusun tahap1")
     verif = verifikasi_dex.verifikasi_dex(dex)
     if jalur_dex:
         folder = os.path.dirname(os.path.abspath(jalur_dex))
@@ -212,6 +254,7 @@ def dex_penyusun_tersimpan(jalur_dex):
     tercatat = open(pendamping).read().split()[0]
     assert tercatat == hashlib.sha256(dex).hexdigest(), \
         "sha DEX penyusun tersimpan tidak cocok"
+    gerbang_dexdump(dex, "DEX penyusun tersimpan")
     verif = verifikasi_dex.verifikasi_dex(dex)
     print("tahap1 dilewati terang: DEX penyusun tersimpan "
           "%d byte sha256 %s kelas %d metode %d pemeriksaan "
@@ -272,6 +315,7 @@ def periksa_apk_tahap2(apk, kepala):
     assert tepat <= 1, "label dobel di DEX"
     assert manifes.count(label.encode("utf-16-le")) == 0, \
         "label dobel di manifes"
+    gerbang_dexdump(dex, "classes.dex tahap2")
     verif = verifikasi_dex.verifikasi_dex(dex)
     print("tahap2 APK %d byte sha256 %s entri 4 dex %d "
           "ikon 884 label tepat sekali internet manifes %d "
@@ -331,6 +375,12 @@ def tahap2(dex_penyusun, kode, kepala,
         "sumber.nusantara": kode.encode("utf-8")})
     layar = mesin.buat_layar()
     isi = layar.medan["__isi"]
+    # Susunan tegak layar kini dibungkus ScrollView satu
+    # anak; turun ke susunan tegak di dalamnya supaya
+    # tombol Jalan dan status tetap ketemu tepat sekali.
+    if len(getattr(isi, "anak", [])) == 1 and \
+            getattr(isi.anak[0], "anak", None):
+        isi = isi.anak[0]
     tombol = [x for x in isi.anak if x.nomor == 1]
     assert len(tombol) == 1, \
         "tombol Jalan penyusun tidak tepat satu"

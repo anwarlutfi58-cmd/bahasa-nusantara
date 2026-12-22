@@ -21,7 +21,10 @@ jaringan aman: satu fungsi ambilTeks, tanpa kata kunci baru,
 sehingga kata kunci tetap 46 dan fungsi bawaan aturan 0.9
 menjadi 47. Sesudah aturan 0.9 penyusun menambah enam kata
 berkas dan kata bit bukanBit, tanpa kata kunci baru; lihat
-bagian Berkas dan operasi bit.
+bagian Berkas dan operasi bit. Penyusun juga menambah kata
+bagiBulat untuk hitungan titik tetap; lihat bagian Hitung.
+Penyusun juga menambah dua kata jaringan aman pilihan 23,
+kirimTeksAman dan ambilByteAman; lihat bagian Jaringan aman.
 
 ## Aturan tetap Bos rasa
 
@@ -84,6 +87,56 @@ Dua kata gambar dan animasi aturan 0.8:
 
 Frasa seperti `kalau tidak` dan `sama dengan` adalah satu kata kunci
 utuh. Nilai bawaan `benar`, `salah`, dan `kosong` selalu tersedia.
+
+## Kata cadangan
+
+Seratus sebelas nama berikut adalah kata cadangan: kata
+kunci perintah, nilai bawaan `benar` dan `salah`, dan nama
+fungsi bawaan yang sudah terwujud. Kata cadangan tidak
+boleh dipakai sebagai nama fungsi, masukan fungsi, nama
+nilai `buat` atau `tetap` (lokal maupun global), nama
+`bentuk`, medan `bentuk`, nilai `untuk setiap`, atau nilai
+`tangkap`. Penyusun Nusantara dan cerminnya menolaknya
+sebelum program berjalan dengan pesan Bahasa Indonesia
+yang menyebut kata itu, misalnya: nama jenis adalah kata
+cadangan dan tidak boleh dipakai sebagai masukan fungsi;
+ganti dengan nama lain.
+
+`adaBerkas`, `adaData`, `adler32Byte`, `ambil`, `ambilByte`,
+`ambilByteAman`, `ambilTeks`, `ambilTeksAman`, `angka`, `atau`,
+`atauBit`, `bacaAngka`, `bacaBenar`, `bacaBerkas`, `bacaData`,
+`bacaTeks`, `bagi`, `bagiBulat`, `benar`, `bentuk`, `berjenis`,
+`bicarakan`, `buat`, `buatByte`, `bukan`, `bukanBit`,
+`byteDari`, `byteTeks`, `coba`, `crc32Berkas`, `crc32Byte`,
+`daftar`, `daftarAngka`, `daftarBerkas`, `daftarTeks`, `dan`,
+`danBit`, `dengan`, `fungsi`, `gabung`, `gabungByte`,
+`geserKanan`, `geserKananLogis`, `geserKiri`, `hapusBerkas`,
+`hapusData`, `hapusIsi`, `hentikanSuara`, `hurufBesar`,
+`hurufKecil`, `isiKlip`, `jenis`, `jika`, `kalau`, `kali`,
+`kembali`, `kirimTeksAman`, `kunciData`, `kurang`, `lebih`,
+`lempar`, `menghasilkan`, `mutlak`, `panjang`,
+`periksaTandaKatalog`, `pindahBerkas`, `potongByte`, `punya`,
+`putarPCM`, `rfBerhentiLagu`, `rfBluetooth`, `rfJedaLagu`,
+`rfKamera`, `rfLanjutLagu`, `rfMatikanSuaraGlobal`,
+`rfPilihLagu`, `rfPutarLagu`, `rfPutarNadaContoh`,
+`rfRekamBerhenti`, `rfRekamMulai`, `rfTerapkanSuaraGlobal`,
+`rupiah`, `salah`, `salinBerkas`, `salinKlip`, `sama`,
+`samaBerkas`, `selesai`, `sha1Byte`, `sha256Byte`,
+`sidikBerkas`, `simpanAngka`, `simpanBenar`, `simpanData`,
+`simpanTeks`, `simpanTeksAtomik`, `sisaBagi`, `tambah`,
+`tambahKe`, `tangkap`, `teks`, `teksByte`, `tidak`,
+`tulisBerkas`, `ubah`, `ubahByte`, `ubahIsi`, `ucapkan`,
+`ukuranBerkas`, `ulangi`, `xorBit`.
+
+Nama yang hanya mirip tetap bebas, misalnya `jenisBenda`
+dan `macam`. Kata konteks layar dan kepala seperti
+`baris`, `judul`, `nama`, dan `nilai`, nilai bawaan
+`kosong`, dan nama layar bukan kata cadangan; nama layar
+seperti `layar Beranda utama` tetap bebas. Fungsi bawaan
+pustaka yang belum terwujud di penyusun maupun cermin,
+misalnya `acak` dan `terkecil`, belum menjadi kata
+cadangan sampai fungsi itu terwujud; sesudah terwujud
+namanya wajib masuk daftar ini di kedua sisi sekaligus.
 
 ## Nilai
 
@@ -254,6 +307,23 @@ biasa mengubah urutan.
 
 Sisa pembagian memakai fungsi `sisaBagi`.
 
+Pembagian bulat memakai fungsi `bagiBulat a b` dan selalu
+menghasilkan angka. Hasilnya dipotong ke arah nol, sama
+div-int mesin: `bagiBulat 7 2` adalah 3, `bagiBulat (0 kurang 7) 2`
+adalah -3, dan `bagiBulat 7 (0 kurang 2)` adalah -3; ini
+bukan pembulatan ke bawah. Masukan wajib angka atau desimal,
+sama `sisaBagi`; masukan desimal dipotong ke angka dulu ke
+arah nol sebelum dibagi, jadi `bagiBulat 7,9 2` adalah 3 dan
+pembagi desimal di bawah 1 menjadi 0. Masukan bukan angka
+atau desimal, misalnya teks, ditolak sebelum program berjalan
+dengan pesan Indonesia. Pembagi nol sesudah pemotongan
+melempar `Kesalahan` berisi pesan "Pembagian dengan nol
+tidak bisa dihitung." dan nomor barisnya, sama `bagi` dan
+`sisaBagi`, sehingga bisa ditangkap `coba` dan `tangkap`.
+Kata ini untuk program titik tetap, misalnya kali berskala:
+`bagiBulat (a kali b) skala` tetap angka bulat, sedangkan
+`bagi` selalu menghasilkan desimal.
+
 ## Fungsi bawaan
 
 - `panjang nilai`
@@ -262,6 +332,9 @@ Sisa pembagian memakai fungsi `sisaBagi`.
 - `ubahIsi daftar nomor nilai`
 - `hapusIsi daftar nomor`
 - `sisaBagi angka pembagi`
+- `bagiBulat angka pembagi` menghasilkan angka bulat
+  dipotong ke arah nol; masukan desimal dipotong ke
+  angka dulu, pembagi nol melempar Kesalahan bernomor baris
 - `acak bawah atas`
 - `angka teks`
 - `teks nilai`
@@ -298,6 +371,23 @@ diperiksa sebelum program berjalan. Kesalahan pustaka, misalnya
 rata-rata daftar kosong, adalah kesalahan biasa yang bisa
 ditangkap `coba` dan `tangkap`; batas langkah, waktu, dan
 kedalaman panggilan tetap tidak bisa ditangkap.
+
+## Byte mentah
+
+Jenis `byte` adalah susunan byte mentah asli, bukan daftar
+angka. `buatByte jumlah` membuat byte kosong, `panjang`
+menghitung isinya, `gabungByte a b` dan `potongByte b awal
+akhir` menyalin, `teksByte teks` dan `byteTeks b` mengubah
+teks UTF-8. Nomor byte mulai 1 seperti nomor isi daftar.
+
+`ambilByte b nomor` selalu menghasilkan angka 0 sampai 255,
+termasuk byte 128 sampai 255; tidak pernah negatif.
+`ubahByte b nomor nilai` hanya menerima nilai 0 sampai 255.
+Nomor di luar isi melempar `Kesalahan` berisi pesan "Nomor
+byte di luar isi." dan nilai di luar 0 sampai 255 melempar
+`Kesalahan` berisi pesan "Nilai byte harus 0 sampai 255.";
+keduanya bisa ditangkap `coba` dan `tangkap`. Arti ini sama
+persis di penyusun Nusantara dan cerminnya.
 
 ## Menyimpan data di HP
 
@@ -379,6 +469,17 @@ Unsur layar:
   dari nama nilai itu.
 - `tombol` adalah tombol berlabel tetap, lalu `ketuk` dan nama
   fungsi penangan.
+- `geser "Label" nilai namaGlobal minimal -12 maksimal 12
+  ketika berubah namaFungsi` adalah penggeser terikat global
+  angka atau desimal yang sudah dibuat. Labelnya keterangan
+  aksesibilitas tepat sekali dan nilai kini terbaca sebagai
+  keadaan penggeser, jadi pembaca layar menyebut label dan
+  nilainya satu kali. Nilai awal global dipotong ke batas
+  minimal sampai maksimal; menggeser dari pengguna mengubah
+  globalnya, memperbarui keadaan terbaca, lalu memanggil
+  fungsi penangan dengan nilai angka kini. Minimal wajib
+  kurang dari maksimal dan label tidak boleh dobel di
+  layarnya; keduanya ditolak berpesan Indonesia.
 
 Peristiwa `ketuk` wajib pada tombol dan baris menu, supaya
 ketukan tidak diam. Fungsi penangan boleh tanpa masukan, atau
@@ -612,7 +713,7 @@ selesai coba
   batas sambung, baca, dan total dijaga. Kegagalan menjadi
   kesalahan berbahasa Indonesia yang bisa ditangkap
   `coba` dan `tangkap`.
-- Program yang tidak memakai `ambilTeks` tetap bekerja
+- Program yang tidak memakai kata jaringan tetap bekerja
   penuh tanpa internet dan manifesnya tanpa izin internet.
   Program yang memanggil `ambilTeks` atau `ambilTeksAman`
   mendapat izin internet tepat sekali di manifes: dari
@@ -622,6 +723,111 @@ selesai coba
   pilihan pengguna" bila tidak dinyatakan. Badan aplikasi
   menyatakan izin itu di kepalanya karena penafsirnya
   menyediakan `ambilTeks` untuk program pengguna.
+
+Dua kata jaringan aman pilihan 23 memakai ulang jalur TLS
+`ambilTeksAman` yang sama persis, tanpa jalur baru: daftar
+tuan persis diperiksa sebelum DNS dan soket (subtuan
+didaftar sendiri-sendiri, daftar kosong menolak semua),
+alamat pribadi dan terlarang ditolak, hanya https port
+443, pengalihan ditolak tidak diikuti, kepala jawaban
+paling banyak 65.536 byte, sambung 5.000 milidetik, baca
+10.000 milidetik, tanpa cleartext, dan verifikasi TLS
+tidak pernah dilemahkan. Jenis masukan dan hasil diperiksa
+sebelum program berjalan; masukan salah jenis ditolak
+berpesan Indonesia menyebut baris, fungsi, dan jenis yang
+wajib. Kegagalan jaringan menjadi Kesalahan yang bisa
+ditangkap `coba` dan `tangkap`:
+
+- `kirimTeksAman alamat isi daftarTuan` menghasilkan
+  teks: POST, isi teks UTF-8 paling banyak 262.144 byte
+  (lebih besar ditolak sebelum kirim), jawaban hanya teks
+  atau json paling banyak 262.144 byte, kode 200 sampai
+  299 diterima, tunggu total 20.000 milidetik.
+- `ambilByteAman alamat daftarTuan` menghasilkan byte:
+  GET, jawaban byte jenis apa pun (katalog atau APK)
+  paling banyak 16.777.216 byte, kode 200, tunggu total
+  120.000 milidetik.
+
+```text
+buat tuan berjenis daftar teks sama dengan daftar "contoh.id"
+buat jawaban sama dengan kirimTeksAman "https://contoh.id/katalog" "isi uji" tuan
+buat isiByte sama dengan ambilByteAman "https://contoh.id/katalog.apk" tuan
+```
+
+Program yang memanggil kedua kata ini mendapat izin
+internet tepat sekali di manifes dengan alasan tercatat
+"Mengirim dan mengambil data dari internet dengan kata
+jaringan aman atas pilihan pengguna" bila kepala izin
+tidak dinyatakan; kepala pengguna tetap menang.
+
+Kepala `tanpa internet` ditulis satu baris persis begitu
+di kepala program sebelum layar pertama untuk menyatakan
+program bekerja penuh tanpa internet (pilihan Bos 118):
+
+```text
+tanpa internet
+```
+
+Sesudah kepala itu, `izin internet`, kata jaringan
+`ambilTeks`, `ambilTeksAman`, `kirimTeksAman`, dan
+`ambilByteAman`, serta kata server ditolak dengan galat
+Bahasa Indonesia bernomor baris yang menyebut baris
+kepalanya, bukan diam-diam mendapat izin internet.
+Kepala itu sendiri ditulis dua kali atau sesudah layar
+pertama juga ditolak. Manifes program berkepala itu tanpa
+izin internet, dan status akhir penyusunan membuktikan
+"tanpa internet". Tanpa kepala itu perilaku lama tetap:
+izin internet hanya lahir bila kepala izin dinyatakan
+atau kata jaringan dipakai, tepat sekali.
+
+## Server dari HP sendiri
+
+Kata server pilihan 10 dan 117 menyajikan berkas folder
+aplikasi sendiri lewat HTTP, tanpa langganan dan tanpa
+perantara, supaya orang lain bisa mengambil katalog dan
+aplikasi PLA dari HP Bos:
+
+```text
+sajikan katalog
+nyalakan server
+matikan server
+```
+
+- Keempat kata `sajikan katalog`, `nyalakan server`,
+  `matikan server`, dan `alamat server` adalah pernyataan
+  berdiri sendiri. Bila salah satunya dipakai, penyusun
+  membangkitkan kelas layanan latar depan dan soket server
+  hanya untuk program itu; program tanpa kata server tidak
+  membawa keduanya. Manifesnya mendapat izin internet tepat
+  sekali dengan alasan tercatat "Menyajikan katalog dan
+  aplikasi PLA dari HP sendiri dengan kata server atas
+  pilihan pengguna" bila kepala izin internet tidak
+  dinyatakan (kepala pengguna tetap menang), ditambah izin
+  layanan latar depan dan jenisnya. Kepala `tanpa internet`
+  menolak kata server dengan galat Indonesia bernomor baris.
+- Ketukan tombol menyalakan dan mematikan bergantian: ketuk
+  ganjil menyalakan layanan, ketuk genap mematikannya,
+  masing-masing diumumkan sekali. Mematikan menutup soket
+  dengar bersih; layanan yang dimatikan sistem juga menutup
+  soketnya.
+- Server mendengar di porta 8765 dan menyajikan berkas dari
+  folder aplikasi sendiri: `/` dan `/katalog.json` memberi
+  katalog, `/sehat` menjawab teks sehat, berkas katalog,
+  apk, txt, dan json disajikan apa adanya. Hanya GET dan
+  HEAD; metode lain ditolak 405, kepala terlalu besar 431,
+  permintaan rusak 400, berkas tidak ada 404, jalur keluar
+  folder ditolak. Jawaban mendukung Range satu rentang dan
+  ETag dari ukuran serta waktu ubah, dialirkan potongan
+  8.192 byte, tanpa catatan pengunjung.
+- Jangkauan antar-provinsi belum terbukti: internet seluler
+  di belakang CGNAT menghalangi sambungan masuk IPv4, jadi
+  jalan yang disiapkan adalah IPv6 langsung bila operator
+  memberi alamat global dan tidak memblokir masuk, atau
+  jembatan relay buatan sendiri di VPS Indonesia yang
+  ditelepon keluar dari HP. Keduanya masih harus dibuktikan
+  di HP Bos; kata `alamat server` saat ini baru memicu
+  layanan dan belum mengumumkan alamat IP yang bisa
+  dibagikan.
 
 ## Berkas dan operasi bit
 
@@ -648,6 +854,83 @@ fungsi, dan jenis yang wajib, misalnya masukan ke-2
 - `samaBerkas namaPertama namaKedua` menghasilkan benar
   salah: benar bila isi kedua berkas sama persis byte demi
   byte, untuk membuktikan hasil salin atau pindah utuh.
+
+Lima kata simpan data langsung melengkapi enam kata di atas
+untuk cadangan dan keadaan aplikasi tanpa internet:
+
+- `daftarBerkas` menghasilkan daftar teks: nama berkas
+  internal terurut, tanpa path, tanpa berkas sementara
+  atomik, hanya berkas sungguhan; gagal apa pun daftar
+  kosong.
+- `simpanAngka nama nilai` menghasilkan benar salah:
+  angka disimpan sebagai teks secara atomik sesudah nama
+  diperiksa.
+- `bacaAngka nama bawaan` menghasilkan angka: angka yang
+  tersimpan, atau bawaan bila berkas belum ada, isinya
+  rusak, atau namanya tidak sah; tidak pernah berhenti
+  mendadak.
+- `simpanBenar nama nilai` menghasilkan benar salah: isi
+  berkas teks `benar` atau `salah`, disimpan atomik.
+- `bacaBenar nama bawaan` menghasilkan benar salah: isi
+  selain `benar` atau `salah`, berkas belum ada, atau nama
+  tidak sah menghasilkan bawaan.
+
+```text
+buat tersimpan sama dengan simpanAngka "cadangan-tertinggi.txt" 7
+buat tertinggi sama dengan bacaAngka "cadangan-tertinggi.txt" 0
+buat utuh sama dengan simpanBenar "cadangan-utuh.txt" benar
+buat keadaan sama dengan bacaBenar "cadangan-utuh.txt" salah
+buat berkas sama dengan daftarBerkas
+```
+
+Empat kata simpan teks dan berkas melengkapi kata di atas
+untuk isi katalog dan cadangan yang berupa teks utuh,
+tanpa internet dan tanpa izin internet. Semuanya bekerja
+di folder pribadi aplikasi sendiri, jadi aplikasi lain
+tidak bisa membaca atau mengubahnya:
+
+- `simpanTeksAtomik nama isi` menghasilkan benar salah:
+  isi teks disimpan sebagai UTF-8 ke berkas bernama nama.
+  Penulisannya atomik: isi ditulis utuh dulu ke berkas
+  sementara `nama.sementara`, ditutup, lalu diganti nama
+  menjadi nama, jadi berkas lama tidak pernah tertimpa
+  separuh; bila ganti nama pertama gagal, berkas lama
+  dihapus lalu ganti nama dicoba sekali lagi. Hasilnya
+  benar bila berkas tujuan sudah berisi isi baru. Bila
+  menulis gagal, berkas sementara dihapus dan kegagalan
+  menjadi Kesalahan berbahasa Indonesia
+  "Berkas gagal ditulis: nama" yang bisa ditangkap
+  `coba` dan `tangkap`; berkas lama tetap utuh.
+- `bacaTeks nama` menghasilkan teks: seluruh isi berkas
+  dibaca sebagai teks UTF-8, paling banyak 67.108.864
+  byte. Berkas yang belum ada menjadi Kesalahan
+  "Berkas tidak ada: nama", berkas yang gagal dibaca
+  menjadi "Berkas gagal dibaca: nama", dan berkas yang
+  terlalu besar menjadi "Berkas terlalu besar: nama";
+  ketiganya bisa ditangkap `coba` dan `tangkap`. Periksa
+  dulu dengan `adaBerkas` bila belum adanya berkas adalah
+  keadaan biasa, bukan kesalahan.
+- `adaBerkas nama` menghasilkan benar salah: benar bila
+  berkas bernama nama ada di folder pribadi aplikasi.
+- `hapusBerkas nama` menghasilkan benar salah: benar
+  bila berkas terhapus; salah bila berkas memang belum
+  ada atau tidak bisa dihapus, tanpa Kesalahan.
+
+Nama berkas untuk keempatnya wajib 1 sampai 64 huruf,
+angka, titik, strip, atau garis bawah, tidak diawali
+titik, tanpa garis miring dan tanpa titik ganda, jadi
+nama tidak bisa keluar dari folder pribadi aplikasi.
+Nama yang tidak sah menjadi Kesalahan berbahasa Indonesia
+yang bisa ditangkap `coba` dan `tangkap`.
+
+```text
+buat tersimpan sama dengan simpanTeksAtomik "katalog-sementara.txt" isiKatalog
+jika adaBerkas "katalog-sementara.txt"
+    buat isi sama dengan bacaTeks "katalog-sementara.txt"
+    ucapkan isi
+selesai jika
+buat terhapus sama dengan hapusBerkas "katalog-sementara.txt"
+```
 
 Contoh katalog dan cadangan:
 
@@ -719,3 +1002,42 @@ Aplikasi juga menyediakan tombol hentikan. Layar dibatasi 200
 unsur, daftar menu 200 baris, pilihan 10, tumpukan layar 20
 lapis, dan label dibatasi panjangnya, supaya program tampilan
 tidak bisa membuat layar yang tidak terbaca.
+
+## Suara equalizer
+
+Delapan frasa di dalam fungsi membangkitkan pemutar dan
+mesin suara equalizer buatan sendiri, hanya bila dipakai:
+`pilih lagu`, `putar lagu`, `jeda lagu`, `lanjut lagu`,
+`berhenti lagu`, `putar nada contoh`, `terapkan suara
+global`, dan `matikan suara global`. Pengaturan dibaca
+dari global tetap `karakter31` sampai `karakter16000`
+(karakter pita 31 Hz sampai 16 kHz termasuk 44 Hz, bukan
+volume per pita), `volumeKiri` dan `volumeKanan` (satu
+volume per saluran, `perSaluran` 1 berarti sendiri-sendiri
+dan 0 berarti kanan mengikuti kiri), `jalurRendah`,
+`jalurTengah`, dan `jalurTinggi` (volume per jalur
+crossover saja), serta `kehangatan`. Lagu dipilih lewat
+pemilih berkas sistem, diuraikan dan dimainkan mesin
+sendiri dengan penyaring karakter dan crossover; nada
+contoh melodi dan bass 44 Hz lewat mesin yang sama.
+Suara global memakai efek sistem Android 9 ke atas dan
+izin `MODIFY_AUDIO_SETTINGS` hanya masuk manifes bila
+frasa global dipakai; tanpa frasa suara tidak ada izin
+tambahan dan tidak ada izin internet. Frasa mirip yang
+tidak dikenal ditolak dengan pesan Indonesia menyebut
+barisnya. Belum terbukti bunyinya di HP Galaxy A06.
+
+Kata `putarPCM blok laju` memutar blok PCM buatan program
+sendiri lewat jalur audio yang sama, untuk suara sintesis
+mandiri tanpa internet: `blok` berjenis byte berisi sampel
+16 bit mono urutan kecil (byte rendah dulu), `laju` angka
+8000 sampai 48000 sampel per detik, blok genap paling
+banyak 2000000 byte. Hasilnya angka 1 bila diterima dan
+0 bila ditolak karena putaran lain berjalan atau data
+tidak sah, dengan pengumuman Indonesia tepat sekali.
+Sampel diputar apa adanya tanpa equalizer, saluran kanan
+sama dengan kiri; frasa `jeda lagu`, `lanjut lagu`, dan
+`berhenti lagu` mengendalikan putaran ini juga. Runtime
+audio hanya dibangkitkan bila frasa suara atau kata ini
+dipakai, dan tidak ada izin tambahan maupun internet.
+Belum terbukti bunyinya di HP Galaxy A06.

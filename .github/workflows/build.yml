@@ -72,6 +72,15 @@ jobs:
           test -f nusantara/penyusun/penyusun-umum5.nusantara
           test -f "$SUMBER"
 
+      - name: Periksa dexdump resmi runner (gerbang DEX)
+        run: |
+          DEXDUMP="$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/dexdump 2>/dev/null | sort -V | tail -n 1)"
+          test -n "$DEXDUMP" -a -x "$DEXDUMP" || {
+            echo "dexdump resmi tidak ditemukan di Android SDK runner; gerbang DEX gagal-tertutup, berhenti"
+            exit 1; }
+          echo "dexdump resmi runner: $DEXDUMP"
+          echo "PLA_DEXDUMP=$DEXDUMP" >> "$GITHUB_ENV"
+
       - name: "Tahap 1: benih cermin menyusun penyusun Nusantara"
         run: |
           mkdir -p hasil-ci
@@ -82,10 +91,16 @@ jobs:
 
       - name: "Tahap 2: penyusun Nusantara menyusun APK uji"
         run: |
+          # Rumus digeser 2026-12-23: v0.8.10 kode 10044
+          # sudah disiapkan lokal untuk penerapan Rabu,
+          # jadi run 32 berikutnya wajib menerbitkan
+          # v0.8.11 kode 10045 dengan tambalan layar,
+          # bukan menerbitkan ulang versi dan kode sama
+          # dengan isi berbeda. Jangan kembalikan.
           test "$GITHUB_RUN_NUMBER" -gt 30 || {
-            echo "rumus versi 0.8.(run-24) tidak sah untuk run $GITHUB_RUN_NUMBER"
+            echo "rumus versi 0.8.(run-21) tidak sah untuk run $GITHUB_RUN_NUMBER"
             exit 1; }
-          VERSI="0.8.$((GITHUB_RUN_NUMBER - 24))"
+          VERSI="0.8.$((GITHUB_RUN_NUMBER - 21))"
           echo "VERSI_APK=$VERSI" >> "$GITHUB_ENV"
           python3 ci/bangun.py --dua-tahap --uji \
             --pakai-dex-penyusun \
@@ -93,7 +108,7 @@ jobs:
             --sumber "$SUMBER" \
             --keluaran "Nusantara-v$VERSI-uji.apk" \
             --paket id.pla.bahasa --label Nusantara \
-            --kode-versi $((10010 + GITHUB_RUN_NUMBER)) \
+            --kode-versi $((10013 + GITHUB_RUN_NUMBER)) \
             --nama-versi "$VERSI"
 
       - name: Periksa APK uji (pemeriksa mandiri tanpa JDK)
@@ -102,6 +117,9 @@ jobs:
             "Nusantara-v$VERSI_APK-uji.apk" \
             --paket id.pla.bahasa --label Nusantara
           sha256sum -c "Nusantara-v$VERSI_APK-uji.apk.sha256"
+
+      - name: Gerbang soft-fail APK uji (verifier statis)
+        run: python3 ci/gerbang_softfail.py "Nusantara-v$VERSI_APK-uji.apk"
 
       - name: Upload DEX penyusun dan APK uji
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -167,7 +185,7 @@ jobs:
         run: |
           set -euo pipefail
           # MULAI-LOGIKA-SECRET
-          VERSI="0.8.$((GITHUB_RUN_NUMBER - 24))"
+          VERSI="0.8.$((GITHUB_RUN_NUMBER - 21))"
           ADA=0
           KURANG=""
           for NAMA in PLA_KEYSTORE_BASE64 \
@@ -199,6 +217,15 @@ jobs:
       # dalam bangun.py (pertahanan kedua) dan menolak nama
       # berkas yang tidak cocok dengan tandanya, jadi APK
       # uji tidak bisa menyamar jadi rilis kunci bersama.
+      - name: Periksa dexdump resmi runner (gerbang DEX, ulang)
+        run: |
+          DEXDUMP="$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/dexdump 2>/dev/null | sort -V | tail -n 1)"
+          test -n "$DEXDUMP" -a -x "$DEXDUMP" || {
+            echo "dexdump resmi tidak ditemukan di Android SDK runner; gerbang DEX gagal-tertutup, berhenti"
+            exit 1; }
+          echo "dexdump resmi runner: $DEXDUMP"
+          echo "PLA_DEXDUMP=$DEXDUMP" >> "$GITHUB_ENV"
+
       - name: "Tahap 2 rilis: penyusun Nusantara menyusun APK (kunci bersama atau uji)"
         env:
           PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
@@ -213,7 +240,7 @@ jobs:
             --sumber "$SUMBER" \
             --keluaran "$ASET_APK" \
             --paket id.pla.bahasa --label Nusantara \
-            --kode-versi $((10010 + GITHUB_RUN_NUMBER)) \
+            --kode-versi $((10013 + GITHUB_RUN_NUMBER)) \
             --nama-versi "$VERSI_APK"
 
       - name: Periksa APK rilis (sidik resmi hanya untuk kunci bersama)
@@ -234,6 +261,9 @@ jobs:
           fi
           sha256sum -c "$ASET_APK.sha256"
           ls -l "$ASET_APK"
+
+      - name: Gerbang soft-fail APK rilis (verifier statis)
+        run: python3 ci/gerbang_softfail.py "$ASET_APK"
 
       - name: Upload APK rilis sebagai artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

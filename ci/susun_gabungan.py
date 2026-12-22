@@ -87,7 +87,8 @@ angka naik ke desimal), sama bk. Masukan fungsi tanpa berjenis
 dianggap angka,
 kecuali masukan penangan ketuk yang berjenis teks; daftar,
 fungsi bawaan selain yang
-disebut di atas ditambah panjang, sisaBagi, mutlak, teks,
+disebut di atas ditambah panjang, sisaBagi, bagiBulat,
+mutlak, teks,
 angka, hurufBesar, hurufKecil
 belum masuk bytecode. Tahap ketujuh menambah gambar ikon garis
 buatan sendiri (kelas IkonNusantara turunan View, onDraw Canvas
@@ -178,10 +179,14 @@ TAMPILAN = "Landroid/view/View;"
 PENDENGAR_KETUK = "Landroid/view/View$OnClickListener;"
 GRUP_TAMPILAN = "Landroid/view/ViewGroup;"
 SUSUNAN_TEGAK = "Landroid/widget/LinearLayout;"
+GULIR = "Landroid/widget/ScrollView;"
 TULISAN = "Landroid/widget/TextView;"
 TOMBOL = "Landroid/widget/Button;"
 ISIAN = "Landroid/widget/EditText;"
 CENTANG = "Landroid/widget/CheckBox;"
+GESER = "Landroid/widget/SeekBar;"
+PENDENGAR_GESER = ("Landroid/widget/SeekBar$"
+                  "OnSeekBarChangeListener;")
 GRUP_PILIHAN = "Landroid/widget/RadioGroup;"
 DAFTAR_JAVA = "Ljava/util/ArrayList;"
 TOMBOL_PILIHAN = "Landroid/widget/RadioButton;"
@@ -309,7 +314,10 @@ FUNGSI_BYTE = ("buatByte", "ambilByte", "ubahByte",
                "pindahBerkas", "samaBerkas",
                "periksaTandaKatalog",
                "adaBerkas", "hapusBerkas",
-               "simpanTeksAtomik", "bacaTeks")
+               "simpanTeksAtomik", "bacaTeks",
+               "daftarBerkas", "simpanAngka",
+               "bacaAngka", "simpanBenar",
+               "bacaBenar")
 FUNGSI_BIT = ("danBit", "atauBit", "xorBit", "bukanBit",
               "geserKiri", "geserKanan", "geserKananLogis")
 
@@ -384,6 +392,7 @@ ANIMASI_SAH = {"memudar": 1, "geser": 2, "membesar": 3}
 FUNGSI_BAWAAN = {
     "panjang": (["teks"], "angka"),
     "sisaBagi": (["angka", "angka"], "angka"),
+    "bagiBulat": (["angka", "angka"], "angka"),
     "teks": (["apa"], "teks"),
     "angka": (["teks"], "angka"),
     "hurufBesar": (["teks"], "teks"),
@@ -400,6 +409,8 @@ FUNGSI_BAWAAN = {
     "kunciData": (["teks"], "daftarteks"),
     "ambilTeks": (["teks"], "teks"),
     "ambilTeksAman": (["teks", "daftarteks"], "teks"),
+    "kirimTeksAman": (["teks", "teks", "daftarteks"], "teks"),
+    "ambilByteAman": (["teks", "daftarteks"], "byte"),
     "danBit": (["angka", "angka"], "angka"),
     "atauBit": (["angka", "angka"], "angka"),
     "xorBit": (["angka", "angka"], "angka"),
@@ -432,6 +443,20 @@ FUNGSI_BAWAAN = {
     "hapusBerkas": (["teks"], "benarsalah"),
     "simpanTeksAtomik": (["teks", "teks"], "benarsalah"),
     "bacaTeks": (["teks"], "teks"),
+    "daftarBerkas": ([], "daftarteks"),
+    "simpanAngka": (["teks", "angka"],
+                    "benarsalah"),
+    "bacaAngka": (["teks", "angka"], "angka"),
+    "simpanBenar": (["teks", "benarsalah"],
+                    "benarsalah"),
+    "bacaBenar": (["teks", "benarsalah"],
+                  "benarsalah"),
+    # Suara sintesis sendiri: blok PCM 16 bit mono urutan
+    # kecil (byte) dan laju sampel; diputar lewat jalur
+    # audio rf yang sama dengan frasa suara. Hasil 1 bila
+    # diterima, 0 bila ditolak (sedang memutar/data tidak
+    # sah). Tanpa internet, tanpa izin tambahan.
+    "putarPCM": (["byte", "angka"], "angka"),
     # Pintu runtime frasa inti: baris frasa di dalam fungsi
     # diteruskan jadi buat rfHasilFrasa<N> sama dengan rf*
     # di titik frasa itu, hasil angka, tanpa masukan.
@@ -439,7 +464,64 @@ FUNGSI_BAWAAN = {
     "rfRekamMulai": ([], "angka"),
     "rfRekamBerhenti": ([], "angka"),
     "rfBluetooth": ([], "angka"),
+    "rfPilihLagu": ([], "angka"),
+    "rfPutarLagu": ([], "angka"),
+    "rfJedaLagu": ([], "angka"),
+    "rfLanjutLagu": ([], "angka"),
+    "rfBerhentiLagu": ([], "angka"),
+    "rfPutarNadaContoh": ([], "angka"),
+    "rfTerapkanSuaraGlobal": ([], "angka"),
+    "rfMatikanSuaraGlobal": ([], "angka"),
 }
+
+
+# Kata cadangan: 111 nama yang tidak boleh dipakai sebagai
+# nama fungsi, masukan fungsi, nilai buat/tetap, bentuk,
+# medan bentuk, nilai untuk setiap, atau nilai tangkap.
+# Daftar ini sama persis dengan bkApakahKataCadangan di
+# penyusun Nusantara (bkKataCadanganDasar + nama bawaan
+# bkUraiDasarNama + lima fungsi data simpanData dan
+# kawan-kawannya). Audit 22 Desember 2026 menemukan cermin
+# menerima nama seperti jenis sebagai masukan sedangkan
+# penyusun menolaknya; sekarang keduanya menolak terang.
+KATA_CADANGAN = frozenset((
+    "adaBerkas", "adaData", "adler32Byte", "ambil",
+    "ambilByte", "ambilByteAman", "ambilTeks", "ambilTeksAman",
+    "angka", "atau", "atauBit", "bacaAngka",
+    "bacaBenar", "bacaBerkas", "bacaData", "bacaTeks",
+    "bagi", "bagiBulat", "benar", "bentuk",
+    "berjenis", "bicarakan", "buat", "buatByte",
+    "bukan", "bukanBit", "byteDari", "byteTeks",
+    "coba", "crc32Berkas", "crc32Byte", "daftar",
+    "daftarAngka", "daftarBerkas", "daftarTeks", "dan",
+    "danBit", "dengan", "fungsi", "gabung",
+    "gabungByte", "geserKanan", "geserKananLogis", "geserKiri",
+    "hapusBerkas", "hapusData", "hapusIsi", "hentikanSuara",
+    "hurufBesar", "hurufKecil", "isiKlip", "jenis",
+    "jika", "kalau", "kali", "kembali",
+    "kirimTeksAman", "kunciData", "kurang", "lebih",
+    "lempar", "menghasilkan", "mutlak", "panjang",
+    "periksaTandaKatalog", "pindahBerkas", "potongByte", "punya",
+    "putarPCM", "rfBerhentiLagu", "rfBluetooth", "rfJedaLagu",
+    "rfKamera", "rfLanjutLagu", "rfMatikanSuaraGlobal", "rfPilihLagu",
+    "rfPutarLagu", "rfPutarNadaContoh", "rfRekamBerhenti", "rfRekamMulai",
+    "rfTerapkanSuaraGlobal", "rupiah", "salah", "salinBerkas",
+    "salinKlip", "sama", "samaBerkas", "selesai",
+    "sha1Byte", "sha256Byte", "sidikBerkas", "simpanAngka",
+    "simpanBenar", "simpanData", "simpanTeks", "simpanTeksAtomik",
+    "sisaBagi", "tambah", "tambahKe", "tangkap",
+    "teks", "teksByte", "tidak", "tulisBerkas",
+    "ubah", "ubahByte", "ubahIsi", "ucapkan",
+    "ukuranBerkas", "ulangi", "xorBit",
+))
+
+
+def _periksa_nama_cadangan(nama, nomor, posisi):
+    if nama in KATA_CADANGAN:
+        raise ValueError(
+            "Baris %d: nama %s adalah kata cadangan dan "
+            "tidak boleh dipakai sebagai %s; ganti dengan "
+            "nama lain." % (nomor, nama, posisi))
 
 
 def _tolak(nomor, bersih, sebab=""):
@@ -677,6 +759,7 @@ class Program:
         self.sdk_minimal_bersih = ""
         self.sdk_target_bersih = ""
         self.izin_internet_alasan = None
+        self.tanpa_internet_baris = 0
         # Kepala izin gabungan3: daftar dict kata/alasan/
         # pemicu/baris menurut urutan penulisan, kata yang
         # frasa pemakainya ditemukan, teks status akhir
@@ -870,7 +953,8 @@ FRASA_PEMAKAI = {
                   "hubungkan bluetooth", "putuskan bluetooth",
                   "daftar bluetooth", "kirim bluetooth",
                   "terima bluetooth", "bluetooth"),
-    "internet": ("ambilteksaman", "ambilteks",
+    "internet": ("kirimteksaman", "ambilbyteaman",
+                 "ambilteksaman", "ambilteks",
                  "ambil teks internet"),
     "layanan latar depan": ("nyalakan server", "matikan server",
                             "sajikan katalog", "alamat server"),
@@ -1066,6 +1150,11 @@ def _urai_baris_izin(baris, nomor, sudah_layar, program):
             "diminta; tambahkan ketika perbuatan pengguna "
             "sesudah alasan karena izin diminta saat fitur "
             "dipakai, bukan saat aplikasi dibuka" % kata)
+    if kata == "internet" and program.tanpa_internet_baris:
+        _galat_izin(
+            nomor, "izin internet bertentangan dengan tanpa "
+            "internet baris %d; hapus salah satu"
+            % program.tanpa_internet_baris)
     for lama in program.izin:
         if lama["kata"] == kata:
             _galat_izin(
@@ -1107,18 +1196,33 @@ def _periksa_pemakai_izin(baris_sumber, program):
             if frasa is None:
                 continue
             dipakai.add(kata)
+            if kata == "internet" and \
+                    program.tanpa_internet_baris:
+                _galat_izin(
+                    nomor, 'frasa "%s" memakai internet, '
+                    "bertentangan dengan tanpa internet baris "
+                    "%d; hapus tanpa internet atau hapus frasa "
+                    "itu" % (frasa, program.tanpa_internet_baris))
             # Jalur D: ambilTeks/Aman tanpa kepala izin
             # internet dibangkitkan izinnya dengan alasan
             # tercatat tepat sekali, sama penyusun umum5;
             # kepala pengguna tetap menang.
             if kata == "internet" and frasa in (
-                    "ambilteks", "ambilteksaman") and \
+                    "ambilteks", "ambilteksaman",
+                    "kirimteksaman", "ambilbyteaman") and \
                     "internet" not in dinyatakan:
+                alasan_otomatis = (
+                    "Mengirim dan mengambil data dari "
+                    "internet dengan kata jaringan aman atas "
+                    "pilihan pengguna"
+                    if frasa in ("kirimteksaman",
+                                 "ambilbyteaman") else
+                    "Mengambil teks dari internet "
+                    "dengan ambilTeks atas pilihan "
+                    "pengguna")
                 program.izin.append({
                     "kata": "internet",
-                    "alasan": "Mengambil teks dari internet "
-                              "dengan ambilTeks atas pilihan "
-                              "pengguna",
+                    "alasan": alasan_otomatis,
                     "pemicu": "", "baris": nomor,
                     "otomatis": True})
                 program.izin_internet_alasan = \
@@ -1132,6 +1236,40 @@ def _periksa_pemakai_izin(baris_sumber, program):
                     '%s alasan "alasan minimal 10 huruf" ketika '
                     "perbuatan pengguna di kepala sebelum layar "
                     "pertama" % (frasa, kata, kata))
+    # Kata server pilihan 10 dan 117 tanpa kepala izin
+    # internet dibangkitkan izinnya dengan alasan tercatat
+    # tepat sekali, sama penyusun umum5; kepala pengguna
+    # tetap menang, tanpa internet sudah menolak kata
+    # server sebelum pemeriksaan ini.
+    if program.ada_layanan_server_kepala and \
+            not program.tanpa_internet_baris:
+        dipakai.add("internet")
+        dipakai.add("layanan latar depan")
+        if "internet" not in dinyatakan:
+            baris_server = 0
+            for nomor, baris in enumerate(baris_sumber, 1):
+                potong = baris.lstrip(" ")
+                if potong.startswith(
+                        "izin layanan latar depan") or any(
+                        potong == kata_server or
+                        potong.startswith(kata_server + " ")
+                        for kata_server in (
+                            "sajikan katalog",
+                            "nyalakan server",
+                            "matikan server",
+                            "alamat server")):
+                    baris_server = nomor
+                    break
+            program.izin.append({
+                "kata": "internet",
+                "alasan": "Menyajikan katalog dan aplikasi "
+                          "PLA dari HP sendiri dengan kata "
+                          "server atas pilihan pengguna",
+                "pemicu": "", "baris": baris_server,
+                "otomatis": True})
+            program.izin_internet_alasan = \
+                program.izin[-1]["alasan"]
+            dinyatakan.add("internet")
     program.izin_dipakai = dipakai
     # u5TeksAlasanIzin + peringatan: akhiran status akhir.
     if program.izin:
@@ -1153,6 +1291,8 @@ def _periksa_pemakai_izin(baris_sumber, program):
                        "fitur yang memakainya")
     program.peringatan_izin = peringatan
     program.status_izin = program.teks_alasan_izin + peringatan
+    if program.tanpa_internet_baris:
+        program.status_izin += " tanpa internet"
 
 
 
@@ -1164,6 +1304,20 @@ FRASA_RUNTIME = {
     2: "rfRekamMulai",
     3: "rfRekamBerhenti",
     4: "rfBluetooth",
+    5: "rfPilihLagu",
+    6: "rfPutarLagu",
+    7: "rfJedaLagu",
+    8: "rfLanjutLagu",
+    9: "rfBerhentiLagu",
+    10: "rfPutarNadaContoh",
+    11: "rfTerapkanSuaraGlobal",
+    12: "rfMatikanSuaraGlobal",
+}
+FRASA_AUDIO = {
+    "pilih lagu": 5, "putar lagu": 6, "jeda lagu": 7,
+    "lanjut lagu": 8, "berhenti lagu": 9,
+    "putar nada contoh": 10, "terapkan suara global": 11,
+    "matikan suara global": 12,
 }
 
 
@@ -1181,8 +1335,13 @@ def _jenis_frasa_inti(baris):
         return 3
     if bersih == "hubungkan bluetooth":
         return 4
+    if bersih in FRASA_AUDIO:
+        return FRASA_AUDIO[bersih]
     if bersih.startswith(("buka kamera ", "mulai rekam ",
-                          "berhenti rekam ", "hubungkan ")):
+                          "berhenti rekam ", "hubungkan ",
+                          "pilih lagu ", "putar ", "jeda ",
+                          "lanjut ", "berhenti lagu ",
+                          "terapkan suara ", "matikan suara ")):
         return -1
     return 0
 
@@ -1212,8 +1371,11 @@ def _periksa_galat_frasa(baris_sumber):
             _galat_frasa(
                 nomor, "frasa tidak dikenal; frasa inti yang "
                 "dibangkitkan adalah buka kamera belakang, "
-                "mulai rekam suara, berhenti rekam suara, dan "
-                "hubungkan bluetooth")
+                "mulai rekam suara, berhenti rekam suara, "
+                "hubungkan bluetooth, pilih lagu, putar lagu, "
+                "jeda lagu, lanjut lagu, berhenti lagu, putar "
+                "nada contoh, terapkan suara global, dan "
+                "matikan suara global")
         if jenis > 0 and (not dalam_fungsi or dalam_layar):
             _galat_frasa(
                 nomor, "frasa inti runtime harus di dalam "
@@ -1363,6 +1525,24 @@ def _urai_izin_program(kode, program):
             dalam_fungsi = True
         elif potong == "selesai fungsi":
             dalam_fungsi = False
+        if potong == "tanpa internet":
+            if sudah_layar:
+                _galat_izin(
+                    nomor, "tanpa internet harus di kepala "
+                    "program sebelum layar pertama")
+            if program.tanpa_internet_baris:
+                _galat_izin(
+                    nomor, "tanpa internet ditulis dua kali, "
+                    "pertama baris %d; cukup satu kali"
+                    % program.tanpa_internet_baris)
+            if any(izin["kata"] == "internet"
+                   for izin in program.izin):
+                _galat_izin(
+                    nomor, "tanpa internet bertentangan dengan "
+                    "izin internet di kepala; hapus salah satu")
+            program.tanpa_internet_baris = nomor
+            buang.add(nomor)
+            continue
         if potong == "izin" or potong.startswith("izin "):
             _urai_baris_izin(baris, nomor, sudah_layar, program)
             buang.add(nomor)
@@ -1387,6 +1567,12 @@ def _urai_izin_program(kode, program):
                                    "nyalakan server",
                                    "matikan server",
                                    "alamat server")):
+            if program.tanpa_internet_baris:
+                _galat_izin(
+                    nomor, "kata server memakai internet, "
+                    "bertentangan dengan tanpa internet baris "
+                    "%d; hapus tanpa internet atau hapus kata "
+                    "server itu" % program.tanpa_internet_baris)
             program.ada_layanan_server_kepala = True
             buang.add(nomor)
             continue
@@ -1424,6 +1610,7 @@ def urai_program(kode):
             i_bentuk += 1
             continue
         nama_b = cocok_b.group(1)
+        _periksa_nama_cadangan(nama_b, nomor_b, "nama bentuk")
         if nama_b in nama_bentuk:
             _tolak(nomor_b, bersih_b, " Nama bentuk ini dobel.")
         nama_bentuk.add(nama_b)
@@ -1454,12 +1641,16 @@ def urai_program(kode):
                 token_i, 0, nomor_b, bersih_b, nama_bentuk)
             if letak_i != len(token_i):
                 _tolak(nomor_b, bersih_b)
+            _periksa_nama_cadangan(
+                cocok_i.group(1), nomor_b, "medan bentuk")
             isi.append((cocok_i.group(1), jenis_i))
         program.bentuk[nama_b] = isi
     for nomor, bersih in baris:
         cocok = re.match(r"fungsi\s+([A-Za-z_]\w*)\s*(.*)$", bersih)
         if cocok:
             sisa = cocok.group(2)
+            _periksa_nama_cadangan(
+                cocok.group(1), nomor, "nama fungsi")
             jumlah_masukan[cocok.group(1)] = _hitung_masukan(
                 sisa, nomor, bersih, nama_bentuk)
 
@@ -1882,6 +2073,8 @@ def _hitung_masukan(sisa, nomor, baris, bentuk=()):
             break
         if token[letak][0] != "nama":
             _tolak(nomor, baris)
+        _periksa_nama_cadangan(
+            token[letak][1], nomor, "masukan fungsi")
         jumlah += 1
         letak += 1
         if letak < len(token) and token[letak] == ("nama", "berjenis"):
@@ -1903,6 +2096,7 @@ def _urai_kepala_fungsi(sisa, nomor, baris, bentuk=()):
         if token[letak][0] != "nama":
             _tolak(nomor, baris)
         nama = token[letak][1]
+        _periksa_nama_cadangan(nama, nomor, "masukan fungsi")
         letak += 1
         jenis = None
         if letak < len(token) and token[letak] == ("nama", "berjenis"):
@@ -1919,6 +2113,7 @@ def _urai_nilai(tetap, sisa, nomor, baris, ungkapan, bentuk=()):
     if not cocok:
         _tolak(nomor, baris)
     nama, ekor = cocok.group(1), cocok.group(2)
+    _periksa_nama_cadangan(nama, nomor, "nama nilai")
     jenis = None
     if ekor.startswith("berjenis "):
         token = _tokenkan(ekor, nomor)
@@ -1985,6 +2180,23 @@ def _urai_unsur(nomor, bersih):
 
 
 def _urai_unsur_dasar(nomor, bersih):
+    cocok = re.match(
+        r'geser\s+"([^"]*)"\s+nilai\s+([A-Za-z_]\w*)\s+'
+        r'minimal\s+(-?\d+)\s+maksimal\s+(-?\d+)\s+'
+        r'ketika berubah\s+([A-Za-z_]\w*)$', bersih)
+    if cocok:
+        _periksa_label_klik(nomor, bersih, cocok.group(1))
+        return {"jenis": "geser", "teks": cocok.group(1),
+                "nama": cocok.group(2), "ketuk": None,
+                "keterangan": None, "nomor": nomor,
+                "minimal": int(cocok.group(3)),
+                "maksimal": int(cocok.group(4)),
+                "berubah": cocok.group(5)}
+    if bersih.startswith("geser "):
+        _tolak(nomor, bersih,
+               ' Geser ditulis: geser "Label" nilai namaGlobal '
+               "minimal -12 maksimal 12 ketika berubah "
+               "namaFungsi.")
     cocok = re.match(
         r'gambar\s+([A-Za-z_]\w*)\s+(?:"([^"]*)"|(hiasan))$',
         bersih)
@@ -2341,6 +2553,8 @@ def _urai_badan(baris, i, penutup, ungkapan, bentuk=()):
             r"untuk setiap\s+([A-Za-z_]\w*)\s+dalam\s+(.+)$",
             bersih)
         if cocok:
+            _periksa_nama_cadangan(
+                cocok.group(1), nomor, "nilai untuk setiap")
             daftar = ungkapan(cocok.group(2), nomor, bersih)
             isi, i = _urai_badan(baris, i + 1, "ulangi", ungkapan, bentuk)
             pernyataan.append(
@@ -2425,6 +2639,8 @@ def _urai_badan_coba(baris, i, ungkapan, bentuk=()):
         nomor, bersih = baris[i]
         cocok = re.match(r"tangkap\s+([A-Za-z_]\w*)$", bersih)
         if cocok:
+            _periksa_nama_cadangan(
+                cocok.group(1), nomor, "nilai tangkap")
             lain, i = _urai_badan(baris, i + 1, "coba", ungkapan,
                                   bentuk)
             return (isi, cocok.group(1), lain), i
@@ -2506,6 +2722,11 @@ class Perakit:
         self.nomor_label = 0
         self.coba = []  # (awal, label_akhir, label_penangkap)
         self.coba_terurai = []
+        # outs_size code_item wajib >= kata argumen invoke
+        # terbesar (termasuk this dan pasangan lebar);
+        # verifier ART menolak cnt > outsSize saat kelas
+        # diinisialisasi. Dilacak di titik emisi invoke.
+        self.outs_maks = 0
 
     @property
     def letak(self):
@@ -2556,6 +2777,7 @@ class Perakit:
     def panggil_rentang(self, opcode, indeks_metode, awal, banyak):
         # invoke-*/range, format 3rc: register berurutan,
         # untuk panggilan lebih dari lima register.
+        self.outs_maks = max(self.outs_maks, banyak)
         self.perintah += struct.pack(
             "<BBHH", opcode, banyak, indeks_metode, awal)
 
@@ -2564,7 +2786,10 @@ class Perakit:
             "<BBH", 0x1A, register, indeks_string)
 
     def pindah(self, tujuan, asal, objek=False):
-        opcode = 0x07 if objek else 0x01
+        # objek False move kategori1, True move-object,
+        # 2 move-wide. Menyalin referensi/wide dengan
+        # move kategori1 ditolak verifier ART (eqfix2).
+        opcode = 0x04 if objek == 2 else 0x07 if objek else 0x01
         self.perintah += struct.pack(
             "<BB", opcode, (asal << 4) | tujuan)
 
@@ -2576,9 +2801,14 @@ class Perakit:
         self.perintah += struct.pack(
             "<BBH", opcode, tujuan, asal)
 
-    def hasil_panggilan(self, register, objek=False):
+    def hasil_panggilan(self, register, objek=False,
+                        lebar=False):
+        # lebar: move-result-wide 0x0B untuk hasil panjang
+        # (long/J, misalnya getValue Adler32/CRC32);
+        # move-result 0x0A hanya kategori I, objek 0x0C.
+        opcode = 0x0B if lebar else 0x0C if objek else 0x0A
         self.perintah += struct.pack(
-            "<BB", 0x0C if objek else 0x0A, register)
+            "<BB", opcode, register)
 
     def kembali(self, register=None, objek=False):
         if register is None:
@@ -2588,6 +2818,7 @@ class Perakit:
                 "<BB", 0x11 if objek else 0x0F, register)
 
     def panggil(self, opcode, indeks_metode, register):
+        self.outs_maks = max(self.outs_maks, len(register))
         if len(register) > 5:
             raise ValueError("Terlalu banyak register untuk panggilan.")
         if any(r > 15 for r in register):
@@ -2680,11 +2911,43 @@ class Perakit:
         self.perintah += struct.pack("<BBh", opcode, register, 0)
 
     def selesai(self):
-        # try_item DEX wajib terurut menurut alamat awal;
-        # penangkap terdalam dipilih dari daerah terkecil.
-        self.coba_terurai = sorted(
-            (awal, self.label[akhir] - awal, self.label[penangkap])
-            for awal, akhir, penangkap in self.coba)
+        # try_item DEX wajib terurut dan TIDAK tumpang
+        # tindih; verifikator ART menolak daerah luar yang
+        # menelan daerah dalam (crash buka v0.8.6, try
+        # ambilLangsung$jaringan 0..1166 menelan try
+        # 594..597 dan seterusnya). Pecah semua daerah
+        # menjadi segmen tak tumpang tindih mengelilingi
+        # daerah dalam; tiap segmen memakai penangkap
+        # daerah terkecil yang menutupinya, jadi handler
+        # luar tetap menjaga sisa daerahnya termasuk kode
+        # penangkap dalam. Seri ukuran sama: yang dicatat
+        # terakhir menang, seperti coba dalam. Berlaku
+        # semua metode, bukan hanya jaringan.
+        daerah = [(awal, self.label[akhir],
+                   self.label[penangkap])
+                  for awal, akhir, penangkap in self.coba
+                  if self.label[akhir] > awal]
+        titik = sorted({t for awal, akhir, _ in daerah
+                        for t in (awal, akhir)})
+        segmen = []
+        for awal, akhir in zip(titik, titik[1:]):
+            penutup = [(akhir_d - awal_d, urutan, penangkap)
+                       for urutan, (awal_d, akhir_d, penangkap)
+                       in enumerate(daerah)
+                       if awal_d <= awal and akhir <= akhir_d]
+            if not penutup:
+                continue
+            penangkap = min(
+                penutup,
+                key=lambda x: (x[0], -x[1]))[2]
+            if segmen and segmen[-1][0] + segmen[-1][1] == awal \
+                    and segmen[-1][2] == penangkap:
+                segmen[-1] = (segmen[-1][0],
+                              akhir - segmen[-1][0],
+                              penangkap)
+            else:
+                segmen.append((awal, akhir - awal, penangkap))
+        self.coba_terurai = segmen
         for letak, label, jenis in self.perbaikan:
             geseran = self.label[label] - letak
             if not -32768 <= geseran <= 32767:
@@ -2694,18 +2957,127 @@ class Perakit:
 
 
 
+def _singkat_proto(kembali, masukan):
+    # Shorty proto DEX: objek dan larik sama-sama L,
+    # bukan huruf pertama deskriptor. Kurung siku larik
+    # ditolak verifikator ART (Bad shorty character).
+    # Dipakai pendaftaran string dan penulisan proto
+    # supaya keduanya persis sama sebelum pengurutan.
+    def huruf(jenis):
+        return "L" if jenis[0] in "L[" else jenis[0]
+    return huruf(kembali) + "".join(
+        huruf(jenis) for jenis in masukan)
+
+
+def _betulkan_outs_semua(daftar_kelas):
+    """outs_size = maksimum kata argumen invoke per metode.
+
+    Memindai perintah tiap metode (panjang opcode standar
+    DEX, termasuk payload switch/fill-array-data) dan
+    menaikkan jumlah_keluar yang kurang dari cnt invoke
+    terbesar (format 35c/3rc). Tidak pernah menurunkan.
+    """
+    panjang = [1] * 256
+    for opcode in (0x02, 0x05, 0x08, 0x13, 0x15, 0x16, 0x19,
+                   0x1A, 0x1C, 0x1F, 0x20, 0x22, 0x23, 0x29):
+        panjang[opcode] = 2
+    for opcode in (0x03, 0x06, 0x09, 0x14, 0x17, 0x1B, 0x24,
+                   0x25, 0x26, 0x2A, 0x2B, 0x2C):
+        panjang[opcode] = 3
+    for awal, akhir in ((0x2D, 0x3E), (0x44, 0x6E),
+                        (0x6E, 0x79), (0x90, 0xB0),
+                        (0xD0, 0xE3)):
+        for opcode in range(awal, akhir):
+            panjang[opcode] = 3 if awal == 0x6E else 2
+    panjang[0x18] = 5
+    for kelas in daftar_kelas:
+        for metode in kelas.metode_langsung + kelas.metode_maya:
+            kode = metode.kode
+            if kode is None:
+                continue
+            perintah = kode.perintah
+            kata = len(perintah) // 2
+            pc = 0
+            terbesar = kode.jumlah_keluar
+            while pc < kata:
+                unit = perintah[2 * pc] | (perintah[2 * pc + 1] << 8)
+                opcode = unit & 0xFF
+                if opcode == 0 and (unit >> 8) in (1, 2, 3):
+                    jenis = unit >> 8
+                    if jenis == 1:
+                        ukuran = (perintah[2 * pc + 2]
+                                  | (perintah[2 * pc + 3] << 8))
+                        pc += 4 + ukuran * 2
+                    elif jenis == 2:
+                        ukuran = (perintah[2 * pc + 2]
+                                  | (perintah[2 * pc + 3] << 8))
+                        pc += 2 + ukuran * 4
+                    else:
+                        lebar = (perintah[2 * pc + 2]
+                                 | (perintah[2 * pc + 3] << 8))
+                        ukuran = int.from_bytes(
+                            perintah[2 * pc + 4:2 * pc + 8],
+                            "little")
+                        pc += 4 + (ukuran * lebar + 1) // 2
+                    continue
+                if 0x6E <= opcode <= 0x72:
+                    terbesar = max(terbesar, (unit >> 12) & 0xF)
+                elif 0x74 <= opcode <= 0x78:
+                    terbesar = max(terbesar, (unit >> 8) & 0xFF)
+                pc += panjang[opcode]
+            kode.jumlah_keluar = terbesar
+
+
 class _PenulisDexStatis(dex.PenulisDex):
     """Penulis DEX cermin gabungan4 dengan medan statis.
 
-    Berkas bersama dex.py hanya dibaca dan tidak diubah;
-    penulis ini hanya dipakai program ber-runtime frasa,
-    program lain tetap penulis bersama byte lama persis.
+    Selalu dipakai (bukan dex.PenulisDex bersama) sejak
+    tambalan crash v0.8.6: pendaftaran shorty proto di
+    penulis bersama menulis kurung siku larik dan daftar
+    metode privat di daftar maya tidak disaring di sana.
     Medan statis kelas didaftarkan lewat medan_luar supaya
     tabel field_ids terurut sama, lalu ditulis di data
     kelas sebelum medan contoh.
     """
 
+    def _daftarkan_proto(self, proto):
+        kembali, masukan = proto
+        self.tambah_tipe(kembali)
+        for jenis in masukan:
+            self.tambah_tipe(jenis)
+        self.string.add(_singkat_proto(kembali, masukan))
+        self.proto.add((kembali, tuple(masukan)))
+
     def tambah_kelas(self, kelas):
+        # Jaring sah daftar metode DEX: metode maya tidak
+        # boleh privat/statis/konstruktor dan metode
+        # langsung wajib privat/statis/konstruktor;
+        # verifikator ART menolak yang melanggar (privat
+        # $jaringan di daftar virtual, crash v0.8.6).
+        # Privat maya dinaikkan umum tetap maya supaya
+        # invoke-virtual yang ada tetap sah; statis atau
+        # konstruktor maya dipindah langsung; umum
+        # langsung bukan konstruktor dipindah maya.
+        maya_sah = []
+        for metode in kelas.metode_maya:
+            if metode.nama in ("<init>", "<clinit>") or \
+                    metode.akses & AKSES_STATIS:
+                kelas.metode_langsung.append(metode)
+                continue
+            if metode.akses & AKSES_PRIBADI:
+                metode.akses = (metode.akses
+                                & ~AKSES_PRIBADI) | AKSES_UMUM
+            maya_sah.append(metode)
+        kelas.metode_maya = maya_sah
+        langsung_sah = []
+        for metode in kelas.metode_langsung:
+            if metode.nama in ("<init>", "<clinit>") or \
+                    metode.akses & (AKSES_PRIBADI
+                                    | AKSES_STATIS):
+                langsung_sah.append(metode)
+            else:
+                kelas.metode_maya.append(metode)
+        kelas.metode_langsung = langsung_sah
         for medan in getattr(kelas, "medan_statis", []):
             self.tambah_tipe(medan.kelas)
             self.tambah_tipe(medan.jenis)
@@ -2719,6 +3091,7 @@ class _PenulisDexStatis(dex.PenulisDex):
         runtime frasa (medan_statis pada objek kelas)."""
         self._siapkan_indeks()
         pembuat_kode(self)
+        _betulkan_outs_semua(self.kelas)
 
         kepala_ukuran = 112
         # Susun daerah data lebih dulu dengan posisi relatif,
@@ -2771,6 +3144,31 @@ class _PenulisDexStatis(dex.PenulisDex):
             pertama = min(v for v in posisi_daftar_tipe.values() if v)
             peta.append((0x1001, jumlah_daftar, pertama))
 
+        # Daftar antarmuka tiap kelas (type_list) ditulis
+        # langsung sesudah daftar tipe proto, SEBELUM butir
+        # kode: map_list hanya punya satu entri type_list
+        # (jumlah + offset pertama) dan verifikator ART
+        # membaca type_list berurutan dari offset itu.
+        # Menulis antarmuka sesudah kode membuat pembaca
+        # menafsirkan byte kode sebagai type_list dan DEX
+        # ditolak (Bad index for type_list.type), cacat
+        # lama yang baru terlihat sesudah gerbang dexdump.
+        posisi_antarmuka = {}
+        for kelas in self.kelas:
+            if not kelas.antarmuka:
+                posisi_antarmuka[kelas.nama] = 0
+                continue
+            sejajarkan()
+            posisi_antarmuka[kelas.nama] = posisi()
+            data += struct.pack("<I", len(kelas.antarmuka))
+            for antarmuka in kelas.antarmuka:
+                data += struct.pack("<H", self.indeks_tipe[antarmuka])
+            sejajarkan()
+        jumlah_antarmuka = sum(1 for v in posisi_antarmuka.values() if v)
+        if jumlah_antarmuka:
+            peta.append((0x1001, jumlah_antarmuka,
+                         min(v for v in posisi_antarmuka.values() if v)))
+
         # Butir kode tiap metode yang didefinisikan.
         posisi_kode = {}
         for kelas in self.kelas:
@@ -2805,23 +3203,6 @@ class _PenulisDexStatis(dex.PenulisDex):
                     data += penangkap
         if posisi_kode:
             peta.append((0x2001, len(posisi_kode), min(posisi_kode.values())))
-
-        # Daftar antarmuka tiap kelas (type_list, sejajar 4 byte).
-        posisi_antarmuka = {}
-        for kelas in self.kelas:
-            if not kelas.antarmuka:
-                posisi_antarmuka[kelas.nama] = 0
-                continue
-            sejajarkan()
-            posisi_antarmuka[kelas.nama] = posisi()
-            data += struct.pack("<I", len(kelas.antarmuka))
-            for antarmuka in kelas.antarmuka:
-                data += struct.pack("<H", self.indeks_tipe[antarmuka])
-            sejajarkan()
-        jumlah_antarmuka = sum(1 for v in posisi_antarmuka.values() if v)
-        if jumlah_antarmuka:
-            peta.append((0x1001, jumlah_antarmuka,
-                         min(v for v in posisi_antarmuka.values() if v)))
 
         # Data kelas.
         posisi_data_kelas = {}
@@ -2935,7 +3316,7 @@ class _PenulisDexStatis(dex.PenulisDex):
             tabel += struct.pack("<I", self.indeks_string[deskriptor])
         for proto in self.daftar_proto:
             kembali, masukan = proto
-            singkat = kembali[0] + "".join(j[0] for j in masukan)
+            singkat = _singkat_proto(kembali, masukan)
             tabel += struct.pack(
                 "<III", self.indeks_string[singkat],
                 self.indeks_tipe[kembali], posisi_daftar_tipe[proto])
@@ -3019,10 +3400,28 @@ class Penyusun:
         self.ada_gerbang = program.ada_gerbang_fitur
         self.izin_fitur = list(program.izin_fitur)
         self.frasa_runtime = set(program.frasa_runtime)
-        self.ada_runtime = bool(self.frasa_runtime)
+        # Kata putarPCM memakai runtime audio rf yang sama;
+        # gerbangnya pemakaian kata itu sendiri, jadi program
+        # tanpa frasa suara tetap bisa memutar PCM sintesis
+        # dan program tanpa keduanya tidak dibebani runtime.
+        self.ada_putar_pcm = _program_memakai(
+            program, "putarPCM")
+        self.ada_runtime = bool(self.frasa_runtime) or \
+            self.ada_putar_pcm
+        self.ada_geser = any(u["jenis"] == "geser"
+                             for u in program.unsur)
         self.ada_rf_kamera = 1 in self.frasa_runtime
         self.ada_rf_rekam = bool(self.frasa_runtime & {2, 3})
         self.ada_rf_bluetooth = 4 in self.frasa_runtime
+        self.ada_rf_audio = bool(
+            self.frasa_runtime & {5, 6, 7, 8, 9, 10, 11, 12}) \
+            or self.ada_putar_pcm
+        self.ada_rf_pilih = 5 in self.frasa_runtime
+        self.ada_geser = any(u["jenis"] == "geser"
+                             for u in program.unsur)
+        # Delegate dialog hanya bila geser dipakai; tanpa
+        # geser layar pendengar dialog langsung seperti lama.
+        self.pakai_delegate_dialog = None  # diisi sesudah ada_dialog
         self.kelas_runtime = "L%s/RuntimeFrasa;" % paket_kelas
         self.metode_runtime = {}
         self.ada_tutup = any(u.get("tutup")
@@ -3031,6 +3430,7 @@ class Penyusun:
         self.ada_fg = any(u.get("fg") for u in program.unsur)
         self.ada_dialog = any(u.get("dialog")
                               for u in program.unsur)
+        self.pakai_delegate_dialog =             self.ada_dialog and self.ada_geser
         self.ada_suara = any(
             u.get("suara_global") or u.get("suara_berhenti")
             for u in program.unsur)
@@ -3047,12 +3447,14 @@ class Penyusun:
         self.jumlah_aksi_akses = 0
         self.kelas_akses = "L%s/AksesBaris;" % paket_kelas
         self.kelas_pemilik = "L%s/AksesPemilik;" % paket_kelas
+        self.kelas_penanggap_dialog = (
+            "L%s/PenanggapDialog;" % paket_kelas)
         self.bentuk = {"Kesalahan": [("pesan", "teks"),
                                      ("baris", "angka")]}
         self.bentuk.update(program.bentuk)
-        self.penulis = (_PenulisDexStatis()
-                        if self.ada_runtime
-                        else dex.PenulisDex())
+        # Selalu penulis statis: shorty larik L dan jaring
+        # akses daftar metode hanya ada di sana.
+        self.penulis = _PenulisDexStatis()
         self.nilai = {}       # nama -> dict jenis/tetap
         self.fungsi = {}      # nama -> (jenis masukan, jenis hasil)
         self.unsur_dinamis = []  # (medan, nama, jenis, layar, unsur)
@@ -3076,10 +3478,19 @@ class Penyusun:
             u["jenis"] == "gambar" for u in program.unsur)
         self.ada_animasi = any(
             u.get("animasi") for u in program.unsur)
+        self.ada_jaringan_baru = \
+            _program_memakai(program, "kirimTeksAman") or \
+            _program_memakai(program, "ambilByteAman")
         self.ada_jaringan = _program_memakai(program, "ambilTeks") or \
-            _program_memakai(program, "ambilTeksAman")
+            _program_memakai(program, "ambilTeksAman") or \
+            self.ada_jaringan_baru
         self.ada_tanda_katalog = _program_memakai(
             program, "periksaTandaKatalog")
+        self.ada_simpan_data = any(
+            _program_memakai(program, nama)
+            for nama in ("daftarBerkas", "simpanAngka",
+                         "bacaAngka", "simpanBenar",
+                         "bacaBenar"))
         self.ada_byte = any(
             _program_memakai(program, nama)
             for nama in FUNGSI_BYTE) or any(
@@ -3319,7 +3730,7 @@ class Penyusun:
                     "Byte tidak diubah jadi teks dengan teks; "
                     "pakai byteTeks bila isinya teks UTF-8, "
                     "atau sha256Byte untuk sidik heksnya.")
-            if nama in ("sisaBagi", "mutlak"):
+            if nama in ("sisaBagi", "bagiBulat", "mutlak"):
                 jenis_arg = [self.jenis_ungkapan(nilai, lokal)
                              for nilai in masukan]
                 for jenis_satu in jenis_arg:
@@ -3330,6 +3741,10 @@ class Penyusun:
                             % (nama, nama_jenis(jenis_satu)))
                 if nama == "mutlak":
                     return jenis_arg[0]
+                if nama == "bagiBulat":
+                    # Selalu angka: desimal dipotong ke
+                    # angka dulu, lalu div-int.
+                    return "angka"
                 return "desimal" if "desimal" in jenis_arg \
                     else "angka"
             if nama in FUNGSI_BAWAAN:
@@ -3396,6 +3811,9 @@ class Penyusun:
                 "jenis": nilai["jenis"], "tetap": nilai["tetap"],
                 "ungkapan": nilai["ungkapan"], "nomor": nilai["nomor"]}
         penangan = {u["ketuk"] for u in program.unsur if u["ketuk"]}
+        penangan_angka = {u["berubah"] for u in program.unsur
+                          if u["jenis"] == "geser"
+                          and u.get("berubah")}
         for unsur in program.unsur:
             for nama_h in (unsur.get("berubah"),):
                 if nama_h:
@@ -3431,7 +3849,8 @@ class Penyusun:
             masukan = []
             for nama_masukan, jenis in fungsi["masukan"]:
                 if jenis is None:
-                    jenis = ("teks" if nama in penangan
+                    jenis = ("angka" if nama in penangan_angka
+                             else "teks" if nama in penangan
                              and len(fungsi["masukan"]) == 1
                              else "angka")
                 masukan.append(jenis)
@@ -3549,6 +3968,8 @@ class Penyusun:
                 self.unsur_dinamis.append(
                     (medan, unsur["nama"], unsur["jenis"],
                      unsur.get("layar", 0), unsur))
+            elif unsur["jenis"] == "geser":
+                pass  # divalidasi di pemeriksaan layar di bawah
             elif unsur["nama"] is not None:
                 if unsur["nama"] not in self.nilai:
                     raise ValueError(
@@ -3617,6 +4038,40 @@ class Penyusun:
                     self.unsur_dinamis.append(
                         (medan, nama_g, "isianfg",
                          unsur.get("layar", 0), unsur))
+                if unsur["jenis"] == "geser":
+                    nama_g = unsur["nama"]
+                    if nama_g not in self.nilai or \
+                            self.nilai[nama_g]["jenis"] not in \
+                            ("angka", "desimal"):
+                        raise ValueError(
+                            "Baris %d: nilai geser %r harus "
+                            "global angka atau desimal yang "
+                            "sudah dibuat."
+                            % (unsur["nomor"], nama_g))
+                    if unsur["minimal"] >= unsur["maksimal"]:
+                        raise ValueError(
+                            "Baris %d: minimal geser harus "
+                            "kurang dari maksimal."
+                            % unsur["nomor"])
+                    label_sama = [
+                        u for u in layar["unsur"]
+                        if u is not unsur and u.get("teks")
+                        and u["teks"].lower()
+                        == unsur["teks"].lower()]
+                    if label_sama or (
+                            layar.get("judul")
+                            and layar["judul"].lower()
+                            == unsur["teks"].lower()):
+                        raise ValueError(
+                            "Baris %d: label %r dobel di layar "
+                            "ini; setiap label cukup terbaca "
+                            "satu kali."
+                            % (unsur["nomor"], unsur["teks"]))
+                    medan = "tampil%d" % len(self.unsur_dinamis)
+                    unsur["medan"] = medan
+                    self.unsur_dinamis.append(
+                        (medan, nama_g, "geser",
+                         unsur.get("layar", 0), unsur))
                 if unsur.get("suara_global"):
                     nama_g = unsur["suara_global"]
                     if nama_g not in self.nilai or \
@@ -3678,10 +4133,17 @@ class Penyusun:
                             gabung += ", " + butir["keterangan"]
                         label_fg.append(gabung)
                         # Label klik G1: khusus atau bawaan
-                        # Buka <judul>, tepat sekali.
+                        # sesuai aksi butir, tepat sekali.
+                        # Butir buka layar: Buka <judul>.
+                        # Butir aksi daftar (memilih contoh,
+                        # menyisipkan kata, menerapkan
+                        # preset): Pilih <judul>.
+                        bawaan_klik = (
+                            "Buka " if butir.get("buka")
+                            else "Pilih ")
                         butir["label_klik_akhir"] = (
                             butir.get("label_klik")
-                            or "Buka " + butir["teks"])
+                            or bawaan_klik + butir["teks"])
                         label_fg.append(
                             butir["label_klik_akhir"])
                         label_fg += [a[0]
@@ -3737,6 +4199,11 @@ class Penyusun:
                 for _ in unsur["pilihan_fg"]:
                     nomor_ketuk += 1
                     unsur["nomor_pilihan_fg"].append(nomor_ketuk)
+        nomor_geser = 10000
+        for unsur in program.unsur:
+            if unsur["jenis"] == "geser":
+                nomor_geser += 1
+                unsur["nomor_geser"] = nomor_geser
         nomor_pilihan = 0
         for unsur in program.unsur:
             if unsur["jenis"] == "pilih":
@@ -3803,7 +4270,8 @@ class Penyusun:
                     butuh.add("gabung")
                     butuh.add("coba")
                     butuh.add("bentuk")
-                if nama in ("ambilTeks", "ambilTeksAman"):
+                if nama in ("ambilTeks", "ambilTeksAman",
+                            "kirimTeksAman", "ambilByteAman"):
                     butuh.add("jaringan")
                     butuh.add("daftar")
                     butuh.add("coba")
@@ -3817,7 +4285,7 @@ class Penyusun:
                 if nama in ("panjang", "hurufBesar", "hurufKecil",
                             "angka"):
                     butuh.add(nama)
-                if nama == "sisaBagi":
+                if nama in ("sisaBagi", "bagiBulat"):
                     butuh.add("baginol")
                     butuh.add("coba")
                     butuh.add("bentuk")
@@ -3869,6 +4337,7 @@ class Penyusun:
             (AKTIVITAS, "setContentView", (KOSONG, [TAMPILAN])),
             (SUSUNAN_TEGAK, "<init>", (KOSONG, [KONTEKS])),
             (SUSUNAN_TEGAK, "setOrientation", (KOSONG, [BILANGAN])),
+            (GULIR, "<init>", (KOSONG, [KONTEKS])),
             (GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])),
             (TULISAN, "<init>", (KOSONG, [KONTEKS])),
             (TOMBOL, "<init>", (KOSONG, [KONTEKS])),
@@ -3881,6 +4350,27 @@ class Penyusun:
                 (TAMPILAN, "setId", (KOSONG, [BILANGAN])),
                 (TAMPILAN, "getId", (BILANGAN, [])),
             ]
+        if self.ada_geser:
+            luar += [
+                (GESER, "<init>", (KOSONG, [KONTEKS])),
+                (GESER, "setMax", (KOSONG, [BILANGAN])),
+                (GESER, "setProgress", (KOSONG, [BILANGAN])),
+                (GESER, "setOnSeekBarChangeListener",
+                 (KOSONG, [PENDENGAR_GESER])),
+                (TAMPILAN, "setContentDescription",
+                 (KOSONG, [RANGKAIAN])),
+                (TAMPILAN, "setStateDescription",
+                 (KOSONG, [RANGKAIAN])),
+                (TAMPILAN, "setImportantForAccessibility",
+                 (KOSONG, [BILANGAN])),
+                (TAMPILAN, "setId", (KOSONG, [BILANGAN])),
+                (TAMPILAN, "getId", (BILANGAN, [])),
+                (BILANGAN_JAVA, "toString",
+                 (TEKS_JAVA, [BILANGAN])),
+            ]
+        if self.ada_rf_pilih:
+            luar.append((AKTIVITAS, "onActivityResult",
+                         (KOSONG, [BILANGAN, BILANGAN, MAKSUD])))
         if any(u["keterangan"] for u in self.program.unsur):
             luar.append((TAMPILAN, "setContentDescription",
                          (KOSONG, [RANGKAIAN])))
@@ -4256,6 +4746,9 @@ class Penyusun:
                 (PENAMPUNG_BYTE, "size", (BILANGAN, [])),
                 (PENAMPUNG_BYTE, "toString",
                  (TEKS_JAVA, [TEKS_JAVA])),
+            ] + ([(PENAMPUNG_BYTE, "toByteArray",
+                   (LARIK_BYTE, []))]
+                 if self.ada_jaringan_baru else []) + [
                 (ALIRAN_MASUK, "read", (BILANGAN, [])),
                 (ALIRAN_MASUK, "read",
                  (BILANGAN, [LARIK_BYTE, BILANGAN, BILANGAN])),
@@ -4339,7 +4832,21 @@ class Penyusun:
                     "Server tidak menjawab.",
                     "Server tidak bisa disambung.",
                     "Jaringan gagal: ",
-                    "Jaringan gagal tanpa pesan."):
+                    "Jaringan gagal tanpa pesan.") + ((
+                    "POST ",
+                    "\r\nAccept: */*\r\nAccept-Encoding: "
+                    "identity\r\nConnection: close\r\n\r\n",
+                    "\r\nAccept: text/plain, "
+                    "application/json\r\nContent-Type: "
+                    "text/plain; charset=utf-8\r\n"
+                    "Content-Length: ",
+                    "\r\nAccept-Encoding: identity"
+                    "\r\nConnection: close\r\n\r\n",
+                    "Isi kiriman terlalu besar, paling "
+                    "banyak 262144 byte.",
+                    "Jaringan melewati batas waktu total "
+                    "120000 milidetik.")
+                    if self.ada_jaringan_baru else ()):
                 p.tambah_string(teks_j)
         if self.ada_byte:
             # Perbandingan byte sama dengan memakai
@@ -4418,6 +4925,29 @@ class Penyusun:
                 ]
                 p.tambah_string("RSA")
                 p.tambah_string("SHA256withRSA")
+            if self.ada_simpan_data:
+                luar += [
+                    (BERKAS, "list",
+                     ("[Ljava/lang/String;", [])),
+                    (BERKAS, "isFile",
+                     (BENAR_SALAH, [])),
+                    (LARIK_UTIL, "sort",
+                     (KOSONG, ["[Ljava/lang/Object;"])),
+                    (TEKS_JAVA, "endsWith",
+                     (BENAR_SALAH, [TEKS_JAVA])),
+                    (TEKS_JAVA, "trim", (TEKS_JAVA, [])),
+                    (TEKS_JAVA, "equals",
+                     (BENAR_SALAH, [OBJEK])),
+                    (BILANGAN_JAVA, "parseInt",
+                     (BILANGAN, [TEKS_JAVA])),
+                    (BILANGAN_JAVA, "toString",
+                     (TEKS_JAVA, [BILANGAN])),
+                    (DAFTAR_JAVA, "<init>", (KOSONG, [])),
+                    (DAFTAR_JAVA, "add",
+                     (BENAR_SALAH, [OBJEK])),
+                ]
+                p.tambah_string("benar")
+                p.tambah_string("salah")
             for teks_b in (
                     "UTF-8", "SHA-256", "SHA-1",
                     "0123456789abcdef", "..", ".sementara",
@@ -4660,7 +5190,8 @@ class Penyusun:
                 p.tambah_string(
                     butir.get("label_klik_akhir")
                     or butir.get("label_klik")
-                    or "Buka " + butir["teks"])
+                    or ("Buka " if butir.get("buka")
+                        else "Pilih ") + butir["teks"])
                 for label_aksi, _ in butir["aksi"]:
                     p.tambah_string(label_aksi)
             for pilihan in unsur.get("pilihan_fg", []):
@@ -4710,7 +5241,7 @@ class Penyusun:
                  for nama, catatan in self.nilai.items()]
         kelas_medan = {"isian": ISIAN, "centang": CENTANG,
                        "pilih": GRUP_PILIHAN, "isianfg": ISIAN,
-                       "pilihfg": GRUP_PILIHAN}
+                       "pilihfg": GRUP_PILIHAN, "geser": GESER}
         medan += [dex.Medan(self.nama_kelas, nama,
                             kelas_medan.get(jenis_unsur, TULISAN),
                             AKSES_PRIBADI)
@@ -4737,6 +5268,20 @@ class Penyusun:
                 dex.Medan(self.nama_kelas, "totalKepalaJaringan",
                           BILANGAN, AKSES_PRIBADI),
             ]
+            if self.ada_jaringan_baru:
+                # Pilihan 23: cara 0 GET teks lama, 1 GET
+                medan += [
+                # teks aman, 2 POST teks aman, 3 GET byte
+                # aman; batas isi jawaban per cara.
+                dex.Medan(self.nama_kelas, "caraJaringan",
+                          BILANGAN, AKSES_PRIBADI),
+                dex.Medan(self.nama_kelas, "batasIsiJaringan",
+                          BILANGAN, AKSES_PRIBADI),
+                dex.Medan(self.nama_kelas, "isiKirimJaringan",
+                          TEKS_JAVA, AKSES_PRIBADI),
+                dex.Medan(self.nama_kelas, "hasilByteJaringan",
+                          LARIK_BYTE, AKSES_PRIBADI),
+                ]
 
         if self.ada_fg:
             medan += [
@@ -4814,10 +5359,32 @@ class Penyusun:
                 self.nama_kelas, "onRequestPermissionsResult",
                 (KOSONG, [BILANGAN, "[Ljava/lang/String;", "[I"]),
                 AKSES_UMUM))
+        self.metode_on_click = None
         if self.ada_ketuk:
-            maya.append(dex.Metode(
+            # Disimpan terpisah: kamus self.metode berkunci nama
+            # saja, onClick dialog (overload) akan menimpa
+            # onClick View di kamus dan kodenya salah alamat,
+            # menyisakan onClick View tanpa kode (ditolak
+            # dexdump resmi: has no code).
+            self.metode_on_click = dex.Metode(
                 self.nama_kelas, "onClick", (KOSONG, [TAMPILAN]),
-                AKSES_UMUM))
+                AKSES_UMUM)
+            maya.append(self.metode_on_click)
+        if self.ada_geser:
+            maya += [
+                dex.Metode(self.nama_kelas, "onProgressChanged",
+                           (KOSONG, [GESER, BILANGAN,
+                                     BENAR_SALAH]), AKSES_UMUM),
+                dex.Metode(self.nama_kelas, "onStartTrackingTouch",
+                           (KOSONG, [GESER]), AKSES_UMUM),
+                dex.Metode(self.nama_kelas, "onStopTrackingTouch",
+                           (KOSONG, [GESER]), AKSES_UMUM),
+            ]
+        if self.ada_rf_pilih:
+            maya.append(dex.Metode(
+                self.nama_kelas, "onActivityResult",
+                (KOSONG, [BILANGAN, BILANGAN, MAKSUD]),
+                AKSES_TERLINDUNG))
         if self.unsur_dinamis or self.ada_daftar_menu or \
                 self.ada_fg:
             maya.append(dex.Metode(
@@ -4837,7 +5404,9 @@ class Penyusun:
             # onClick tombol; disimpan terpisah dari kamus
             # metode yang berkunci nama saja.
             self.metode_dialog = dex.Metode(
-                self.nama_kelas, "onClick",
+                self.nama_kelas,
+                "tanganiDialog" if self.pakai_delegate_dialog
+                else "onClick",
                 (KOSONG, [DIALOG_ANTARMUKA, BILANGAN]),
                 AKSES_UMUM)
             maya.append(self.metode_dialog)
@@ -4887,52 +5456,71 @@ class Penyusun:
                 self.nama_kelas, "animasiUnsur$animasi",
                 (KOSONG, [TAMPILAN, BILANGAN]), AKSES_PRIBADI))
         if self.ada_jaringan:
+            # Metode $jaringan umum tetap maya: privat di
+            # daftar virtual ditolak verifikator ART dan
+            # ambilTeks dipanggil lintas kelas, jadi bukan
+            # privat langsung. Invoke-virtual tetap sah.
             maya += [
                 dex.Metode(self.nama_kelas, "run", (KOSONG, []),
                            AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "ambilTeks$jaringan",
                            (TEKS_JAVA, [TEKS_JAVA]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "ambilTeksAman$jaringan",
                            (TEKS_JAVA, [TEKS_JAVA, DAFTAR_JAVA]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
+            ]
+            if self.ada_jaringan_baru:
+                maya += [
+                dex.Metode(self.nama_kelas,
+                           "kirimTeksAman$jaringan",
+                           (TEKS_JAVA, [TEKS_JAVA, TEKS_JAVA,
+                                        DAFTAR_JAVA]),
+                           AKSES_UMUM),
+                dex.Metode(self.nama_kelas,
+                           "ambilByteAman$jaringan",
+                           (LARIK_BYTE, [TEKS_JAVA,
+                                         DAFTAR_JAVA]),
+                           AKSES_UMUM),
+                ]
+            maya += [
                 # Masukan kedua ambilLangsung: daftar tuan
                 # ambilTeksAman, atau kosong (null) untuk pintu
                 # lama ambilTeks yang perilakunya tidak berubah.
                 dex.Metode(self.nama_kelas,
                            "ambilLangsung$jaringan",
                            (TEKS_JAVA, [TEKS_JAVA, DAFTAR_JAVA]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "periksaDaftarTuan$jaringan",
                            (BENAR_SALAH, [TEKS_JAVA, DAFTAR_JAVA]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "periksaAlamat$jaringan",
                            (URI_JAVA, [TEKS_JAVA]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "alamatTerlarang$jaringan",
                            (BENAR_SALAH, [ALAMAT_INET]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "lemparJaringan$jaringan",
-                           (KOSONG, [TEKS_JAVA]), AKSES_PRIBADI),
+                           (KOSONG, [TEKS_JAVA]), AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "sambungTls$jaringan",
                            (SOKET_SSL, [TEKS_JAVA, LARIK_ALAMAT]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "bacaBaris$jaringan",
                            (TEKS_JAVA, [ALIRAN_MASUK]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
                 dex.Metode(self.nama_kelas,
                            "bacaTepat$jaringan",
                            (KOSONG, [ALIRAN_MASUK,
                                      PENAMPUNG_BYTE, BILANGAN]),
-                           AKSES_PRIBADI),
+                           AKSES_UMUM),
             ]
         if "desimal" in butuh:
             langsung.append(dex.Metode(
@@ -4995,6 +5583,23 @@ class Penyusun:
                      (BENAR_SALAH,
                       [TEKS_JAVA, TEKS_JAVA, TEKS_JAVA])),
                 ]
+            if self.ada_simpan_data:
+                pembantu_byte += [
+                    ("daftarBerkas$byte",
+                     (DAFTAR_JAVA, [])),
+                    ("simpanAngka$byte",
+                     (BENAR_SALAH,
+                      [TEKS_JAVA, BILANGAN])),
+                    ("bacaAngka$byte",
+                     (BILANGAN,
+                      [TEKS_JAVA, BILANGAN])),
+                    ("simpanBenar$byte",
+                     (BENAR_SALAH,
+                      [TEKS_JAVA, BENAR_SALAH])),
+                    ("bacaBenar$byte",
+                     (BENAR_SALAH,
+                      [TEKS_JAVA, BENAR_SALAH])),
+                ]
             for nama_m, proto_m in pembantu_byte:
                 metode_m = dex.Metode(
                     self.nama_kelas, nama_m, proto_m, AKSES_PRIBADI)
@@ -5007,15 +5612,45 @@ class Penyusun:
                 ([PENDENGAR_KETUK]
                  if self.ada_ketuk or self.ada_daftar_menu
                  else [])
-                + ([PENDENGAR_DIALOG] if self.ada_dialog
-                   else [])
+                + []
                 + ([PENDENGAR_SUARA] if self.ada_suara
                    else [])
                 + ([PENDENGAR_TEKS] if self.ada_isianfg
                    else [])
                 + ([self.kelas_pemilik]
                    if self.ada_daftar_butir else [])
+                + ([PENDENGAR_GESER] if self.ada_geser
+                   else [])
+                + ([PENDENGAR_DIALOG]
+                   if self.ada_dialog
+                   and not self.pakai_delegate_dialog
+                   else [])
                 + ([PEKERJA] if self.ada_jaringan else []))))
+        if self.pakai_delegate_dialog:
+            buat_dialog = dex.Metode(
+                self.kelas_penanggap_dialog, "<init>",
+                (KOSONG, [self.nama_kelas]),
+                AKSES_UMUM | AKSES_PEMBUAT)
+            klik_dialog = dex.Metode(
+                self.kelas_penanggap_dialog, "onClick",
+                (KOSONG, [DIALOG_ANTARMUKA, BILANGAN]),
+                AKSES_UMUM)
+            self.metode_penanggap_dialog = (
+                buat_dialog, klik_dialog)
+            p.tambah_kelas(dex.Kelas(
+                self.kelas_penanggap_dialog, OBJEK_INDUK,
+                AKSES_UMUM, [buat_dialog], [klik_dialog],
+                medan_contoh=[dex.Medan(
+                    self.kelas_penanggap_dialog, "pemilik",
+                    self.nama_kelas, AKSES_PRIBADI)],
+                antarmuka=[PENDENGAR_DIALOG]))
+            p.tambah_tipe(self.kelas_penanggap_dialog)
+            p.tambah_metode_luar(
+                self.kelas_penanggap_dialog, "<init>",
+                (KOSONG, [self.nama_kelas]))
+            p.tambah_metode_luar(
+                self.nama_kelas, "tanganiDialog",
+                (KOSONG, [DIALOG_ANTARMUKA, BILANGAN]))
         if self.ada_daftar_butir:
             # AksesPemilik: antarmuka pemilik baris menu;
             # AksesBaris: delegate per butir G1.
@@ -5459,6 +6094,12 @@ class Bingkai:
             jenis_isi = dict(self.penyusun.bentuk[nama_b])[
                 ungkapan[2]]
             self.nilai_ungkapan(ungkapan[1], tujuan, geser)
+            if nama_b == "Kesalahan":
+                # Soft-fail ART: register tangkap bertipe
+                # Throwable, iget medan Kesalahan wajib
+                # didahului check-cast.
+                r.cek_jenis(tujuan, self.p.indeks_tipe_dari(
+                    self.penyusun.kelas_bentuk(nama_b)))
             indeks = self.p.indeks_medan_dari(
                 self.penyusun.kelas_bentuk(nama_b), ungkapan[2],
                 self.penyusun.deskriptor(jenis_isi))
@@ -5635,6 +6276,39 @@ class Bingkai:
                 [self.register_diri, reg_alamat, reg_daftar])
             r.hasil_panggilan(tujuan, objek=True)
             return "teks"
+        if nama == "kirimTeksAman":
+            # POST aman: alamat, isi, daftar tuan persis.
+            reg_alamat = self.sementara(geser)
+            reg_isi = self.sementara(geser + 1)
+            reg_daftar = self.sementara(geser + 2)
+            self.nilai_ungkapan(masukan[0], reg_alamat,
+                                geser + 3)
+            self.nilai_ungkapan(masukan[1], reg_isi, geser + 3)
+            self.nilai_ungkapan(masukan[2], reg_daftar,
+                                geser + 3)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas,
+                "kirimTeksAman$jaringan",
+                (TEKS_JAVA, [TEKS_JAVA, TEKS_JAVA,
+                             DAFTAR_JAVA])),
+                [self.register_diri, reg_alamat, reg_isi,
+                 reg_daftar])
+            r.hasil_panggilan(tujuan, objek=True)
+            return "teks"
+        if nama == "ambilByteAman":
+            reg_alamat = self.sementara(geser)
+            reg_daftar = self.sementara(geser + 1)
+            self.nilai_ungkapan(masukan[0], reg_alamat,
+                                geser + 2)
+            self.nilai_ungkapan(masukan[1], reg_daftar,
+                                geser + 2)
+            r.panggil(0x6E, self.indeks_metode(
+                self.penyusun.nama_kelas,
+                "ambilByteAman$jaringan",
+                (LARIK_BYTE, [TEKS_JAVA, DAFTAR_JAVA])),
+                [self.register_diri, reg_alamat, reg_daftar])
+            r.hasil_panggilan(tujuan, objek=True)
+            return "byte"
         if nama in FUNGSI_BYTE:
             return self._nilai_byte(ungkapan, tujuan, geser)
         if nama in FUNGSI_BIT:
@@ -5676,6 +6350,19 @@ class Bingkai:
             r.panggil(0x71, self.indeks_metode(
                 self.penyusun.kelas_runtime, RF_PINTU[nama],
                 (BILANGAN, [])), [])
+            r.hasil_panggilan(tujuan)
+            return "angka"
+        if nama == "putarPCM":
+            # Pintu PCM sintesis: konteks layar dulu seperti
+            # pintu frasa, lalu RuntimeFrasa.putarPCM(byte,
+            # laju) yang menjalankan utas audio rf mode 2.
+            r.panggil(0x71, self.indeks_metode(
+                self.penyusun.kelas_runtime, "pasangKonteks",
+                (KOSONG, [KONTEKS])), [self.register_diri])
+            r.panggil(0x71, self.indeks_metode(
+                self.penyusun.kelas_runtime, "putarPCM",
+                (BILANGAN, [LARIK_BYTE, BILANGAN])),
+                register_masukan)
             r.hasil_panggilan(tujuan)
             return "angka"
         if nama in FUNGSI_BAWAAN:
@@ -5908,7 +6595,7 @@ class Bingkai:
                 kelas_zip, "getValue", (PANJANG_JAVA, [])),
                 [objek])
             panjang = self.sementara(geser + 2)
-            r.hasil_panggilan(panjang)
+            r.hasil_panggilan(panjang, lebar=True)
             r.panjang_ke_bilangan(tujuan, panjang)
             return "angka"
         if nama == "samaBerkas":
@@ -5981,7 +6668,7 @@ class Bingkai:
                 CRC32, "getValue", (PANJANG_JAVA, [])),
                 [objek])
             panjang = self.sementara(geser + 3)
-            r.hasil_panggilan(panjang)
+            r.hasil_panggilan(panjang, lebar=True)
             r.panjang_ke_bilangan(tujuan, panjang)
             return "angka"
         if nama == "ukuranBerkas":
@@ -6059,6 +6746,29 @@ class Bingkai:
                 "periksaTandaKatalog$byte",
                 (BENAR_SALAH,
                  [TEKS_JAVA, TEKS_JAVA, TEKS_JAVA]),
+                "benarsalah"),
+            "daftarBerkas": ("daftarBerkas$byte",
+                             (DAFTAR_JAVA, []),
+                             "daftarteks"),
+            "simpanAngka": (
+                "simpanAngka$byte",
+                (BENAR_SALAH,
+                 [TEKS_JAVA, BILANGAN]),
+                "benarsalah"),
+            "bacaAngka": (
+                "bacaAngka$byte",
+                (BILANGAN,
+                 [TEKS_JAVA, BILANGAN]),
+                "angka"),
+            "simpanBenar": (
+                "simpanBenar$byte",
+                (BENAR_SALAH,
+                 [TEKS_JAVA, BENAR_SALAH]),
+                "benarsalah"),
+            "bacaBenar": (
+                "bacaBenar$byte",
+                (BENAR_SALAH,
+                 [TEKS_JAVA, BENAR_SALAH]),
                 "benarsalah"),
         }[nama]
         nama_pembantu, proto, hasil = pembantu
@@ -6177,6 +6887,20 @@ class Bingkai:
                 register[1],
                 (tujuan, register[0], register[1]))
             r.hitung(0x94, tujuan, register[0], register[1])
+            return "angka"
+        if nama == "bagiBulat":
+            # bkBangkitBagiBulat: kedua sisi dipotong ke
+            # angka (float-to-int 0x87 ke arah nol), cek
+            # pembagi nol bernomor baris, lalu div-int
+            # 0x93 (147) memotong ke arah nol.
+            self.konversi(register[0],
+                          self._jenis_masukan[0], "angka")
+            self.konversi(register[1],
+                          self._jenis_masukan[1], "angka")
+            self.cek_bagi_nol_angka(
+                register[1],
+                (tujuan, register[0], register[1]))
+            r.hitung(0x93, tujuan, register[0], register[1])
             return "angka"
         if nama == "mutlak":
             akhir = r.label_baru()
@@ -7105,6 +7829,7 @@ def _isi_jaringan(penyusun):
         r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                                (KOSONG, [TEKS_JAVA])),
                   [11, reg_sementara])
+        r.const_bilangan(reg_sementara, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
 
     # lemparJaringan$jaringan(pesan): lempar Kesalahan(pesan, 0)
     r = Perakit()
@@ -7556,6 +8281,1929 @@ def _isi_jaringan(penyusun):
         r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                                (KOSONG, [TEKS_JAVA])),
                   [diri, reg_sementara])
+        r.const_bilangan(reg_sementara, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+
+    def tutup_aman(r, reg_soket, reg_galat):
+        """Tutup soket; galat saat menutup tidak menutupi galat
+        utama yang sedang ditangani."""
+        label_akhir = r.label_baru()
+        label_penangkap = r.label_baru()
+        awal = r.letak
+        r.panggil(0x6E, indeks(SOKET, "close", (KOSONG, [])),
+                  [reg_soket])
+        r.tandai(label_akhir)
+        r.coba.append((awal, label_akhir, label_penangkap))
+        label_lanjut = r.label_baru()
+        r.lompat(label_lanjut)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(reg_galat)
+        r.tandai(label_lanjut)
+
+    # bacaBaris$jaringan(InputStream) -> teks atau kosong.
+    # Satu baris balasan HTTP, paling banyak 8.192 byte; akhir
+    # baris \n dan \r di ujung dibuang. Kosong (null) bila
+    # aliran habis sebelum byte pertama.
+    r = Perakit()
+    # register: 0 penampung, 1 byte dibaca, 2 sementara objek,
+    # 3 sementara angka, 4 diri, 5 aliran
+    r.buat_objek(0, p.indeks_tipe_dari(PENAMPUNG_BYTE))
+    r.panggil(0x70, indeks(PENAMPUNG_BYTE, "<init>", (KOSONG, [])),
+              [0])
+    putaran = r.label_baru()
+    selesai_baris = r.label_baru()
+    r.tandai(putaran)
+    r.panggil(0x6E, indeks(ALIRAN_MASUK, "read", (BILANGAN, [])),
+              [5])
+    r.hasil_panggilan(1)
+    habis = r.label_baru()
+    r.const_bilangan(3, -1)
+    r.lompat_jika(0x32, 1, 3, habis)
+    r.const_bilangan(3, 10)
+    r.lompat_jika(0x32, 1, 3, selesai_baris)
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "write",
+                           (KOSONG, [BILANGAN])), [0, 1])
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "size", (BILANGAN, [])),
+              [0])
+    r.hasil_panggilan(3)
+    aman = r.label_baru()
+    r.const_bilangan(1, 8192)
+    r.lompat_jika(0x37, 3, 1, aman)
+    lempar_diri(r, 4, "Balasan jaringan tidak sah.", 2)
+    r.tandai(aman)
+    r.lompat(putaran)
+    r.tandai(habis)
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "size", (BILANGAN, [])),
+              [0])
+    r.hasil_panggilan(3)
+    ada_isi = r.label_baru()
+    r.lompat_jika_nol(0x39, 3, ada_isi)
+    r.const_bilangan(2, 0)
+    r.kembali(2, objek=True)
+    r.tandai(ada_isi)
+    r.tandai(selesai_baris)
+    r.const_teks(2, p.indeks_string_dari("UTF-8"))
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "toString",
+                           (TEKS_JAVA, [TEKS_JAVA])), [0, 2])
+    r.hasil_panggilan(2, objek=True)
+    r.const_teks(0, p.indeks_string_dari("\r"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "endsWith",
+                           (BENAR_SALAH, [TEKS_JAVA])), [2, 0])
+    r.hasil_panggilan(3)
+    pulang = r.label_baru()
+    r.lompat_jika_nol(0x38, 3, pulang)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [2])
+    r.hasil_panggilan(3)
+    r.const_bilangan(1, 1)
+    r.hitung(0x91, 3, 3, 1)
+    r.const_bilangan(1, 0)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "substring",
+                           (TEKS_JAVA, [BILANGAN, BILANGAN])),
+              [2, 1, 3])
+    r.hasil_panggilan(2, objek=True)
+    r.tandai(pulang)
+    r.kembali(2, objek=True)
+    penyusun.metode["bacaBaris$jaringan"].kode = dex.Kode(
+        6, 2, 3, r.selesai())
+
+    # bacaTepat$jaringan(InputStream, penampung, jumlah):
+    # baca tepat sejumlah byte isi; terputus atau melewati
+    # batas byte menjadi Kesalahan Indonesia.
+    r = Perakit()
+    # register: 0 buf, 1 mau baca, 2 dibaca, 3 sementara angka,
+    # 4 sementara objek, 5 diri, 6 aliran, 7 penampung, 8 jumlah
+    r.const_bilangan(3, 8192)
+    r.buat_larik(0, 3, p.indeks_tipe_dari(LARIK_BYTE))
+    putaran = r.label_baru()
+    akhir = r.label_baru()
+    r.tandai(putaran)
+    r.lompat_jika_nol(0x3D, 8, akhir)  # jumlah <= 0
+    r.pindah(1, 8)
+    r.const_bilangan(3, 8192)
+    cukup = r.label_baru()
+    r.lompat_jika(0x37, 1, 3, cukup)
+    r.pindah(1, 3)
+    r.tandai(cukup)
+    r.const_bilangan(3, 0)
+    r.panggil(0x6E, indeks(ALIRAN_MASUK, "read",
+                           (BILANGAN, [LARIK_BYTE, BILANGAN,
+                                       BILANGAN])),
+              [6, 0, 3, 1])
+    r.hasil_panggilan(2)
+    bukan_habis = r.label_baru()
+    r.const_bilangan(3, -1)
+    r.lompat_jika(0x33, 2, 3, bukan_habis)
+    lempar_diri(r, 5, "Balasan jaringan terputus.", 4)
+    r.tandai(bukan_habis)
+    r.const_bilangan(3, 0)
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "write",
+                           (KOSONG, [LARIK_BYTE, BILANGAN,
+                                     BILANGAN])), [7, 0, 3, 2])
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "size", (BILANGAN, [])),
+              [7])
+    r.hasil_panggilan(3)
+    aman = r.label_baru()
+    r.ambil_medan(4, 5, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.lompat_jika(0x37, 3, 4, aman)
+    lempar_diri(r, 5, "Isi jaringan terlalu besar.", 4)
+    r.tandai(aman)
+    r.hitung(0x91, 8, 8, 2)
+    r.lompat(putaran)
+    r.tandai(akhir)
+    r.kembali()
+    penyusun.metode["bacaTepat$jaringan"].kode = dex.Kode(
+        9, 4, 4, r.selesai())
+
+    # sambungTls$jaringan(host, larik alamat terperiksa) ->
+    # SSLSocket terpaku ke alamat itu. Soket TCP dibuka ke
+    # alamat terperiksa satu per satu (alamat berikutnya
+    # dicoba bila gagal sambung, tetap hanya alamat
+    # terperiksa), lalu dibungkus TLS dengan nama host asli:
+    # SNI dan endpoint identification HTTPS dipasang sebelum
+    # jabat tangan, dan nama host diperiksa lagi sesudahnya
+    # dengan pemeriksa bawaan sistem. Nama tidak cocok
+    # langsung ditolak, tidak mencoba alamat lain.
+    r = Perakit()
+    # register: 0 urutan, 1 soket TCP, 2 soket TLS,
+    # 3 parameter SSL, 4 daftar SNI, 5 nama SNI/sesi,
+    # 6 sementara objek, 7 sementara angka,
+    # 8 pesan gagal terakhir, 9 alamat satu, 10 pengecualian,
+    # 11 diri, 12 host, 13 larik alamat
+    r.const_bilangan(0, 0)
+    r.const_bilangan(8, 0)
+    putaran = r.label_baru()
+    gagal_semua = r.label_baru()
+    r.tandai(putaran)
+    r.panjang_larik(7, 13)
+    r.lompat_jika(0x35, 0, 7, gagal_semua)
+    r.const_bilangan(1, 0)
+    r.const_bilangan(2, 0)
+    label_akhir_coba = r.label_baru()
+    label_penangkap = r.label_baru()
+    awal_coba = r.letak
+    r.ambil_larik_objek(9, 13, 0)
+    # Soft-fail ART: soket dibuat di v3, dipindah ke v1
+    # sesudah konstruktor; v1 tak pernah uninitialized.
+    r.buat_objek(3, p.indeks_tipe_dari(SOKET))
+    r.panggil(0x70, indeks(SOKET, "<init>", (KOSONG, [])), [3])
+    r.pindah(1, 3, objek=True)
+    r.buat_objek(6, p.indeks_tipe_dari(ALAMAT_SOKET))
+    r.const_bilangan(7, 443)
+    r.panggil(0x70, indeks(ALAMAT_SOKET, "<init>",
+                           (KOSONG, [ALAMAT_INET, BILANGAN])),
+              [6, 9, 7])
+    r.const_bilangan(7, 5000)
+    r.panggil(0x6E, indeks(SOKET, "connect",
+                           (KOSONG, [ALAMAT_SOKET_INDUK,
+                                     BILANGAN])), [1, 6, 7])
+    r.panggil(0x71, indeks(PABRIK_SSL, "getDefault",
+                           (PABRIK_SOKET, [])), [])
+    r.hasil_panggilan(6, objek=True)
+    r.cek_jenis(6, p.indeks_tipe_dari(PABRIK_SSL))
+    r.const_bilangan(7, 443)
+    r.const_bilangan(5, 1)
+    r.panggil(0x6E, indeks(PABRIK_SSL, "createSocket",
+                           (SOKET, [SOKET, TEKS_JAVA, BILANGAN,
+                                    BENAR_SALAH])),
+              [6, 1, 12, 7, 5])
+    r.hasil_panggilan(2, objek=True)
+    r.cek_jenis(2, p.indeks_tipe_dari(SOKET_SSL))
+    r.const_bilangan(7, 10000)
+    r.panggil(0x6E, indeks(SOKET, "setSoTimeout",
+                           (KOSONG, [BILANGAN])), [2, 7])
+    r.panggil(0x6E, indeks(SOKET_SSL, "getSSLParameters",
+                           (PARAMETER_SSL, [])), [2])
+    r.hasil_panggilan(3, objek=True)
+    r.buat_objek(4, p.indeks_tipe_dari(DAFTAR_JAVA))
+    r.panggil(0x70, indeks(DAFTAR_JAVA, "<init>", (KOSONG, [])), [4])
+    r.buat_objek(5, p.indeks_tipe_dari(NAMA_SNI))
+    r.panggil(0x70, indeks(NAMA_SNI, "<init>", (KOSONG, [TEKS_JAVA])),
+              [5, 12])
+    r.panggil(0x6E, indeks(DAFTAR_JAVA, "add",
+                           (BENAR_SALAH, [OBJEK])), [4, 5])
+    r.hasil_panggilan(7)
+    r.panggil(0x6E, indeks(PARAMETER_SSL, "setServerNames",
+                           (KOSONG, [DAFTAR_JAVA_UMUM])), [3, 4])
+    r.const_teks(6, p.indeks_string_dari("HTTPS"))
+    r.panggil(0x6E, indeks(
+        PARAMETER_SSL, "setEndpointIdentificationAlgorithm",
+        (KOSONG, [TEKS_JAVA])), [3, 6])
+    r.panggil(0x6E, indeks(SOKET_SSL, "setSSLParameters",
+                           (KOSONG, [PARAMETER_SSL])), [2, 3])
+    # Tahap 46: hanya TLSv1.3 dan TLSv1.2 yang dihidupkan,
+    # sebelum jabat tangan; sertifikat sistem tidak pernah
+    # dimatikan. Larik teksnya lahir dari split supaya tidak
+    # butuh perintah isi larik baru.
+    r.const_teks(6, p.indeks_string_dari("TLSv1.3,TLSv1.2"))
+    r.const_teks(7, p.indeks_string_dari(","))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "split",
+                           ("[Ljava/lang/String;", [TEKS_JAVA])),
+              [6, 7])
+    r.hasil_panggilan(6, objek=True)
+    r.panggil(0x6E, indeks(SOKET_SSL, "setEnabledProtocols",
+                           (KOSONG, ["[Ljava/lang/String;"])),
+              [2, 6])
+    r.panggil(0x6E, indeks(SOKET_SSL, "startHandshake",
+                           (KOSONG, [])), [2])
+    r.panggil(0x71, indeks(SAMBUNGAN_HTTPS,
+                           "getDefaultHostnameVerifier",
+                           (PEMERIKSA_NAMA, [])), [])
+    r.hasil_panggilan(6, objek=True)
+    r.panggil(0x6E, indeks(SOKET_SSL, "getSession",
+                           (SESI_SSL, [])), [2])
+    r.hasil_panggilan(5, objek=True)
+    r.panggil(0x72, indeks(PEMERIKSA_NAMA, "verify",
+                           (BENAR_SALAH, [TEKS_JAVA, SESI_SSL])),
+              [6, 12, 5])
+    r.hasil_panggilan(7)
+    cocok = r.label_baru()
+    r.lompat_jika_nol(0x39, 7, cocok)
+    lempar_diri(r, 11, "Nama server tidak cocok dengan "
+                "sertifikatnya.", 6)
+    r.tandai(cocok)
+    r.kembali(2, objek=True)
+    r.tandai(label_akhir_coba)
+    r.coba.append((awal_coba, label_akhir_coba, label_penangkap))
+    r.lompat(gagal_semua)
+    r.tandai(label_penangkap)
+    r.pindah_pengecualian(10)
+    r.contoh_dari(7, 10, p.indeks_tipe_dari(kelas_k))
+    bukan_kesalahan = r.label_baru()
+    r.lompat_jika_nol(0x38, 7, bukan_kesalahan)
+    # Kesalahan kita (nama sertifikat tidak cocok): berhenti,
+    # jangan mencoba alamat lain.
+    ada_tls = r.label_baru()
+    r.lompat_jika_nol(0x38, 2, ada_tls)
+    tutup_aman(r, 2, 6)
+    r.tandai(ada_tls)
+    r.lempar(10)
+    r.tandai(bukan_kesalahan)
+    r.panggil(0x6E, indeks(LEMPARAN, "getMessage", (TEKS_JAVA, [])),
+              [10])
+    r.hasil_panggilan(8, objek=True)
+    ada_tls = r.label_baru()
+    lanjut = r.label_baru()
+    r.lompat_jika_nol(0x38, 2, ada_tls)
+    tutup_aman(r, 2, 6)
+    r.lompat(lanjut)
+    r.tandai(ada_tls)
+    ada_tcp = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, ada_tcp)
+    tutup_aman(r, 1, 6)
+    r.tandai(ada_tcp)
+    r.tandai(lanjut)
+    r.const_bilangan(7, 1)
+    r.hitung(0x90, 0, 0, 7)
+    r.lompat(putaran)
+    r.tandai(gagal_semua)
+    ada_pesan = r.label_baru()
+    r.lompat_jika_nol(0x39, 8, ada_pesan)
+    lempar_diri(r, 11, "Server tidak bisa disambung.", 6)
+    r.tandai(ada_pesan)
+    r.buat_objek(6, p.indeks_tipe_dari(PEMBANGUN_TEKS))
+    r.panggil(0x70, indeks(PEMBANGUN_TEKS, "<init>", (KOSONG, [])),
+              [6])
+    r.const_teks(7, p.indeks_string_dari("Jaringan gagal: "))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [6, 7])
+    r.hasil_panggilan(6, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [6, 8])
+    r.hasil_panggilan(6, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "toString",
+                           (TEKS_JAVA, [])), [6])
+    r.hasil_panggilan(6, objek=True)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [11, 6])
+    r.const_bilangan(6, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.const_bilangan(2, 0)
+    r.kembali(2, objek=True)
+    penyusun.metode["sambungTls$jaringan"].kode = dex.Kode(
+        14, 3, 5, r.selesai(), coba=r.coba_terurai)
+
+    # ambilLangsung$jaringan(teks, daftar tuan) -> teks, di
+    # utas pekerja. Permintaan HTTP/1.1 ditulis manual di
+    # atas soket TLS terpaku; balasan dibaca menurut
+    # Content-Length atau chunked (RFC 9112), tanpa
+    # Accept-Encoding gzip. Daftar tuan kosong (null) adalah
+    # pintu lama ambilTeks; daftar terisi adalah ambilTeksAman
+    # tahap 46 (tuan persis sebelum DNS/soket, pengalihan
+    # ditolak tidak diikuti).
+    r = Perakit()
+    # register: 0 alamat kini, 1 uri, 2 host/sementara,
+    # 3 larik alamat DNS/sementara, 4 banyak pengalihan,
+    # 5 soket TLS, 6 kode status, 7 lokasi pengalihan,
+    # 8 aliran, 9 penampung isi, 10 baris/buf,
+    # 11 panjang isi (-1 sampai tutup, -2 chunked)/ukuran,
+    # 12 sementara objek, 13 sementara angka,
+    # 14 jenis isi/hasil, 15 diri, 16 alamat masukan,
+    # 17 daftar tuan masukan (null untuk ambilTeks lama)
+    def lempar15(pesan, reg=12):
+        r.const_teks(reg, p.indeks_string_dari(pesan))
+        r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                               (KOSONG, [TEKS_JAVA])), [15, reg])
+        r.const_bilangan(reg, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+
+    label_akhir_coba = r.label_baru()
+    label_penangkap = r.label_baru()
+    awal_coba = r.letak
+    r.pindah16(0, 16, objek=True)
+    r.const_bilangan(4, 0)  # banyak pengalihan
+    r.const_bilangan(5, 0)  # belum ada soket
+    putaran = r.label_baru()
+    r.tandai(putaran)
+    r.panggil(0x6E, indeks(kelas, "periksaAlamat$jaringan",
+                           (URI_JAVA, [TEKS_JAVA])), [15, 0])
+    r.hasil_panggilan(1, objek=True)
+    r.panggil(0x6E, indeks(URI_JAVA, "getHost", (TEKS_JAVA, [])), [1])
+    r.hasil_panggilan(2, objek=True)
+    # Tahap 46: daftar tuan diperiksa persis sebelum DNS dan
+    # sebelum soket apa pun dibuka; http/port/IP mentah/nama
+    # lokal sudah ditolak periksaAlamat di atas, jadi alamat
+    # buruk tidak pernah menyentuh jaringan.
+    r.pindah16(3, 17, objek=True)
+    tanpa_daftar = r.label_baru()
+    r.lompat_jika_nol(0x38, 3, tanpa_daftar)
+    r.panggil(0x6E, indeks(kelas, "periksaDaftarTuan$jaringan",
+                           (BENAR_SALAH, [TEKS_JAVA, DAFTAR_JAVA])),
+              [15, 2, 3])
+    r.hasil_panggilan(12)
+    tuan_sah = r.label_baru()
+    r.lompat_jika_nol(0x39, 12, tuan_sah)
+    lempar15("Tuan alamat tidak ada di daftar tuan yang "
+             "diizinkan.")
+    r.tandai(tuan_sah)
+    r.tandai(tanpa_daftar)
+    r.panggil(0x71, indeks(ALAMAT_INET, "getAllByName",
+                           (LARIK_ALAMAT, [TEKS_JAVA])), [2])
+    r.hasil_panggilan(3, objek=True)
+    r.panjang_larik(13, 3)
+    r.const_bilangan(11, 0)
+    awal_dns = r.label_baru()
+    akhir_dns = r.label_baru()
+    r.tandai(awal_dns)
+    r.lompat_jika(0x35, 11, 13, akhir_dns)
+    r.ambil_larik_objek(12, 3, 11)
+    r.panggil(0x6E, indeks(kelas, "alamatTerlarang$jaringan",
+                           (BENAR_SALAH, [ALAMAT_INET])), [15, 12])
+    r.hasil_panggilan(12)
+    aman = r.label_baru()
+    r.lompat_jika_nol(0x38, 12, aman)
+    lempar15("Alamat jaringan menunjuk ke jaringan pribadi, "
+             "jadi ditolak.")
+    r.tandai(aman)
+    r.const_bilangan(12, 1)
+    r.hitung(0x90, 11, 11, 12)
+    r.lompat(awal_dns)
+    r.tandai(akhir_dns)
+    # Sambungan terpaku ke alamat terperiksa di atas.
+    r.panggil(0x6E, indeks(kelas, "sambungTls$jaringan",
+                           (SOKET_SSL, [TEKS_JAVA, LARIK_ALAMAT])),
+              [15, 2, 3])
+    r.hasil_panggilan(5, objek=True)
+    # Permintaan manual: GET jalur?tanya, Host nama asli.
+    r.panggil(0x6E, indeks(URI_JAVA, "getRawPath", (TEKS_JAVA, [])),
+              [1])
+    r.hasil_panggilan(10, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 10, ada)
+    r.const_teks(10, p.indeks_string_dari("/"))
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada)
+    r.const_teks(10, p.indeks_string_dari("/"))
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(URI_JAVA, "getRawQuery", (TEKS_JAVA, [])),
+              [1])
+    r.hasil_panggilan(12, objek=True)
+    r.buat_objek(14, p.indeks_tipe_dari(PEMBANGUN_TEKS))
+    r.panggil(0x70, indeks(PEMBANGUN_TEKS, "<init>", (KOSONG, [])),
+              [14])
+    # Pilihan 23: cara 2 kirimTeksAman memakai POST,
+    # cara lain GET; isi kiriman disiapkan byte UTF-8
+    # di register 9 dan panjangnya di 11 sebelum kepala
+    # ditulis, berbatas 262144 byte.
+    r.ambil_medan(13, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    bukan_post = r.label_baru()
+    r.const_bilangan(3, 2)
+    r.lompat_jika(0x33, 13, 3, bukan_post)
+    r.ambil_medan(9, 15, p.indeks_medan_dari(
+        kelas, "isiKirimJaringan", TEKS_JAVA), "teks")
+    ada_isi = r.label_baru()
+    r.lompat_jika_nol(0x39, 9, ada_isi)
+    r.const_teks(9, p.indeks_string_dari(""))
+    r.tandai(ada_isi)
+    r.const_teks(12, p.indeks_string_dari("UTF-8"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "getBytes",
+                           (LARIK_BYTE, [TEKS_JAVA])),
+              [9, 12])
+    r.hasil_panggilan(9, objek=True)
+    r.panjang_larik(11, 9)
+    isi_cukup = r.label_baru()
+    r.const_bilangan(3, 262144)
+    r.lompat_jika(0x37, 11, 3, isi_cukup)
+    lempar15("Isi kiriman terlalu besar, paling banyak "
+             "262144 byte.")
+    r.tandai(isi_cukup)
+    r.const_teks(13, p.indeks_string_dari("POST "))
+    r.lompat(bukan_post)
+    # (label bukan_post dipakai dua arti di bawah)
+    r.tandai(bukan_post)
+    r.ambil_medan(3, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    cara_post = r.label_baru()
+    r.const_bilangan(12, 2)
+    r.lompat_jika(0x32, 3, 12, cara_post)
+    r.const_teks(13, p.indeks_string_dari("GET "))
+    r.tandai(cara_post)
+    for reg in (13, 10):
+        if True:
+            pass
+        else:
+            reg = 13
+        r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                               (PEMBANGUN_TEKS, [TEKS_JAVA])),
+                  [14, reg])
+        r.hasil_panggilan(14, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 12, ada)
+    r.const_teks(13, p.indeks_string_dari("?"))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [14, 13])
+    r.hasil_panggilan(14, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [14, 12])
+    r.hasil_panggilan(14, objek=True)
+    r.tandai(ada)
+    for potongan, reg in ((" HTTP/1.1\r\nHost: ", None),
+                          (None, 2)):
+        if reg is None:
+            r.const_teks(13, p.indeks_string_dari(potongan))
+            reg = 13
+        r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                               (PEMBANGUN_TEKS, [TEKS_JAVA])),
+                  [14, reg])
+        r.hasil_panggilan(14, objek=True)
+    # Ekor kepala per cara: byte menerima apa pun,
+    # POST membawa jenis dan panjang isi, teks lama
+    # persis seperti semula.
+    r.ambil_medan(13, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    ekor_cek = r.label_baru()
+    ekor_teks = r.label_baru()
+    r.const_bilangan(3, 3)
+    r.lompat_jika(0x33, 13, 3, ekor_cek)
+    r.const_teks(13, p.indeks_string_dari(
+        "\r\nAccept: */*\r\nAccept-Encoding: identity"
+        "\r\nConnection: close\r\n\r\n"))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])),
+              [14, 13])
+    r.hasil_panggilan(14, objek=True)
+    ekor_selesai = r.label_baru()
+    r.lompat(ekor_selesai)
+    r.tandai(ekor_cek)
+    r.const_bilangan(3, 2)
+    r.lompat_jika(0x33, 13, 3, ekor_teks)
+    r.const_teks(13, p.indeks_string_dari(
+        "\r\nAccept: text/plain, application/json"
+        "\r\nContent-Type: text/plain; charset=utf-8"
+        "\r\nContent-Length: "))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])),
+              [14, 13])
+    r.hasil_panggilan(14, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [BILANGAN])),
+              [14, 11])
+    r.hasil_panggilan(14, objek=True)
+    r.const_teks(13, p.indeks_string_dari(
+        "\r\nAccept-Encoding: identity"
+        "\r\nConnection: close\r\n\r\n"))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])),
+              [14, 13])
+    r.hasil_panggilan(14, objek=True)
+    r.lompat(ekor_selesai)
+    r.tandai(ekor_teks)
+    r.const_teks(13, p.indeks_string_dari(
+        "\r\nAccept: text/plain, "
+        "application/json\r\nAccept-Encoding: "
+        "identity\r\nConnection: close\r\n\r\n"))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])),
+              [14, 13])
+    r.hasil_panggilan(14, objek=True)
+    r.tandai(ekor_selesai)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "toString",
+                           (TEKS_JAVA, [])), [14])
+    r.hasil_panggilan(14, objek=True)
+    r.panggil(0x6E, indeks(SOKET_SSL, "getOutputStream",
+                           (ALIRAN_KELUAR, [])), [5])
+    r.hasil_panggilan(8, objek=True)
+    r.const_teks(12, p.indeks_string_dari("UTF-8"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "getBytes",
+                           (LARIK_BYTE, [TEKS_JAVA])), [14, 12])
+    r.hasil_panggilan(10, objek=True)
+    r.panggil(0x6E, indeks(ALIRAN_KELUAR, "write",
+                           (KOSONG, [LARIK_BYTE])), [8, 10])
+    r.ambil_medan(13, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    tanpa_isi = r.label_baru()
+    r.const_bilangan(3, 2)
+    r.lompat_jika(0x33, 13, 3, tanpa_isi)
+    r.panggil(0x6E, indeks(ALIRAN_KELUAR, "write",
+                           (KOSONG, [LARIK_BYTE])), [8, 9])
+    r.tandai(tanpa_isi)
+    r.panggil(0x6E, indeks(ALIRAN_KELUAR, "flush", (KOSONG, [])), [8])
+    r.panggil(0x6E, indeks(SOKET_SSL, "getInputStream",
+                           (ALIRAN_MASUK, [])), [5])
+    r.hasil_panggilan(8, objek=True)
+    # Baris status dan kepala; balasan sementara 1xx (selain
+    # 101) dibuang dan status berikutnya dibaca.
+    status_putaran = r.label_baru()
+    r.tandai(status_putaran)
+    r.const_bilangan(7, 0)
+    r.const_bilangan(14, 0)
+    r.const_bilangan(11, -1)
+    r.const_bilangan(13, 0)
+    r.simpan_medan(13, 15, p.indeks_medan_dari(
+        kelas, "totalKepalaJaringan", BILANGAN), "angka")
+    r.panggil(0x6E, indeks(kelas, "bacaBaris$jaringan",
+                           (TEKS_JAVA, [ALIRAN_MASUK])), [15, 8])
+    r.hasil_panggilan(10, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 10, ada)
+    lempar15("Server tidak menjawab.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    r.const_bilangan(12, 2)
+    r.hitung(0x90, 13, 13, 12)
+    r.simpan_medan(13, 15, p.indeks_medan_dari(
+        kelas, "totalKepalaJaringan", BILANGAN), "angka")
+    r.const_teks(12, p.indeks_string_dari("HTTP/"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "startsWith",
+                           (BENAR_SALAH, [TEKS_JAVA])), [10, 12])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_teks(12, p.indeks_string_dari(" "))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "indexOf",
+                           (BILANGAN, [TEKS_JAVA])), [10, 12])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.const_bilangan(3, 0)
+    r.lompat_jika(0x35, 13, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.pindah(6, 13)
+    r.const_bilangan(3, 4)
+    r.hitung(0x90, 6, 6, 3)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(3)
+    ada = r.label_baru()
+    r.lompat_jika(0x37, 6, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(6, 0)
+    for geser in (1, 2, 3):
+        r.const_bilangan(3, geser)
+        r.hitung(0x90, 12, 13, 3)
+        r.panggil(0x6E, indeks(TEKS_JAVA, "charAt",
+                               ("C", [BILANGAN])), [10, 12])
+        r.hasil_panggilan(12)
+        ada = r.label_baru()
+        r.const_bilangan(3, 48)
+        r.lompat_jika(0x35, 12, 3, ada)
+        lempar15("Balasan jaringan tidak sah.")
+        r.tandai(ada)
+        ada = r.label_baru()
+        r.const_bilangan(3, 57)
+        r.lompat_jika(0x37, 12, 3, ada)
+        lempar15("Balasan jaringan tidak sah.")
+        r.tandai(ada)
+        r.const_bilangan(3, 48)
+        r.hitung(0x91, 12, 12, 3)
+        r.const_bilangan(3, 10)
+        r.hitung(0x92, 6, 6, 3)
+        r.hitung(0x90, 6, 6, 12)
+    # Kepala balasan sampai baris kosong.
+    kepala_putaran = r.label_baru()
+    kepala_selesai = r.label_baru()
+    r.tandai(kepala_putaran)
+    r.panggil(0x6E, indeks(kelas, "bacaBaris$jaringan",
+                           (TEKS_JAVA, [ALIRAN_MASUK])), [15, 8])
+    r.hasil_panggilan(10, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 10, ada)
+    lempar15("Balasan jaringan terputus.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    r.lompat_jika_nol(0x38, 13, kepala_selesai)
+    # Tahap 46: total kepala (status + semua baris kepala)
+    # paling banyak 65536; baris tunggal sudah dibatasi
+    # 8192 oleh bacaBaris, ini menutup kepala banyak baris.
+    r.ambil_medan(12, 15, p.indeks_medan_dari(
+        kelas, "totalKepalaJaringan", BILANGAN), "angka")
+    r.hitung(0x90, 12, 12, 13)
+    r.const_bilangan(13, 2)
+    r.hitung(0x90, 12, 12, 13)
+    r.simpan_medan(12, 15, p.indeks_medan_dari(
+        kelas, "totalKepalaJaringan", BILANGAN), "angka")
+    ada = r.label_baru()
+    r.const_bilangan(13, 65536)
+    r.lompat_jika(0x37, 12, 13, ada)
+    lempar15("Kepala jawaban server terlalu besar.")
+    r.tandai(ada)
+    r.const_teks(12, p.indeks_string_dari(":"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "indexOf",
+                           (BILANGAN, [TEKS_JAVA])), [10, 12])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.const_bilangan(3, 0)
+    r.lompat_jika(0x36, 13, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(3, 0)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "substring",
+                           (TEKS_JAVA, [BILANGAN, BILANGAN])),
+              [10, 3, 13])
+    r.hasil_panggilan(12, objek=True)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "trim", (TEKS_JAVA, [])), [12])
+    r.hasil_panggilan(12, objek=True)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "toLowerCase", (TEKS_JAVA, [])),
+              [12])
+    r.hasil_panggilan(12, objek=True)
+    r.const_bilangan(3, 1)
+    r.hitung(0x90, 13, 13, 3)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "substring",
+                           (TEKS_JAVA, [BILANGAN])), [10, 13])
+    r.hasil_panggilan(10, objek=True)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "trim", (TEKS_JAVA, [])), [10])
+    r.hasil_panggilan(10, objek=True)
+
+    def kepala_bernama(nama_kepala):
+        """Lompat ke label berikut bila nama kepala bukan ini."""
+        bukan = r.label_baru()
+        r.const_teks(13, p.indeks_string_dari(nama_kepala))
+        r.panggil(0x6E, indeks(TEKS_JAVA, "equals",
+                               (BENAR_SALAH, [OBJEK])), [12, 13])
+        r.hasil_panggilan(13)
+        r.lompat_jika_nol(0x38, 13, bukan)
+        return bukan
+
+    bukan = kepala_bernama("location")
+    r.pindah(7, 10, objek=True)
+    r.lompat(kepala_putaran)
+    r.tandai(bukan)
+    bukan = kepala_bernama("content-type")
+    r.pindah(14, 10, objek=True)
+    r.lompat(kepala_putaran)
+    r.tandai(bukan)
+    bukan = kepala_bernama("content-length")
+    # Urai angka panjang isi; dobel berbeda atau bersama
+    # chunked ditolak (RFC 9112: keduanya rawan selundupan).
+    r.const_bilangan(9, 0)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(12, 0)
+    urai_putaran = r.label_baru()
+    urai_selesai = r.label_baru()
+    r.tandai(urai_putaran)
+    r.lompat_jika(0x35, 12, 13, urai_selesai)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "charAt",
+                           ("C", [BILANGAN])), [10, 12])
+    r.hasil_panggilan(2)
+    ada = r.label_baru()
+    r.const_bilangan(3, 48)
+    r.lompat_jika(0x35, 2, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    ada = r.label_baru()
+    r.const_bilangan(3, 57)
+    r.lompat_jika(0x37, 2, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(3, 48)
+    r.hitung(0x91, 2, 2, 3)
+    r.const_bilangan(3, 10)
+    r.hitung(0x92, 9, 9, 3)
+    r.hitung(0x90, 9, 9, 2)
+    ada = r.label_baru()
+    r.ambil_medan(3, 15, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.lompat_jika(0x37, 9, 3, ada)
+    lempar15("Isi jaringan terlalu besar.")
+    r.tandai(ada)
+    r.const_bilangan(3, 1)
+    r.hitung(0x90, 12, 12, 3)
+    r.lompat(urai_putaran)
+    r.tandai(urai_selesai)
+    ada = r.label_baru()
+    r.const_bilangan(3, -2)
+    r.lompat_jika(0x33, 11, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    ada = r.label_baru()
+    r.const_bilangan(3, 0)
+    r.lompat_jika(0x34, 11, 3, ada)
+    r.lompat_jika(0x32, 11, 9, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.pindah(11, 9)
+    r.lompat(kepala_putaran)
+    r.tandai(bukan)
+    bukan = kepala_bernama("transfer-encoding")
+    r.panggil(0x6E, indeks(TEKS_JAVA, "toLowerCase", (TEKS_JAVA, [])),
+              [10])
+    r.hasil_panggilan(10, objek=True)
+    r.const_teks(13, p.indeks_string_dari("chunked"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "contains",
+                           (BENAR_SALAH, [RANGKAIAN])), [10, 13])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    ada = r.label_baru()
+    r.const_bilangan(3, 0)
+    r.lompat_jika(0x34, 11, 3, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(11, -2)
+    r.lompat(kepala_putaran)
+    r.tandai(bukan)
+    bukan = kepala_bernama("content-encoding")
+    r.panggil(0x6E, indeks(TEKS_JAVA, "toLowerCase", (TEKS_JAVA, [])),
+              [10])
+    r.hasil_panggilan(10, objek=True)
+    r.const_teks(13, p.indeks_string_dari("identity"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "equals",
+                           (BENAR_SALAH, [OBJEK])), [10, 13])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada)
+    lempar15("Isi jaringan memakai pengkodean yang belum "
+            "didukung.")
+    r.tandai(ada)
+    r.lompat(kepala_putaran)
+    r.tandai(bukan)
+    r.lompat(kepala_putaran)
+    r.tandai(kepala_selesai)
+    # Balasan sementara 1xx selain 101: buang, baca lagi.
+    bukan_sementara = r.label_baru()
+    r.const_bilangan(13, 100)
+    r.lompat_jika(0x34, 6, 13, bukan_sementara)
+    r.const_bilangan(13, 200)
+    r.lompat_jika(0x35, 6, 13, bukan_sementara)
+    r.const_bilangan(13, 101)
+    r.lompat_jika(0x32, 6, 13, bukan_sementara)
+    r.lompat(status_putaran)
+    r.tandai(bukan_sementara)
+    # Pengalihan 301/302/303/307/308: pintu lama memeriksa
+    # ulang dari awal (paling banyak tiga kali); ambilTeksAman
+    # tahap 46 menolaknya dan tidak mengikuti, soket pertama
+    # ditutup dan tujuan pengalihan tidak pernah disambung.
+    for kode_alih in (301, 302, 303, 307, 308):
+        cocok = r.label_baru()
+        r.const_bilangan(13, kode_alih)
+        r.lompat_jika(0x32, 6, 13, cocok)
+        berikut = r.label_baru()
+        r.lompat(berikut)
+        r.tandai(cocok)
+        r.pindah16(12, 17, objek=True)
+        ikut_lama = r.label_baru()
+        r.lompat_jika_nol(0x38, 12, ikut_lama)
+        tutup_aman(r, 5, 13)
+        r.const_bilangan(5, 0)
+        lempar15("Server mengalihkan alamat, dan pengalihan "
+                 "ditolak.")
+        r.tandai(ikut_lama)
+        tutup_aman(r, 5, 12)
+        r.const_bilangan(5, 0)
+        ada = r.label_baru()
+        r.lompat_jika_nol(0x39, 7, ada)
+        lempar15("Pengalihan jaringan tidak membawa tujuan.")
+        r.tandai(ada)
+        r.const_bilangan(13, 1)
+        r.hitung(0x90, 4, 4, 13)
+        ada = r.label_baru()
+        r.const_bilangan(13, 3)
+        r.lompat_jika(0x37, 4, 13, ada)
+        lempar15("Pengalihan jaringan terlalu banyak.")
+        r.tandai(ada)
+        r.panggil(0x6E, indeks(URI_JAVA, "resolve",
+                               (URI_JAVA, [TEKS_JAVA])), [1, 7])
+        r.hasil_panggilan(1, objek=True)
+        r.panggil(0x6E, indeks(URI_JAVA, "toString",
+                               (TEKS_JAVA, [])), [1])
+        r.hasil_panggilan(0, objek=True)
+        r.lompat(putaran)
+        r.tandai(berikut)
+    ada = r.label_baru()
+    r.const_bilangan(13, 200)
+    r.lompat_jika(0x32, 6, 13, ada)
+    # POST aman menerima 201-299 juga (dibuat/diterima).
+    r.ambil_medan(13, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    bukan_2xx = r.label_baru()
+    r.const_bilangan(3, 2)
+    r.lompat_jika(0x33, 13, 3, bukan_2xx)
+    r.const_bilangan(13, 200)
+    r.lompat_jika(0x34, 6, 13, bukan_2xx)
+    r.const_bilangan(13, 300)
+    r.lompat_jika(0x34, 6, 13, ada)
+    r.tandai(bukan_2xx)
+    r.buat_objek(12, p.indeks_tipe_dari(PEMBANGUN_TEKS))
+    r.panggil(0x70, indeks(PEMBANGUN_TEKS, "<init>", (KOSONG, [])),
+              [12])
+    r.const_teks(14, p.indeks_string_dari("Server menjawab kode "))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [12, 14])
+    r.hasil_panggilan(12, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [BILANGAN])), [12, 6])
+    r.hasil_panggilan(12, objek=True)
+    r.const_teks(14, p.indeks_string_dari("."))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [12, 14])
+    r.hasil_panggilan(12, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "toString",
+                           (TEKS_JAVA, [])), [12])
+    r.hasil_panggilan(12, objek=True)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [15, 12])
+    r.const_bilangan(12, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(ada)
+    # Jenis isi hanya teks atau json; cara byte
+    # menerima jenis apa pun (katalog/APK).
+    r.ambil_medan(13, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    jenis_byte = r.label_baru()
+    r.const_bilangan(3, 3)
+    r.lompat_jika(0x32, 13, 3, jenis_byte)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 14, ada)
+    lempar15("Isi jaringan bukan teks.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "toLowerCase", (TEKS_JAVA, [])),
+              [14])
+    r.hasil_panggilan(14, objek=True)
+    r.const_teks(12, p.indeks_string_dari("text/"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "startsWith",
+                           (BENAR_SALAH, [TEKS_JAVA])), [14, 12])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada)
+    r.const_teks(12, p.indeks_string_dari("application/json"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "contains",
+                           (BENAR_SALAH, [RANGKAIAN])), [14, 12])
+    r.hasil_panggilan(13)
+    ada2 = r.label_baru()
+    r.lompat_jika_nol(0x39, 13, ada2)
+    lempar15("Isi jaringan bukan teks.")
+    r.tandai(ada2)
+    r.tandai(ada)
+    r.tandai(jenis_byte)
+    # Isi menurut panjang, chunked, atau sampai sambungan tutup.
+    r.buat_objek(9, p.indeks_tipe_dari(PENAMPUNG_BYTE))
+    r.panggil(0x70, indeks(PENAMPUNG_BYTE, "<init>", (KOSONG, [])),
+              [9])
+    isi_selesai = r.label_baru()
+    chunked = r.label_baru()
+    r.const_bilangan(13, -2)
+    r.lompat_jika(0x32, 11, 13, chunked)
+    tepat = r.label_baru()
+    r.const_bilangan(13, 0)
+    r.lompat_jika(0x35, 11, 13, tepat)
+    # Tanpa panjang: baca sampai server menutup (Connection:
+    # close sudah diminta), tetap berbatas byte.
+    r.const_bilangan(13, 8192)
+    r.buat_larik(10, 13, p.indeks_tipe_dari(LARIK_BYTE))
+    awal_baca = r.label_baru()
+    r.tandai(awal_baca)
+    r.const_bilangan(12, 0)
+    r.const_bilangan(13, 8192)
+    r.panggil(0x6E, indeks(ALIRAN_MASUK, "read",
+                           (BILANGAN, [LARIK_BYTE, BILANGAN,
+                                       BILANGAN])),
+              [8, 10, 12, 13])
+    r.hasil_panggilan(11)
+    r.const_bilangan(13, -1)
+    r.lompat_jika(0x32, 11, 13, isi_selesai)
+    r.const_bilangan(12, 0)
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "write",
+                           (KOSONG, [LARIK_BYTE, BILANGAN,
+                                     BILANGAN])), [9, 10, 12, 11])
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "size", (BILANGAN, [])),
+              [9])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.ambil_medan(12, 15, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.lompat_jika(0x37, 13, 12, ada)
+    lempar15("Isi jaringan terlalu besar.")
+    r.tandai(ada)
+    r.lompat(awal_baca)
+    r.tandai(tepat)
+    r.panggil(0x6E, indeks(kelas, "bacaTepat$jaringan",
+                           (KOSONG, [ALIRAN_MASUK, PENAMPUNG_BYTE,
+                                     BILANGAN])), [15, 8, 9, 11])
+    r.lompat(isi_selesai)
+    r.tandai(chunked)
+    potongan_putaran = r.label_baru()
+    r.tandai(potongan_putaran)
+    r.panggil(0x6E, indeks(kelas, "bacaBaris$jaringan",
+                           (TEKS_JAVA, [ALIRAN_MASUK])), [15, 8])
+    r.hasil_panggilan(10, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 10, ada)
+    lempar15("Balasan jaringan terputus.")
+    r.tandai(ada)
+    # Ukuran potongan heksadesimal, boleh berujung ;tambahan.
+    r.const_bilangan(11, 0)
+    r.const_bilangan(2, 0)   # banyak digit heksa
+    r.const_bilangan(12, 0)  # urutan huruf
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    heksa_putaran = r.label_baru()
+    heksa_selesai = r.label_baru()
+    r.tandai(heksa_putaran)
+    r.lompat_jika(0x35, 12, 13, heksa_selesai)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "charAt",
+                           ("C", [BILANGAN])), [10, 12])
+    r.hasil_panggilan(3)
+    r.const_bilangan(7, 59)  # ;
+    r.lompat_jika(0x32, 3, 7, heksa_selesai)
+    r.const_bilangan(7, 32)  # spasi
+    r.lompat_jika(0x32, 3, 7, heksa_selesai)
+    digit_angka = r.label_baru()
+    r.const_bilangan(7, 48)
+    r.lompat_jika(0x34, 3, 7, digit_angka)
+    r.const_bilangan(7, 57)
+    r.lompat_jika(0x36, 3, 7, digit_angka)
+    r.const_bilangan(7, 48)
+    r.hitung(0x91, 3, 3, 7)
+    digit_siap = r.label_baru()
+    r.lompat(digit_siap)
+    r.tandai(digit_angka)
+    digit_kecil = r.label_baru()
+    r.const_bilangan(7, 97)
+    r.lompat_jika(0x34, 3, 7, digit_kecil)
+    r.const_bilangan(7, 102)
+    r.lompat_jika(0x36, 3, 7, digit_kecil)
+    r.const_bilangan(7, 87)
+    r.hitung(0x91, 3, 3, 7)
+    r.lompat(digit_siap)
+    r.tandai(digit_kecil)
+    r.const_bilangan(7, 65)
+    ada = r.label_baru()
+    r.lompat_jika(0x35, 3, 7, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(7, 70)
+    ada = r.label_baru()
+    r.lompat_jika(0x37, 3, 7, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(7, 55)
+    r.hitung(0x91, 3, 3, 7)
+    r.tandai(digit_siap)
+    r.const_bilangan(7, 16)
+    r.hitung(0x92, 11, 11, 7)
+    r.hitung(0x90, 11, 11, 3)
+    ada = r.label_baru()
+    r.ambil_medan(7, 15, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.lompat_jika(0x37, 11, 7, ada)
+    lempar15("Isi jaringan terlalu besar.")
+    r.tandai(ada)
+    r.const_bilangan(7, 1)
+    r.hitung(0x90, 2, 2, 7)
+    r.hitung(0x90, 12, 12, 7)
+    r.lompat(heksa_putaran)
+    r.tandai(heksa_selesai)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 2, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    trailer = r.label_baru()
+    r.lompat_jika_nol(0x38, 11, trailer)
+    r.panggil(0x6E, indeks(kelas, "bacaTepat$jaringan",
+                           (KOSONG, [ALIRAN_MASUK, PENAMPUNG_BYTE,
+                                     BILANGAN])), [15, 8, 9, 11])
+    r.panggil(0x6E, indeks(kelas, "bacaBaris$jaringan",
+                           (TEKS_JAVA, [ALIRAN_MASUK])), [15, 8])
+    r.hasil_panggilan(10, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 10, ada)
+    lempar15("Balasan jaringan terputus.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 13, ada)
+    lempar15("Balasan jaringan tidak sah.")
+    r.tandai(ada)
+    r.lompat(potongan_putaran)
+    r.tandai(trailer)
+    # Kepala penutup sesudah potongan nol sampai baris kosong;
+    # sambungan tutup di sini ditoleransi.
+    r.panggil(0x6E, indeks(kelas, "bacaBaris$jaringan",
+                           (TEKS_JAVA, [ALIRAN_MASUK])), [15, 8])
+    r.hasil_panggilan(10, objek=True)
+    r.lompat_jika_nol(0x38, 10, isi_selesai)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [10])
+    r.hasil_panggilan(13)
+    r.lompat_jika_nol(0x38, 13, isi_selesai)
+    r.lompat(trailer)
+    r.tandai(isi_selesai)
+    tutup_aman(r, 5, 12)
+    r.const_bilangan(5, 0)
+    r.ambil_medan(13, 15, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    akhir_teks = r.label_baru()
+    r.const_bilangan(3, 3)
+    r.lompat_jika(0x33, 13, 3, akhir_teks)
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "toByteArray",
+                           (LARIK_BYTE, [])), [9])
+    r.hasil_panggilan(14, objek=True)
+    r.simpan_medan(14, 15, p.indeks_medan_dari(
+        kelas, "hasilByteJaringan", LARIK_BYTE), "byte")
+    r.const_teks(14, p.indeks_string_dari(""))
+    r.kembali(14, objek=True)
+    r.tandai(akhir_teks)
+    r.const_teks(12, p.indeks_string_dari("UTF-8"))
+    r.panggil(0x6E, indeks(PENAMPUNG_BYTE, "toString",
+                           (TEKS_JAVA, [TEKS_JAVA])), [9, 12])
+    r.hasil_panggilan(14, objek=True)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [14])
+    r.hasil_panggilan(13)
+    ada = r.label_baru()
+    r.ambil_medan(12, 15, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.lompat_jika(0x37, 13, 12, ada)
+    lempar15("Isi jaringan terlalu besar.")
+    r.tandai(ada)
+    r.kembali(14, objek=True)
+    r.tandai(label_akhir_coba)
+    r.coba.append((awal_coba, label_akhir_coba, label_penangkap))
+    label_selesai = r.label_baru()
+    r.lompat(label_selesai)
+    r.tandai(label_penangkap)
+    r.pindah_pengecualian(12)
+    ada_soket = r.label_baru()
+    r.lompat_jika_nol(0x38, 5, ada_soket)
+    tutup_aman(r, 5, 13)
+    r.tandai(ada_soket)
+    r.contoh_dari(13, 12, p.indeks_tipe_dari(kelas_k))
+    bukan_kesalahan = r.label_baru()
+    r.lompat_jika_nol(0x38, 13, bukan_kesalahan)
+    r.lempar(12)
+    r.tandai(bukan_kesalahan)
+    r.panggil(0x6E, indeks(LEMPARAN, "getMessage", (TEKS_JAVA, [])),
+              [12])
+    r.hasil_panggilan(12, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 12, ada)
+    r.const_teks(12, p.indeks_string_dari(
+        "Jaringan gagal tanpa pesan."))
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [15, 12])
+    r.const_bilangan(12, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(ada)
+    r.buat_objek(14, p.indeks_tipe_dari(PEMBANGUN_TEKS))
+    r.panggil(0x70, indeks(PEMBANGUN_TEKS, "<init>", (KOSONG, [])),
+              [14])
+    r.const_teks(13, p.indeks_string_dari("Jaringan gagal: "))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [14, 13])
+    r.hasil_panggilan(14, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [14, 12])
+    r.hasil_panggilan(14, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "toString",
+                           (TEKS_JAVA, [])), [14])
+    r.hasil_panggilan(12, objek=True)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [15, 12])
+    r.const_bilangan(12, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(label_selesai)
+    r.const_teks(14, p.indeks_string_dari(""))
+    r.kembali(14, objek=True)
+    perintah = r.selesai()
+    penyusun.metode["ambilLangsung$jaringan"].kode = dex.Kode(
+        18, 3, 4, perintah, coba=r.coba_terurai)
+
+    # run(): pekerja utas jaringan
+    r = Perakit()
+    # register: 0 hasil/pesan, 1 pengecualian,
+    # 2 daftar tuan/sementara, 3 diri
+    label_akhir_coba = r.label_baru()
+    label_penangkap = r.label_baru()
+    awal_coba = r.letak
+    r.ambil_medan(0, 3, p.indeks_medan_dari(
+        kelas, "alamatJaringan", TEKS_JAVA), "teks")
+    r.ambil_medan(2, 3, p.indeks_medan_dari(
+        kelas, "daftarTuanJaringan", DAFTAR_JAVA), "daftarteks")
+    r.panggil(0x6E, indeks(kelas, "ambilLangsung$jaringan",
+                           (TEKS_JAVA, [TEKS_JAVA, DAFTAR_JAVA])),
+              [3, 0, 2])
+    r.hasil_panggilan(0, objek=True)
+    r.simpan_medan(0, 3, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    r.tandai(label_akhir_coba)
+    r.coba.append((awal_coba, label_akhir_coba, label_penangkap))
+    selesai = r.label_baru()
+    r.lompat(selesai)
+    r.tandai(label_penangkap)
+    r.pindah_pengecualian(1)
+    r.panggil(0x6E, indeks(LEMPARAN, "getMessage", (TEKS_JAVA, [])),
+              [1])
+    r.hasil_panggilan(0, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 0, ada)
+    r.const_teks(0, p.indeks_string_dari(
+        "Jaringan gagal tanpa pesan."))
+    r.tandai(ada)
+    r.simpan_medan(0, 3, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    r.tandai(selesai)
+    r.kembali()
+    perintah = r.selesai()
+    penyusun.metode["run"].kode = dex.Kode(
+        4, 1, 3, perintah, coba=r.coba_terurai)
+
+    # ambilTeks$jaringan(teks) -> teks: utas pekerja + tunggu.
+    # Pintu lama: daftar tuan dikosongkan (null), jadi tanpa
+    # daftar tuan dan pengalihan diikuti seperti semula.
+    r = Perakit()
+    # register: 0 utas, 1 galat, 2 hasil, 3 diri, 4 alamat
+    r.simpan_medan(4, 3, p.indeks_medan_dari(
+        kelas, "alamatJaringan", TEKS_JAVA), "teks")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 262144)
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "isiKirimJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "hasilByteJaringan", LARIK_BYTE), "byte")
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "daftarTuanJaringan", DAFTAR_JAVA), "daftarteks")
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 3, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    r.buat_objek(0, p.indeks_tipe_dari(UTAS))
+    r.panggil(0x70, indeks(UTAS, "<init>", (KOSONG, [PEKERJA])),
+              [0, 3])
+    r.panggil(0x6E, indeks(UTAS, "start", (KOSONG, [])), [0])
+    r.panggil(0x6E, indeks(UTAS, "join", (KOSONG, [])), [0])
+    r.ambil_medan(1, 3, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, ada)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [3, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(ada)
+    r.ambil_medan(2, 3, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 2, ada)
+    r.const_teks(2, p.indeks_string_dari(""))
+    r.tandai(ada)
+    r.kembali(2, objek=True)
+    penyusun.metode["ambilTeks$jaringan"].kode = dex.Kode(
+        5, 2, 2, r.selesai())
+
+    # ambilTeksAman$jaringan(teks, daftar tuan) -> teks:
+    # tahap 46. Daftar disalin lebih dulu, utas pekerja
+    # ditunggu paling lama total 20000 milidetik
+    # (jaBatasTotalMs); masih hidup sesudah itu berarti
+    # Kesalahan batas total, bukan hasil kosong diam-diam.
+    # Utas pekerja yang tertinggal tidak dipaksa mati di
+    # sini; soketnya tetap berbatas sambung 5000 dan baca
+    # 10000, dan panggilan berikutnya menimpa medan hasil.
+    r = Perakit()
+    # register: 0 utas, 1 galat/hidup, 2 hasil/salinan/batas,
+    # 3 pasangan batas, 4 diri, 5 alamat, 6 daftar tuan
+    r.buat_objek(2, p.indeks_tipe_dari(DAFTAR_JAVA))
+    r.panggil(0x70, indeks(DAFTAR_JAVA, "<init>",
+                           (KOSONG, [KOLEKSI])), [2, 6])
+    r.simpan_medan(5, 4, p.indeks_medan_dari(
+        kelas, "alamatJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "daftarTuanJaringan", DAFTAR_JAVA), "daftarteks")
+    r.const_bilangan(2, 1)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 262144)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "isiKirimJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilByteJaringan", LARIK_BYTE), "byte")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    r.buat_objek(0, p.indeks_tipe_dari(UTAS))
+    r.panggil(0x70, indeks(UTAS, "<init>", (KOSONG, [PEKERJA])),
+              [0, 4])
+    r.panggil(0x6E, indeks(UTAS, "start", (KOSONG, [])), [0])
+    r.const_panjang(2, 20000)
+    r.panggil(0x6E, indeks(UTAS, "join", (KOSONG, [PANJANG_JAVA])),
+              [0, 2, 3])
+    r.panggil(0x6E, indeks(UTAS, "isAlive", (BENAR_SALAH, [])),
+              [0])
+    r.hasil_panggilan(1)
+    selesai_tunggu = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, selesai_tunggu)
+    r.const_teks(1, p.indeks_string_dari(
+        "Jaringan melewati batas waktu total 20000 milidetik."))
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(selesai_tunggu)
+    r.ambil_medan(1, 4, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, ada)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(ada)
+    r.ambil_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 2, ada)
+    r.const_teks(2, p.indeks_string_dari(""))
+    r.tandai(ada)
+    r.kembali(2, objek=True)
+    penyusun.metode["ambilTeksAman$jaringan"].kode = dex.Kode(
+        7, 3, 3, r.selesai())
+
+    # kirimTeksAman$jaringan(teks, teks, daftar tuan)
+    # -> teks: pilihan 23, POST aman cara 2, daftar
+    # disalin, tunggu total 20000 milidetik.
+    # register: 0 utas, 1 galat/hidup, 2 hasil/salinan,
+    # 3 pasangan batas, 4 diri, 5 alamat, 6 isi,
+    # 7 daftar tuan
+    r = Perakit()
+    r.buat_objek(2, p.indeks_tipe_dari(DAFTAR_JAVA))
+    r.panggil(0x70, indeks(DAFTAR_JAVA, "<init>",
+                           (KOSONG, [KOLEKSI])), [2, 7])
+    r.simpan_medan(5, 4, p.indeks_medan_dari(
+        kelas, "alamatJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(6, 4, p.indeks_medan_dari(
+        kelas, "isiKirimJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "daftarTuanJaringan", DAFTAR_JAVA),
+        "daftarteks")
+    r.const_bilangan(2, 2)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 262144)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilByteJaringan", LARIK_BYTE), "byte")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    r.buat_objek(0, p.indeks_tipe_dari(UTAS))
+    r.panggil(0x70, indeks(UTAS, "<init>",
+                           (KOSONG, [PEKERJA])), [0, 4])
+    r.panggil(0x6E, indeks(UTAS, "start", (KOSONG, [])),
+              [0])
+    r.const_panjang(2, 20000)
+    r.panggil(0x6E, indeks(UTAS, "join",
+                           (KOSONG, [PANJANG_JAVA])),
+              [0, 2, 3])
+    r.panggil(0x6E, indeks(UTAS, "isAlive",
+                           (BENAR_SALAH, [])), [0])
+    r.hasil_panggilan(1)
+    selesai_tunggu = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, selesai_tunggu)
+    r.const_teks(1, p.indeks_string_dari(
+        "Jaringan melewati batas waktu total 20000 "
+        "milidetik."))
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(selesai_tunggu)
+    r.ambil_medan(1, 4, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, ada)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(ada)
+    r.ambil_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 2, ada)
+    r.const_teks(2, p.indeks_string_dari(""))
+    r.tandai(ada)
+    r.kembali(2, objek=True)
+    penyusun.metode["kirimTeksAman$jaringan"].kode = \
+        dex.Kode(8, 4, 3, r.selesai())
+
+    # ambilByteAman$jaringan(teks, daftar tuan) -> byte:
+    # pilihan 23, GET byte aman cara 3, batas jawaban
+    # 16777216 byte, tunggu total 120000 milidetik.
+    # register sama ambilTeksAman.
+    r = Perakit()
+    r.buat_objek(2, p.indeks_tipe_dari(DAFTAR_JAVA))
+    r.panggil(0x70, indeks(DAFTAR_JAVA, "<init>",
+                           (KOSONG, [KOLEKSI])), [2, 6])
+    r.simpan_medan(5, 4, p.indeks_medan_dari(
+        kelas, "alamatJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "daftarTuanJaringan", DAFTAR_JAVA),
+        "daftarteks")
+    r.const_bilangan(2, 3)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "caraJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 16777216)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "batasIsiJaringan", BILANGAN), "angka")
+    r.const_bilangan(2, 0)
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "isiKirimJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilByteJaringan", LARIK_BYTE), "byte")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilJaringan", TEKS_JAVA), "teks")
+    r.simpan_medan(2, 4, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    r.buat_objek(0, p.indeks_tipe_dari(UTAS))
+    r.panggil(0x70, indeks(UTAS, "<init>",
+                           (KOSONG, [PEKERJA])), [0, 4])
+    r.panggil(0x6E, indeks(UTAS, "start", (KOSONG, [])),
+              [0])
+    # const-wide/32 (0x17): 120000 melewati const-wide/16.
+    r.mentah(struct.pack("<BBi", 0x17, 2, 120000))
+    r.panggil(0x6E, indeks(UTAS, "join",
+                           (KOSONG, [PANJANG_JAVA])),
+              [0, 2, 3])
+    r.panggil(0x6E, indeks(UTAS, "isAlive",
+                           (BENAR_SALAH, [])), [0])
+    r.hasil_panggilan(1)
+    selesai_tunggu = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, selesai_tunggu)
+    r.const_teks(1, p.indeks_string_dari(
+        "Jaringan melewati batas waktu total 120000 "
+        "milidetik."))
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(selesai_tunggu)
+    r.ambil_medan(1, 4, p.indeks_medan_dari(
+        kelas, "galatJaringan", TEKS_JAVA), "teks")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 1, ada)
+    r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                           (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+    r.tandai(ada)
+    r.ambil_medan(2, 4, p.indeks_medan_dari(
+        kelas, "hasilByteJaringan", LARIK_BYTE), "byte")
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 2, ada)
+    r.const_bilangan(2, 0)
+    r.buat_larik(2, 2, p.indeks_tipe_dari(LARIK_BYTE))
+    r.tandai(ada)
+    r.kembali(2, objek=True)
+    penyusun.metode["ambilByteAman$jaringan"].kode = \
+        dex.Kode(7, 3, 3, r.selesai())
+
+
+# Varian lama persis pohon gabungan 19.12: dipakai bila
+# program hanya ambilTeks/ambilTeksAman, supaya APK lama
+# tidak berubah byte-per-byte oleh kata jaringan baru.
+def _isi_jaringan_lama(penyusun):
+    """ambilTeks aturan 0.9 di bytecode.
+
+    Satu pintu: hanya https port 443, tanpa nama pengguna,
+    tanda pagar, IP mentah, dan nama lokal; semua alamat DNS
+    diperiksa tidak pribadi; pengalihan paling banyak tiga kali
+    dan setiap tujuan diperiksa ulang dari awal; batas sambung
+    5 detik, baca 10 detik, isi paling banyak 262.144 huruf dan
+    hanya teks/json. Jaringan berjalan di utas pekerja (run)
+    supaya tidak menyentuh utas layar; pemanggil menunggu hasil.
+    Tahap kesembilan memaku sambungan ke alamat DNS yang
+    diperiksa itu (anti DNS-rebinding): TCP ke alamat
+    terperiksa satu per satu, TLS berlapis dengan nama host
+    asli untuk SNI dan verifikasi nama, HTTP/1.1 manual
+    dengan Content-Length dan chunked. Tanpa Accept-Encoding
+    gzip; pengkodean isi lain ditolak terang. Tahap keempat
+    puluh enam: ambilLangsung menerima daftar tuan; kosong
+    (null, pintu lama ambilTeks) berarti tanpa daftar dan
+    pengalihan diikuti paling banyak tiga kali seperti
+    semula, sedangkan daftar terisi (pintu ambilTeksAman,
+    kebijakan jaringan-aman tahap 40) berarti tuan wajib
+    persis ada di daftar sebelum DNS/soket dan pengalihan
+    ditolak tidak diikuti. Kedua pintu berbagi bytecode TLS
+    yang sama: DNS diperiksa semua lalu dipaku, SSLSocket
+    berlapis nama tuan asli, SNI + endpoint HTTPS, protokol
+    hanya TLSv1.3/TLSv1.2, jabat tangan, verifikasi nama
+    pemeriksa bawaan, batas sambung 5000, baca 10000, kepala
+    65536 byte, isi 262144 byte; ambilTeksAman juga membatasi
+    menunggu utas pekerja total 20000 milidetik.
+    """
+    p = penyusun.penulis
+    kelas = penyusun.nama_kelas
+    kelas_k = penyusun.kelas_bentuk("Kesalahan")
+
+    def indeks(kelas_m, nama, proto):
+        return p.indeks_metode_dari(kelas_m, nama, proto)
+
+    def lempar(r, pesan, reg_sementara=2):
+        r.const_teks(reg_sementara, p.indeks_string_dari(pesan))
+        r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                               (KOSONG, [TEKS_JAVA])),
+                  [11, reg_sementara])
+        r.const_bilangan(reg_sementara, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
+
+    # lemparJaringan$jaringan(pesan): lempar Kesalahan(pesan, 0)
+    r = Perakit()
+    # register: 0 kesalahan, 1 nol, 2 diri, 3 pesan
+    r.buat_objek(0, p.indeks_tipe_dari(kelas_k))
+    r.const_bilangan(1, 0)
+    r.panggil(0x70, indeks(kelas_k, "<init>",
+                           (KOSONG, [TEKS_JAVA, BILANGAN])),
+              [0, 3, 1])
+    r.lempar(0)
+    penyusun.metode["lemparJaringan$jaringan"].kode = dex.Kode(
+        4, 2, 3, r.selesai())
+
+    # alamatTerlarang$jaringan(InetAddress) -> benar salah
+    r = Perakit()
+    # register: 0 byte larik, 1 a, 2 b, 3 c, 4 d, 5 sementara,
+    # 6 banding, 7 diri, 8 alamat
+    for nama_periksa in ("isAnyLocalAddress", "isLoopbackAddress",
+                         "isLinkLocalAddress", "isSiteLocalAddress",
+                         "isMulticastAddress"):
+        berikut = r.label_baru()
+        r.panggil(0x6E, indeks(ALAMAT_INET, nama_periksa,
+                               (BENAR_SALAH, [])), [8])
+        r.hasil_panggilan(6)
+        r.lompat_jika_nol(0x38, 6, berikut)
+        r.const_bilangan(6, 1)
+        r.kembali(6)
+        r.tandai(berikut)
+    r.panggil(0x6E, indeks(ALAMAT_INET, "getAddress",
+                           (LARIK_BYTE, [])), [8])
+    r.hasil_panggilan(0, objek=True)
+    r.panjang_larik(6, 0)
+    # ambil empat byte pertama (cukup untuk IPv4 dan awalan IPv6)
+    for i, reg in enumerate((1, 2, 3, 4)):
+        r.const_bilangan(5, i)
+        r.ambil_larik_byte(reg, 0, 5)
+        r.const_bilangan(5, 255)
+        r.hitung(0x95, reg, reg, 5)  # and-int
+    bukan4 = r.label_baru()
+    r.const_bilangan(5, 4)
+    r.lompat_jika(0x33, 6, 5, bukan4)
+    # IPv4: jaringan pribadi, cadangan, dokumentasi, khusus
+    aturan4 = [
+        (1, "sama", (0, 10, 127)),
+        (1, "min", (240,)),
+    ]
+    for reg, jenis_aturan, nilai_nilai in aturan4:
+        for nilai in nilai_nilai:
+            berikut = r.label_baru()
+            r.const_bilangan(5, nilai)
+            if jenis_aturan == "sama":
+                r.lompat_jika(0x33, reg, 5, berikut)
+            else:
+                r.lompat_jika(0x34, reg, 5, berikut)  # if-lt
+            r.const_bilangan(6, 1)
+            r.kembali(6)
+            r.tandai(berikut)
+    # pasangan a.b dan a.b.c
+    pasangan = [
+        (100, 64, 127), (169, 254, None), (172, 16, 31),
+        (192, 168, None), (198, 18, 19),
+    ]
+    for a, b_awal, b_akhir in pasangan:
+        berikut = r.label_baru()
+        r.const_bilangan(5, a)
+        r.lompat_jika(0x33, 1, 5, berikut)
+        if b_akhir is None:
+            r.const_bilangan(5, b_awal)
+            r.lompat_jika(0x33, 2, 5, berikut)
+        else:
+            r.const_bilangan(5, b_awal)
+            r.lompat_jika(0x34, 2, 5, berikut)
+            r.const_bilangan(5, b_akhir)
+            r.lompat_jika(0x36, 2, 5, berikut)  # if-gt
+        r.const_bilangan(6, 1)
+        r.kembali(6)
+        r.tandai(berikut)
+    tigaan = [(192, 0, 0), (192, 0, 2), (192, 88, 99),
+              (198, 51, 100), (203, 0, 113)]
+    for a, b, c in tigaan:
+        berikut = r.label_baru()
+        for reg, nilai in ((1, a), (2, b), (3, c)):
+            r.const_bilangan(5, nilai)
+            r.lompat_jika(0x33, reg, 5, berikut)
+        r.const_bilangan(6, 1)
+        r.kembali(6)
+        r.tandai(berikut)
+    r.const_bilangan(6, 0)
+    r.kembali(6)
+    r.tandai(bukan4)
+    # IPv6: unik lokal fc00::/7 dan dokumentasi 2001:db8::/32
+    berikut = r.label_baru()
+    r.const_bilangan(5, 254)
+    r.hitung(0x95, 6, 1, 5)
+    r.const_bilangan(5, 252)
+    r.lompat_jika(0x33, 6, 5, berikut)
+    r.const_bilangan(6, 1)
+    r.kembali(6)
+    r.tandai(berikut)
+    berikut = r.label_baru()
+    for reg, nilai in ((1, 0x20), (2, 0x01), (3, 0x0D), (4, 0xB8)):
+        r.const_bilangan(5, nilai)
+        r.lompat_jika(0x33, reg, 5, berikut)
+    r.const_bilangan(6, 1)
+    r.kembali(6)
+    r.tandai(berikut)
+    r.const_bilangan(6, 0)
+    r.kembali(6)
+    penyusun.metode["alamatTerlarang$jaringan"].kode = dex.Kode(
+        9, 2, 2, r.selesai())
+
+    # periksaDaftarTuan$jaringan(host, daftar) -> benar salah.
+    # Tahap 46, kebijakan jaTuanDiizinkan jaringan-aman:
+    # persis sama (huruf besar/kecil diabaikan), subtuan wajib
+    # didaftar sendiri-sendiri, daftar kosong menolak semua.
+    # Entri tidak sah tidak pernah cocok dengan host yang
+    # sudah lolos periksaAlamat, jadi tetap tertutup (beda
+    # jaGalatDaftarTuan yang menolak seluruh daftar berisi
+    # nama tidak sah dengan pesan khusus; di sini entri itu
+    # hanya tidak memberi izin).
+    r = Perakit()
+    # register: 0 urutan, 1 banyak entri, 2 entri,
+    # 3 sementara angka, 4 diri, 5 host, 6 daftar
+    ada_daftar = r.label_baru()
+    r.lompat_jika_nol(0x39, 6, ada_daftar)
+    r.const_bilangan(3, 0)
+    r.kembali(3)
+    r.tandai(ada_daftar)
+    r.panggil(0x6E, indeks(DAFTAR_JAVA, "size", (BILANGAN, [])),
+              [6])
+    r.hasil_panggilan(1)
+    r.const_bilangan(0, 0)
+    putaran = r.label_baru()
+    tidak_ada = r.label_baru()
+    r.tandai(putaran)
+    r.lompat_jika(0x35, 0, 1, tidak_ada)  # urutan >= banyak
+    r.panggil(0x6E, indeks(DAFTAR_JAVA, "get",
+                           (OBJEK, [BILANGAN])), [6, 0])
+    r.hasil_panggilan(2, objek=True)
+    r.cek_jenis(2, p.indeks_tipe_dari(TEKS_JAVA))
+    berikut = r.label_baru()
+    r.lompat_jika_nol(0x38, 2, berikut)  # entri kosong dilewati
+    r.panggil(0x6E, indeks(TEKS_JAVA, "equalsIgnoreCase",
+                           (BENAR_SALAH, [TEKS_JAVA])), [5, 2])
+    r.hasil_panggilan(3)
+    r.lompat_jika_nol(0x38, 3, berikut)
+    r.const_bilangan(3, 1)
+    r.kembali(3)
+    r.tandai(berikut)
+    r.const_bilangan(3, 1)
+    r.hitung(0x90, 0, 0, 3)
+    r.lompat(putaran)
+    r.tandai(tidak_ada)
+    r.const_bilangan(3, 0)
+    r.kembali(3)
+    penyusun.metode["periksaDaftarTuan$jaringan"].kode = dex.Kode(
+        7, 3, 2, r.selesai())
+
+    # periksaAlamat$jaringan(teks) -> URI bersih
+    r = Perakit()
+    # register: 0 teks, 1 uri, 2 host, 3 sementara objek,
+    # 4 sementara angka, 5 label larik, 6 urutan, 7 label,
+    # 8 banding, 9 jalur, 10 tanya, 11 diri, 12 alamat
+    r.panggil(0x6E, indeks(TEKS_JAVA, "trim", (TEKS_JAVA, [])), [12])
+    r.hasil_panggilan(0, objek=True)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [0])
+    r.hasil_panggilan(8)
+    cukup = r.label_baru()
+    r.const_bilangan(4, 1)
+    r.lompat_jika(0x35, 8, 4, cukup)  # if-ge panjang >= 1
+    lempar(r, "Alamat jaringan kosong atau terlalu panjang.")
+    r.tandai(cukup)
+    cukup = r.label_baru()
+    r.const_bilangan(4, 2048)
+    r.lompat_jika(0x37, 8, 4, cukup)  # if-le
+    lempar(r, "Alamat jaringan kosong atau terlalu panjang.")
+    r.tandai(cukup)
+    # tanpa spasi dan huruf kendali
+    r.const_bilangan(6, 0)
+    awal = r.label_baru()
+    akhir = r.label_baru()
+    r.tandai(awal)
+    r.lompat_jika(0x35, 6, 8, akhir)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "charAt", ("C", [BILANGAN])),
+              [0, 6])
+    r.hasil_panggilan(4)
+    r.const_bilangan(7, 32)
+    aman = r.label_baru()
+    r.lompat_jika(0x36, 4, 7, aman)  # if-gt huruf > spasi
+    lempar(r, "Alamat jaringan mengandung spasi.")
+    r.tandai(aman)
+    r.const_bilangan(7, 127)
+    aman = r.label_baru()
+    r.lompat_jika(0x33, 4, 7, aman)
+    lempar(r, "Alamat jaringan mengandung spasi.")
+    r.tandai(aman)
+    r.const_bilangan(4, 1)
+    r.hitung(0x90, 6, 6, 4)
+    r.lompat(awal)
+    r.tandai(akhir)
+    r.buat_objek(1, p.indeks_tipe_dari(URI_JAVA))
+    r.panggil(0x70, indeks(URI_JAVA, "<init>", (KOSONG, [TEKS_JAVA])),
+              [1, 0])
+    r.panggil(0x6E, indeks(URI_JAVA, "getScheme", (TEKS_JAVA, [])), [1])
+    r.hasil_panggilan(3, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 3, ada)
+    lempar(r, "Alamat jaringan harus memakai https.")
+    r.tandai(ada)
+    r.const_teks(7, p.indeks_string_dari("https"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "equalsIgnoreCase",
+                           (BENAR_SALAH, [TEKS_JAVA])), [3, 7])
+    r.hasil_panggilan(8)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 8, ada)
+    lempar(r, "Alamat jaringan harus memakai https.")
+    r.tandai(ada)
+    for nama_ambil, pesan in (
+            ("getUserInfo",
+             "Alamat jaringan tidak boleh membawa nama pengguna "
+             "atau kata sandi."),
+            ("getFragment",
+             "Alamat jaringan tidak boleh membawa tanda pagar.")):
+        r.panggil(0x6E, indeks(URI_JAVA, nama_ambil, (TEKS_JAVA, [])),
+                  [1])
+        r.hasil_panggilan(3, objek=True)
+        ada = r.label_baru()
+        r.lompat_jika_nol(0x38, 3, ada)
+        lempar(r, pesan)
+        r.tandai(ada)
+    r.panggil(0x6E, indeks(URI_JAVA, "getPort", (BILANGAN, [])), [1])
+    r.hasil_panggilan(8)
+    ada = r.label_baru()
+    r.const_bilangan(4, -1)
+    r.lompat_jika(0x32, 8, 4, ada)
+    r.const_bilangan(4, 443)
+    r.lompat_jika(0x32, 8, 4, ada)
+    lempar(r, "Alamat jaringan hanya boleh memakai port 443.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(URI_JAVA, "getHost", (TEKS_JAVA, [])), [1])
+    r.hasil_panggilan(2, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 2, ada)
+    lempar(r, "Nama alamat jaringan tidak terbaca.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "toLowerCase", (TEKS_JAVA, [])),
+              [2])
+    r.hasil_panggilan(2, objek=True)
+    r.const_teks(3, p.indeks_string_dari("localhost"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "equals",
+                           (BENAR_SALAH, [OBJEK])), [2, 3])
+    r.hasil_panggilan(8)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 8, ada)
+    lempar(r, "Alamat jaringan lokal tidak boleh diambil.")
+    r.tandai(ada)
+    for akhiran in (".local", ".internal", ".home", ".lan",
+                    ".intranet", ".corp"):
+        r.const_teks(3, p.indeks_string_dari(akhiran))
+        r.panggil(0x6E, indeks(TEKS_JAVA, "endsWith",
+                               (BENAR_SALAH, [TEKS_JAVA])), [2, 3])
+        r.hasil_panggilan(8)
+        ada = r.label_baru()
+        r.lompat_jika_nol(0x38, 8, ada)
+        lempar(r, "Alamat jaringan lokal tidak boleh diambil.")
+        r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [2])
+    r.hasil_panggilan(8)
+    ada = r.label_baru()
+    r.const_bilangan(4, 253)
+    r.lompat_jika(0x37, 8, 4, ada)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_teks(3, p.indeks_string_dari("\\."))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "split",
+                           ("[Ljava/lang/String;", [TEKS_JAVA])),
+              [2, 3])
+    r.hasil_panggilan(5, objek=True)
+    r.panjang_larik(8, 5)
+    ada = r.label_baru()
+    r.const_bilangan(4, 2)
+    r.lompat_jika(0x35, 8, 4, ada)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    # periksa tiap label; 9 = semua label angka (calon IP mentah)
+    r.const_bilangan(9, 1)
+    r.const_bilangan(6, 0)
+    awal = r.label_baru()
+    akhir = r.label_baru()
+    r.tandai(awal)
+    r.lompat_jika(0x35, 6, 8, akhir)
+    r.ambil_larik_objek(7, 5, 6)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [7])
+    r.hasil_panggilan(10)
+    ada = r.label_baru()
+    r.const_bilangan(4, 1)
+    r.lompat_jika(0x35, 10, 4, ada)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    ada = r.label_baru()
+    r.const_bilangan(4, 63)
+    r.lompat_jika(0x37, 10, 4, ada)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_teks(3, p.indeks_string_dari("-"))
+    r.panggil(0x6E, indeks(TEKS_JAVA, "startsWith",
+                           (BENAR_SALAH, [TEKS_JAVA])), [7, 3])
+    r.hasil_panggilan(4)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 4, ada)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "endsWith",
+                           (BENAR_SALAH, [TEKS_JAVA])), [7, 3])
+    r.hasil_panggilan(4)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 4, ada)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    # huruf label: a-z, 0-9, strip; catat bila ada bukan angka
+    r.const_bilangan(3, 0)
+    awal_h = r.label_baru()
+    akhir_h = r.label_baru()
+    r.tandai(awal_h)
+    r.lompat_jika(0x35, 3, 10, akhir_h)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "charAt", ("C", [BILANGAN])),
+              [7, 3])
+    r.hasil_panggilan(4)
+    sah = r.label_baru()
+    # angka?
+    r.const_bilangan(10, 48)
+    bukan_angka = r.label_baru()
+    r.lompat_jika(0x34, 4, 10, bukan_angka)
+    r.const_bilangan(10, 57)
+    r.lompat_jika(0x36, 4, 10, bukan_angka)
+    r.lompat(sah)
+    r.tandai(bukan_angka)
+    r.const_bilangan(9, 0)
+    r.const_bilangan(10, 97)
+    bukan_huruf = r.label_baru()
+    r.lompat_jika(0x34, 4, 10, bukan_huruf)
+    r.const_bilangan(10, 122)
+    r.lompat_jika(0x36, 4, 10, bukan_huruf)
+    r.lompat(sah)
+    r.tandai(bukan_huruf)
+    r.const_bilangan(10, 45)
+    r.lompat_jika(0x32, 4, 10, sah)
+    lempar(r, "Nama alamat jaringan tidak sah.")
+    r.tandai(sah)
+    # panjang label dipulihkan untuk syarat putaran
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [7])
+    r.hasil_panggilan(10)
+    r.const_bilangan(4, 1)
+    r.hitung(0x90, 3, 3, 4)
+    r.lompat(awal_h)
+    r.tandai(akhir_h)
+    r.const_bilangan(4, 1)
+    r.hitung(0x90, 6, 6, 4)
+    r.lompat(awal)
+    r.tandai(akhir)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 9, ada)
+    lempar(r, "Alamat jaringan tidak boleh berupa nomor IP mentah.")
+    r.tandai(ada)
+    # label terakhir: panjang >= 2 dan tidak semua angka
+    r.const_bilangan(4, 1)
+    r.hitung(0x91, 6, 8, 4)
+    r.ambil_larik_objek(7, 5, 6)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [7])
+    r.hasil_panggilan(10)
+    ada = r.label_baru()
+    r.const_bilangan(4, 2)
+    r.lompat_jika(0x35, 10, 4, ada)
+    lempar(r, "Akhiran nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    r.const_bilangan(9, 1)
+    r.const_bilangan(6, 0)
+    awal = r.label_baru()
+    akhir = r.label_baru()
+    r.tandai(awal)
+    r.lompat_jika(0x35, 6, 10, akhir)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "charAt", ("C", [BILANGAN])),
+              [7, 6])
+    r.hasil_panggilan(4)
+    r.panggil(0x71, indeks("Ljava/lang/Character;", "isDigit",
+                           (BENAR_SALAH, ["C"])), [4])
+    r.hasil_panggilan(4)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 4, ada)
+    r.const_bilangan(9, 0)
+    r.tandai(ada)
+    r.const_bilangan(4, 1)
+    r.hitung(0x90, 6, 6, 4)
+    r.lompat(awal)
+    r.tandai(akhir)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 9, ada)
+    lempar(r, "Akhiran nama alamat jaringan tidak sah.")
+    r.tandai(ada)
+    # URI bersih: https://host + jalur + ?tanya
+    r.panggil(0x6E, indeks(URI_JAVA, "getRawPath", (TEKS_JAVA, [])),
+              [1])
+    r.hasil_panggilan(9, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 9, ada)
+    r.const_teks(9, p.indeks_string_dari("/"))
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(TEKS_JAVA, "length", (BILANGAN, [])), [9])
+    r.hasil_panggilan(8)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x39, 8, ada)
+    r.const_teks(9, p.indeks_string_dari("/"))
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(URI_JAVA, "getRawQuery", (TEKS_JAVA, [])),
+              [1])
+    r.hasil_panggilan(10, objek=True)
+    r.buat_objek(3, p.indeks_tipe_dari(PEMBANGUN_TEKS))
+    r.panggil(0x70, indeks(PEMBANGUN_TEKS, "<init>", (KOSONG, [])), [3])
+    for reg in (None, 2, 9):
+        if reg is None:
+            r.const_teks(7, p.indeks_string_dari("https://"))
+            reg = 7
+        r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                               (PEMBANGUN_TEKS, [TEKS_JAVA])),
+                  [3, reg])
+        r.hasil_panggilan(3, objek=True)
+    ada = r.label_baru()
+    r.lompat_jika_nol(0x38, 10, ada)
+    r.const_teks(7, p.indeks_string_dari("?"))
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [3, 7])
+    r.hasil_panggilan(3, objek=True)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "append",
+                           (PEMBANGUN_TEKS, [TEKS_JAVA])), [3, 10])
+    r.hasil_panggilan(3, objek=True)
+    r.tandai(ada)
+    r.panggil(0x6E, indeks(PEMBANGUN_TEKS, "toString",
+                           (TEKS_JAVA, [])), [3])
+    r.hasil_panggilan(0, objek=True)
+    r.buat_objek(1, p.indeks_tipe_dari(URI_JAVA))
+    r.panggil(0x70, indeks(URI_JAVA, "<init>", (KOSONG, [TEKS_JAVA])),
+              [1, 0])
+    r.kembali(1, objek=True)
+    penyusun.metode["periksaAlamat$jaringan"].kode = dex.Kode(
+        13, 2, 3, r.selesai())
+
+    def lempar_diri(r, diri, pesan, reg_sementara):
+        r.const_teks(reg_sementara, p.indeks_string_dari(pesan))
+        r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
+                               (KOSONG, [TEKS_JAVA])),
+                  [diri, reg_sementara])
+        r.const_bilangan(reg_sementara, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
 
     def tutup_aman(r, reg_soket, reg_galat):
         """Tutup soket; galat saat menutup tidak menutupi galat
@@ -7715,8 +10363,11 @@ def _isi_jaringan(penyusun):
     label_penangkap = r.label_baru()
     awal_coba = r.letak
     r.ambil_larik_objek(9, 13, 0)
-    r.buat_objek(1, p.indeks_tipe_dari(SOKET))
-    r.panggil(0x70, indeks(SOKET, "<init>", (KOSONG, [])), [1])
+    # Soft-fail ART: soket dibuat di v3, dipindah ke v1
+    # sesudah konstruktor; v1 tak pernah uninitialized.
+    r.buat_objek(3, p.indeks_tipe_dari(SOKET))
+    r.panggil(0x70, indeks(SOKET, "<init>", (KOSONG, [])), [3])
+    r.pindah(1, 3, objek=True)
     r.buat_objek(6, p.indeks_tipe_dari(ALAMAT_SOKET))
     r.const_bilangan(7, 443)
     r.panggil(0x70, indeks(ALAMAT_SOKET, "<init>",
@@ -7845,6 +10496,7 @@ def _isi_jaringan(penyusun):
     r.hasil_panggilan(6, objek=True)
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [11, 6])
+    r.const_bilangan(6, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.const_bilangan(2, 0)
     r.kembali(2, objek=True)
     penyusun.metode["sambungTls$jaringan"].kode = dex.Kode(
@@ -7871,6 +10523,7 @@ def _isi_jaringan(penyusun):
         r.const_teks(reg, p.indeks_string_dari(pesan))
         r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                                (KOSONG, [TEKS_JAVA])), [15, reg])
+        r.const_bilangan(reg, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
 
     label_akhir_coba = r.label_baru()
     label_penangkap = r.label_baru()
@@ -8308,6 +10961,7 @@ def _isi_jaringan(penyusun):
     r.hasil_panggilan(12, objek=True)
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [15, 12])
+    r.const_bilangan(12, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.tandai(ada)
     # Jenis isi hanya teks atau json.
     ada = r.label_baru()
@@ -8521,6 +11175,7 @@ def _isi_jaringan(penyusun):
         "Jaringan gagal tanpa pesan."))
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [15, 12])
+    r.const_bilangan(12, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.tandai(ada)
     r.buat_objek(14, p.indeks_tipe_dari(PEMBANGUN_TEKS))
     r.panggil(0x70, indeks(PEMBANGUN_TEKS, "<init>", (KOSONG, [])),
@@ -8537,6 +11192,7 @@ def _isi_jaringan(penyusun):
     r.hasil_panggilan(12, objek=True)
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [15, 12])
+    r.const_bilangan(12, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.tandai(label_selesai)
     r.const_teks(14, p.indeks_string_dari(""))
     r.kembali(14, objek=True)
@@ -8614,6 +11270,7 @@ def _isi_jaringan(penyusun):
     r.lompat_jika_nol(0x38, 1, ada)
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [3, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.tandai(ada)
     r.ambil_medan(2, 3, p.indeks_medan_dari(
         kelas, "hasilJaringan", TEKS_JAVA), "teks")
@@ -8664,6 +11321,7 @@ def _isi_jaringan(penyusun):
         "Jaringan melewati batas waktu total 20000 milidetik."))
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.tandai(selesai_tunggu)
     r.ambil_medan(1, 4, p.indeks_medan_dari(
         kelas, "galatJaringan", TEKS_JAVA), "teks")
@@ -8671,6 +11329,7 @@ def _isi_jaringan(penyusun):
     r.lompat_jika_nol(0x38, 1, ada)
     r.panggil(0x6E, indeks(kelas, "lemparJaringan$jaringan",
                            (KOSONG, [TEKS_JAVA])), [4, 1])
+    r.const_bilangan(1, 0)  # reset tipe register pesan: lempar selalu melempar, verifier menganggap bisa kembali
     r.tandai(ada)
     r.ambil_medan(2, 4, p.indeks_medan_dari(
         kelas, "hasilJaringan", TEKS_JAVA), "teks")
@@ -8681,6 +11340,7 @@ def _isi_jaringan(penyusun):
     r.kembali(2, objek=True)
     penyusun.metode["ambilTeksAman$jaringan"].kode = dex.Kode(
         7, 3, 3, r.selesai())
+
 
 
 def _isi_kode(penyusun):
@@ -8721,11 +11381,16 @@ def _isi_kode(penyusun):
         _isi_animasi(penyusun)
     if penyusun.ada_gerbang:
         _isi_izin_jalan(penyusun)
+    if penyusun.ada_geser:
+        _isi_geser(penyusun)
     if penyusun.ada_runtime:
         _isi_siklus_runtime(penyusun)
         _isi_runtime(penyusun)
     if penyusun.ada_jaringan:
-        _isi_jaringan(penyusun)
+        if penyusun.ada_jaringan_baru:
+            _isi_jaringan(penyusun)
+        else:
+            _isi_jaringan_lama(penyusun)
     if "prefs$simpan" in penyusun.metode:
         _isi_simpan(penyusun)
     if "lemparByte$byte" in penyusun.metode:
@@ -8921,11 +11586,9 @@ def _gambar_unsur(penyusun, bingkai, daftar_unsur,
         SUSUNAN_TEGAK, "setOrientation", (KOSONG, [BILANGAN])),
         [0, 2])
     if penyusun.ada_fg and judul_layar:
-        # PlaScreen jalur F: wadah diberi paneTitle judul
-        # layar, judul tampil sebagai heading tepat sekali.
-        _teks_fg(penyusun, bingkai, 2, judul_layar)
-        _panggil_fg(bingkai, TAMPILAN, "setPaneTitle",
-                    (KOSONG, [RANGKAIAN]), [0, 2])
+        # PlaScreen jalur F: judul tampil sebagai heading
+        # tepat sekali; paneTitle judul dipasang di wadah
+        # gulir terluar pada akhir gambar layar.
         r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(TULISAN))
         r.panggil(0x70, bingkai.indeks_metode(
             TULISAN, "<init>", (KOSONG, [KONTEKS])), [1, diri])
@@ -9350,6 +12013,9 @@ def _gambar_unsur(penyusun, bingkai, daftar_unsur,
                 _panggil_fg(bingkai, GRUP_TAMPILAN, "addView",
                             (KOSONG, [TAMPILAN]), [0, 1])
             continue
+        if unsur["jenis"] == "geser":
+            _gambar_geser(penyusun, bingkai, unsur)
+            continue
         if unsur["jenis"] == "daftarmenu":
             _gambar_daftar_menu(penyusun, bingkai, unsur)
             continue
@@ -9549,8 +12215,21 @@ def _gambar_unsur(penyusun, bingkai, daftar_unsur,
         r.panggil(0x6E, bingkai.indeks_metode(
             TAMPILAN, "setAccessibilityLiveRegion",
             (KOSONG, [BILANGAN])), [1, 2])
+    # Susunan tegak dibungkus ScrollView satu anak supaya
+    # layar panjang bisa digulir sampai unsur terakhir;
+    # paneTitle judul di wadah terluar yang terbaca
+    # TalkBack, urutan fokus unsur tidak berubah.
+    r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(GULIR))
+    r.panggil(0x70, bingkai.indeks_metode(
+        GULIR, "<init>", (KOSONG, [KONTEKS])), [1, diri])
+    if penyusun.ada_fg and judul_layar:
+        _teks_fg(penyusun, bingkai, 2, judul_layar)
+        _panggil_fg(bingkai, TAMPILAN, "setPaneTitle",
+                    (KOSONG, [RANGKAIAN]), [1, 2])
     r.panggil(0x6E, bingkai.indeks_metode(
-        AKTIVITAS, "setContentView", (KOSONG, [TAMPILAN])), [diri, 0])
+        GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])), [1, 0])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        AKTIVITAS, "setContentView", (KOSONG, [TAMPILAN])), [diri, 1])
 
 
 def _gambar_daftar_menu(penyusun, bingkai, unsur):
@@ -9893,7 +12572,7 @@ def _isi_on_click(penyusun):
             r.simpan_medan(1, diri,
                            bingkai.indeks_medan(nama, "benarsalah"),
                            "benarsalah")
-        elif jenis_unsur == "pilihfg":
+        elif jenis_unsur in ("pilihfg", "geser"):
             pass
         elif jenis_unsur == "pilih":
             r.ambil_medan(
@@ -9923,6 +12602,14 @@ def _isi_on_click(penyusun):
     for unsur in penyusun.program.unsur:
         if unsur["jenis"] != "daftarmenu":
             continue
+        # v0 id hidup melewati gabung antarblok; badan
+        # blok memakai ulang register lain dan penangan
+        # bisa menimpa v0 lewat register sementara, jadi
+        # id dibaca ulang dari View sebelum dibandingkan
+        # supaya tidak campur tipe int/teks di gabung.
+        r.panggil(0x6E, bingkai.indeks_metode(
+            TAMPILAN, "getId", (BILANGAN, [])), [tampilan])
+        r.hasil_panggilan(0)
         dasar = 3000 + unsur["nomor_menu"] * 1000
         berikutnya = r.label_baru()
         r.const_bilangan(1, dasar)
@@ -9970,6 +12657,11 @@ def _isi_on_click(penyusun):
     # 1 lalu buka layar tujuan, aksi kini nomor butirnya,
     # centang kini keadaan centang, pilihan kini 1.
     for unsur in penyusun.program.unsur:
+        if unsur["jenis"] in ("daftarbutir", "centangfg",
+                              "pilihfg"):
+            r.panggil(0x6E, bingkai.indeks_metode(
+                TAMPILAN, "getId", (BILANGAN, [])), [tampilan])
+            r.hasil_panggilan(0)
         if unsur["jenis"] == "daftarbutir":
             for urutan, (butir, nomor_butir, nomor_aksi) in \
                     enumerate(zip(unsur["butir"],
@@ -10066,6 +12758,9 @@ def _isi_on_click(penyusun):
                                    "centangfg", "pilihfg"):
             continue
         berikutnya = r.label_baru()
+        r.panggil(0x6E, bingkai.indeks_metode(
+            TAMPILAN, "getId", (BILANGAN, [])), [tampilan])
+        r.hasil_panggilan(0)
         r.const_bilangan(1, unsur["nomor_ketuk"])
         r.lompat_jika(0x33, 0, 1, berikutnya)
         if unsur.get("tutup"):
@@ -10127,11 +12822,23 @@ def _isi_on_click(penyusun):
                     ("setNegativeButton", "tidak")):
                 _teks_fg(penyusun, bingkai, 3,
                          unsur["dialog"][kunci_d])
+                if penyusun.pakai_delegate_dialog:
+                    r.buat_objek(
+                        2, penyusun.penulis.indeks_tipe_dari(
+                            penyusun.kelas_penanggap_dialog))
+                    r.panggil(0x70, bingkai.indeks_metode(
+                        penyusun.kelas_penanggap_dialog,
+                        "<init>",
+                        (KOSONG, [penyusun.nama_kelas])),
+                        [2, diri])
+                    reg_pendengar = 2
+                else:
+                    reg_pendengar = diri
                 r.panggil(0x6E, bingkai.indeks_metode(
                     DIALOG_PEMBANGUN, nama_m,
                     (DIALOG_PEMBANGUN,
                      [RANGKAIAN, PENDENGAR_DIALOG])),
-                    [1, 3, diri])
+                    [1, 3, reg_pendengar])
                 r.hasil_panggilan(1, objek=True)
             r.panggil(0x6E, bingkai.indeks_metode(
                 DIALOG_PEMBANGUN, "show",
@@ -10245,7 +12952,7 @@ def _isi_on_click(penyusun):
         r.kembali()
         r.tandai(berikutnya)
     r.kembali()
-    penyusun.metode["onClick"].kode = dex.Kode(
+    (penyusun.metode_on_click or penyusun.metode["onClick"]).kode = dex.Kode(
         bingkai.jumlah_register, 2, 2, r.selesai())
 
 
@@ -10798,6 +13505,14 @@ RF_PINTU = {
     "rfRekamMulai": "mulaiRekamSuara",
     "rfRekamBerhenti": "berhentiRekamSuara",
     "rfBluetooth": "hubungkanBluetooth",
+    "rfPilihLagu": "pilihLagu",
+    "rfPutarLagu": "putarLagu",
+    "rfJedaLagu": "jedaLagu",
+    "rfLanjutLagu": "lanjutLagu",
+    "rfBerhentiLagu": "berhentiLagu",
+    "rfPutarNadaContoh": "putarNadaContoh",
+    "rfTerapkanSuaraGlobal": "terapkanSuaraGlobal",
+    "rfMatikanSuaraGlobal": "matikanSuaraGlobal",
 }
 
 _KAMERA_MANAJER = "Landroid/hardware/camera2/CameraManager;"
@@ -11051,6 +13766,8 @@ def _rf_ref_luar(penyusun):
              (PEMBANGUN_TEKS, [BILANGAN])),
             (PEMBANGUN_TEKS, "toString", (TEKS_JAVA, [])),
         ]
+    if penyusun.ada_rf_audio:
+        luar += [('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', [])), ('Ljava/lang/Class;', 'getDeclaredField', ('Ljava/lang/reflect/Field;', ['Ljava/lang/String;'])), ('Ljava/lang/reflect/Field;', 'setAccessible', ('V', ['Z'])), ('Ljava/lang/reflect/Field;', 'get', ('Ljava/lang/Object;', ['Ljava/lang/Object;'])), ('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', [])), ('Ljava/lang/String;', 'lastIndexOf', ('I', ['I'])), ('Ljava/lang/String;', 'substring', ('Ljava/lang/String;', ['I', 'I'])), ('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;'])), ('Ljava/lang/Class;', 'forName', ('Ljava/lang/Class;', ['Ljava/lang/String;'])), ('Ljava/lang/Number;', 'floatValue', ('F', [])), ('Ljava/lang/Boolean;', 'booleanValue', ('Z', [])), ('Ljava/lang/Math;', 'tan', ('D', ['D'])), ('Ljava/lang/Math;', 'pow', ('D', ['D', 'D'])), ('Ljava/lang/Math;', 'sin', ('D', ['D'])), ('Ljava/lang/Math;', 'cos', ('D', ['D'])), ('Landroid/content/Intent;', '<init>', ('V', ['Ljava/lang/String;'])), ('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;'])), ('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;'])), ('Landroid/app/Activity;', 'startActivityForResult', ('V', ['Landroid/content/Intent;', 'I'])), ('Landroid/content/Intent;', 'getData', ('Landroid/net/Uri;', [])), ('Landroid/content/Context;', 'getContentResolver', ('Landroid/content/ContentResolver;', [])), ('Landroid/content/ContentResolver;', 'takePersistableUriPermission', ('V', ['Landroid/net/Uri;', 'I'])), ('Ljava/lang/Thread;', '<init>', ('V', ['Ljava/lang/Runnable;', 'Ljava/lang/String;'])), ('Ljava/lang/Thread;', 'start', ('V', [])), ('Landroid/media/AudioTrack;', 'pause', ('V', [])), ('Landroid/media/AudioTrack;', 'play', ('V', [])), ('Landroid/media/AudioTrack;', 'flush', ('V', [])), ('Landroid/media/AudioTrack;', 'getMinBufferSize', ('I', ['I', 'I', 'I'])), ('Landroid/media/AudioTrack;', '<init>', ('V', ['I', 'I', 'I', 'I', 'I', 'I'])), ('Landroid/media/AudioTrack;', 'stop', ('V', [])), ('Landroid/media/AudioTrack;', 'release', ('V', [])), ('Landroid/app/Activity;', 'isFinishing', ('Z', [])), ('Ljava/lang/Thread;', 'sleep', ('V', ['J'])), ('Landroid/media/MediaExtractor;', '<init>', ('V', [])), ('Landroid/media/MediaExtractor;', 'setDataSource', ('V', ['Landroid/content/Context;', 'Landroid/net/Uri;', 'Ljava/util/Map;'])), ('Landroid/media/MediaExtractor;', 'getTrackCount', ('I', [])), ('Landroid/media/MediaExtractor;', 'getTrackFormat', ('Landroid/media/MediaFormat;', ['I'])), ('Landroid/media/MediaFormat;', 'getString', ('Ljava/lang/String;', ['Ljava/lang/String;'])), ('Ljava/lang/String;', 'startsWith', ('Z', ['Ljava/lang/String;'])), ('Landroid/media/MediaExtractor;', 'release', ('V', [])), ('Landroid/media/MediaExtractor;', 'selectTrack', ('V', ['I'])), ('Landroid/media/MediaFormat;', 'getInteger', ('I', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'createDecoderByType', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'configure', ('V', ['Landroid/media/MediaFormat;', 'Landroid/view/Surface;', 'Landroid/media/MediaCrypto;', 'I'])), ('Landroid/media/MediaCodec;', 'start', ('V', [])), ('Landroid/media/MediaCodec$BufferInfo;', '<init>', ('V', [])), ('Landroid/media/MediaCodec;', 'dequeueInputBuffer', ('I', ['J'])), ('Landroid/media/MediaCodec;', 'getInputBuffer', ('Ljava/nio/ByteBuffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'clear', ('Ljava/nio/Buffer;', [])), ('Landroid/media/MediaExtractor;', 'readSampleData', ('I', ['Ljava/nio/ByteBuffer;', 'I'])), ('Landroid/media/MediaCodec;', 'queueInputBuffer', ('V', ['I', 'I', 'I', 'J', 'I'])), ('Landroid/media/MediaExtractor;', 'getSampleTime', ('J', [])), ('Landroid/media/MediaExtractor;', 'advance', ('Z', [])), ('Landroid/media/MediaCodec;', 'dequeueOutputBuffer', ('I', ['Landroid/media/MediaCodec$BufferInfo;', 'J'])), ('Landroid/media/MediaCodec;', 'getOutputBuffer', ('Ljava/nio/ByteBuffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'position', ('Ljava/nio/Buffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'limit', ('Ljava/nio/Buffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'asShortBuffer', ('Ljava/nio/ShortBuffer;', [])), ('Ljava/nio/ShortBuffer;', 'get', ('Ljava/nio/ShortBuffer;', ['[S', 'I', 'I'])), ('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I'])), ('Landroid/media/MediaCodec;', 'releaseOutputBuffer', ('V', ['I', 'Z'])), ('Landroid/media/MediaCodec;', 'stop', ('V', [])), ('Landroid/media/MediaCodec;', 'release', ('V', [])), ('Landroid/media/audiofx/DynamicsProcessing;', 'release', ('V', [])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', '<init>', ('V', ['I', 'I', 'Z', 'I', 'Z', 'I', 'Z', 'I', 'Z'])), ('Landroid/media/audiofx/DynamicsProcessing$Eq;', '<init>', ('V', ['Z', 'Z', 'I'])), ('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setPreEqAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Eq;'])), ('Ljava/lang/Math;', 'log10', ('D', ['D'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setInputGainByChannelIndex', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['I', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Limiter;', '<init>', ('V', ['Z', 'Z', 'I', 'F', 'F', 'F', 'F', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setLimiterAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Limiter;'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'build', ('Landroid/media/audiofx/DynamicsProcessing$Config;', [])), ('Landroid/media/audiofx/DynamicsProcessing;', '<init>', ('V', ['I', 'I', 'Landroid/media/audiofx/DynamicsProcessing$Config;'])), ('Landroid/media/audiofx/DynamicsProcessing;', 'setEnabled', ('I', ['Z'])), ('Ljava/lang/Object;', '<init>', ('V', []))]
     return luar
 
 
@@ -11131,6 +13848,8 @@ def _rf_teks(penyusun):
             "Perangkat bluetooth ditemukan.",
             "Pencarian bluetooth selesai.",
         ]
+    if penyusun.ada_rf_audio:
+        teks += ['Hitung', 'karakter31', 'karakter44', 'karakter60', 'karakter100', 'karakter160', 'karakter250', 'karakter400', 'karakter630', 'karakter1000', 'karakter1600', 'karakter2500', 'karakter4000', 'karakter6300', 'karakter10000', 'karakter16000', 'volumeKiri', 'volumeKanan', 'perSaluran', 'jalurRendah', 'jalurTengah', 'jalurTinggi', 'kehangatan', 'Layar belum siap. Coba lagi sebentar.', 'android.intent.action.OPEN_DOCUMENT', 'android.intent.category.OPENABLE', 'audio/*', 'Pilih berkas lagu.', 'Pemilih lagu tidak bisa dibuka di HP ini.', 'Lagu dipilih. Ketuk Putar untuk memutar.', 'Pemilihan lagu dibatalkan.', 'Lagu sudah diputar.', 'Belum ada lagu dipilih. Ketuk Pilih lagu dulu.', 'PLA Equalizer', 'Memutar lagu dengan equalizer PLA.', 'Putaran masih berjalan. Berhenti dulu.', 'Memutar nada contoh lewat equalizer PLA.', 'Tidak ada lagu yang sedang diputar.', 'Lagu dijeda.', 'Tidak ada lagu yang dijeda.', 'Lagu dilanjutkan.', 'Tidak ada putaran yang berjalan.', 'Putaran dihentikan.', 'mime', 'audio/', 'Berkas ini tidak berisi lagu yang bisa diputar.', 'sample-rate', 'channel-count', 'Keluaran suara tidak bisa dibuka di HP ini.', 'Lagu selesai.', 'Nada contoh selesai.', 'Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.', 'Suara global perlu Android 9 ke atas. Pemutar PLA tetap bekerja penuh.', 'Suara global PLA aktif lewat efek sistem Android. Sebagian aplikasi bisa membatasinya.', 'Suara global ditolak HP ini. Pemutar PLA tetap bekerja penuh.', 'Suara global belum aktif.', 'Suara global PLA dimatikan.', 'Data suara PCM tidak sah.', 'Suara Nusantara', 'Memutar suara sintesis Nusantara.', 'Suara sintesis selesai.']
     return teks
 
 
@@ -11145,6 +13864,8 @@ def _rf_medan_luar(penyusun):
         ]
     if penyusun.ada_rf_rekam:
         medan.append((_MEDIA_SUARA, "EXTERNAL_CONTENT_URI", _URI))
+    if penyusun.ada_rf_audio:
+        medan += [('Landroid/media/MediaCodec$BufferInfo;', 'size', 'I'), ('Landroid/media/MediaCodec$BufferInfo;', 'offset', 'I'), ('Landroid/media/MediaCodec$BufferInfo;', 'flags', 'I'), ('Landroid/os/Build$VERSION;', 'SDK_INT', 'I')]
     return medan
 
 
@@ -11156,6 +13877,8 @@ def _rf_tipe(penyusun):
     if penyusun.ada_rf_bluetooth:
         tipe += [_MANAJER_BLUETOOTH, AKTIVITAS,
                  _PERANGKAT_BLUETOOTH]
+    if penyusun.ada_rf_audio:
+        tipe += ['Ljava/lang/Number;', 'Ljava/lang/Boolean;', '[B', '[F', 'Landroid/content/Intent;', 'Landroid/app/Activity;', 'Ljava/lang/Thread;', 'Landroid/media/AudioTrack;', 'Landroid/media/MediaExtractor;', 'Landroid/media/MediaCodec$BufferInfo;', '[S', 'Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'Landroid/media/audiofx/DynamicsProcessing$Eq;', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;', 'Landroid/media/audiofx/DynamicsProcessing$Limiter;', 'Landroid/media/audiofx/DynamicsProcessing;']
     return tipe
 
 
@@ -11264,6 +13987,12 @@ def _rf_daftarkan_kelas(penyusun):
                 ("saatPindaiSelesai", (KOSONG, []),
                  statis_umum)):
             langsung.append(metode(kelas_rf, nama, proto, akses))
+    if penyusun.ada_rf_audio:
+        for nama, jenis in [('uriLagu', 'Landroid/net/Uri;'), ('keadaanAudio', 'I'), ('mintaBerhenti', 'I'), ('modeAudio', 'I'), ('utasAudio', 'Ljava/lang/Thread;'), ('trekAudio', 'Landroid/media/AudioTrack;'), ('efekGlobal', 'Landroid/media/audiofx/DynamicsProcessing;'), ('pengaturanEq', '[F'), ('koefisienEq', '[F'), ('keadaanSaringan', '[F'), ('lajuSampel', 'I'), ('laguDipilih', 'I'), ('globalAktif', 'I'), ('dataPCM', '[B'), ('lajuPCM', 'I')]:
+            medan_statis.append(dex.Medan(
+                kelas_rf, nama, jenis, statis_pribadi))
+        for nama, proto, akses in [('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), 10), ('bacaPengaturanEq', ('V', []), 10), ('hitungKoefisien', ('V', []), 10), ('saringBiquad', ('F', ['F', 'I', 'I']), 10), ('prosesSaluran', ('F', ['F', 'I']), 10), ('prosesPenampung', ('V', ['[S', 'I']), 10), ('pilihLagu', ('I', []), 9), ('saatHasilPilih', ('V', ['I', 'I', 'Landroid/content/Intent;']), 9), ('putarLagu', ('I', []), 9), ('putarNadaContoh', ('I', []), 9), ('jedaLagu', ('I', []), 9), ('lanjutLagu', ('I', []), 9), ('berhentiLagu', ('I', []), 9), ('buatTrek', ('Z', ['I']), 10), ('tutupTrek', ('V', []), 10), ('tungguJeda', ('I', []), 10), ('putarBerkas', ('V', []), 10), ('putarContoh', ('V', []), 10), ('jalankanAudio', ('V', []), 10), ('terapkanSuaraGlobal', ('I', []), 9), ('matikanSuaraGlobal', ('I', []), 9), ('putarPCM', ('I', ['[B', 'I']), 9), ('putarDataPCM', ('V', []), 10)]:
+            langsung.append(metode(kelas_rf, nama, proto, akses))
     kelas_objek = dex.Kelas(
         kelas_rf, OBJEK_INDUK, AKSES_UMUM | AKSES_FINAL,
         langsung, [])
@@ -11309,6 +14038,11 @@ def _rf_daftarkan_kelas(penyusun):
             _PENANGGAP_SIARAN, [
                 ("onReceive", (KOSONG, [KONTEKS, MAKSUD])),
             ])
+    if penyusun.ada_rf_audio:
+        _rf_daftarkan_penanggap(
+            penyusun, metode, "RfUtasAudio", OBJEK_INDUK, [
+                ("run", (KOSONG, [])),
+            ], antarmuka=[PEKERJA])
 
 
 def _rf_daftarkan_penanggap(penyusun, metode, nama_kelas,
@@ -11394,12 +14128,26 @@ class _RfEmit:
 
     def panggil(self, opcode, kelas, nama, proto, register,
                 hasil=None, objek=False):
+        # Jumlah register invoke 35c adalah kata register:
+        # argumen lebar J/D menempati dua register berurutan,
+        # jadi daftar register diperluas reg, reg+1.
+        masukan = proto[1]
+        geser = len(register) - len(masukan)
+        assert geser in (0, 1), (kelas, nama, register, proto)
+        luas = list(register[:geser])
+        for jenis, reg in zip(masukan, register[geser:]):
+            luas.append(reg)
+            if jenis in ("J", "D"):
+                luas.append(reg + 1)
         self.r.panggil(
             opcode,
             self.p.indeks_metode_dari(kelas, nama, proto),
-            register)
+            luas)
         if hasil is not None:
-            self.hasil(hasil, objek=objek)
+            if proto[0] in ("J", "D"):
+                self.hasil_lebar(hasil)
+            else:
+                self.hasil(hasil, objek=objek)
 
     def virtual(self, kelas, nama, proto, register,
                 hasil=None, objek=False):
@@ -11484,6 +14232,20 @@ class _RfEmit:
         self.lompat_jika(0x34, 0, 1, label)
 
 
+def _isi_hasil_pilih(penyusun):
+    p = penyusun.penulis
+    r = Perakit()
+    r.panggil(0x6F, p.indeks_metode_dari(
+        AKTIVITAS, "onActivityResult",
+        (KOSONG, [BILANGAN, BILANGAN, MAKSUD])), [3, 4, 5, 6])
+    r.panggil(0x71, p.indeks_metode_dari(
+        penyusun.kelas_runtime, "saatHasilPilih",
+        (KOSONG, [BILANGAN, BILANGAN, MAKSUD])), [4, 5, 6])
+    r.kembali()
+    penyusun.metode["onActivityResult"].kode = dex.Kode(
+        7, 4, 4, r.selesai())
+
+
 def _isi_siklus_runtime(penyusun):
     # onPause/onDestroy LayarUtama: super dulu, lalu
     # RuntimeFrasa.tutupSemua() supaya kamera, rekaman, dan
@@ -11499,6 +14261,8 @@ def _isi_siklus_runtime(penyusun):
         r.kembali()
         penyusun.metode[nama].kode = dex.Kode(
             2, 1, 1, r.selesai())
+    if penyusun.ada_rf_pilih:
+        _isi_hasil_pilih(penyusun)
 
 
 def _rf_isi_dasar(e):
@@ -12216,7 +14980,10 @@ def _rf_isi_kamera(e):
     e.const(2, 1)
     e.lompat_jika(0x33, 7, 2, selesai)
     e.lompat_nol(0, selesai)
-    e.umumkan("Kamera ditutup.")
+    # regs 8: umumkan memakai v9 di luar regs,
+    # jadi umumkan lewat v1 yang sudah mati.
+    e.teks(1, "Kamera ditutup.")
+    e.umumkan_reg(1)
     e.tandai(selesai)
     e.kembali()
     e.selesai()
@@ -12883,6 +15650,3970 @@ def _isi_runtime(penyusun):
         _rf_isi_rekam(e)
     if penyusun.ada_rf_bluetooth:
         _rf_isi_bluetooth(e)
+    if penyusun.ada_rf_audio:
+        _rf_isi_audio(e)
+
+
+def _rf_isi_audio(e):
+    _rf_audio_runtimefrasa_bacaglobalfloat(e)
+    _rf_audio_runtimefrasa_bacapengaturaneq(e)
+    _rf_audio_runtimefrasa_hitungkoefisien(e)
+    _rf_audio_runtimefrasa_saringbiquad(e)
+    _rf_audio_runtimefrasa_prosessaluran(e)
+    _rf_audio_runtimefrasa_prosespenampung(e)
+    _rf_audio_runtimefrasa_pilihlagu(e)
+    _rf_audio_runtimefrasa_saathasilpilih(e)
+    _rf_audio_runtimefrasa_putarlagu(e)
+    _rf_audio_runtimefrasa_putarnadacontoh(e)
+    _rf_audio_runtimefrasa_jedalagu(e)
+    _rf_audio_runtimefrasa_lanjutlagu(e)
+    _rf_audio_runtimefrasa_berhentilagu(e)
+    _rf_audio_runtimefrasa_buattrek(e)
+    _rf_audio_runtimefrasa_tutuptrek(e)
+    _rf_audio_runtimefrasa_tunggujeda(e)
+    _rf_audio_runtimefrasa_putarberkas(e)
+    _rf_audio_runtimefrasa_putarcontoh(e)
+    _rf_audio_runtimefrasa_jalankanaudio(e)
+    _rf_audio_runtimefrasa_terapkansuaraglobal(e)
+    _rf_audio_runtimefrasa_matikansuaraglobal(e)
+    _rf_audio_runtimefrasa_putarpcm(e)
+    _rf_audio_runtimefrasa_putardatapcm(e)
+    _rf_audio_rfutasaudio_init(e)
+    _rf_audio_rfutasaudio_run(e)
+
+
+def _rf_audio_runtimefrasa_bacaglobalfloat(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'bacaGlobalFloat', 10, 2, 4)
+    e.const(3, 0)  # soft-fail ART: hasil wajib terinisialisasi
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    e.ambil(0, 'konteks', 'Landroid/content/Context;')
+    e.lompat_nol(0, L3)
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
+    e.coba(L1, L2)
+    e.virtual('Ljava/lang/Class;', 'getDeclaredField', ('Ljava/lang/reflect/Field;', ['Ljava/lang/String;']), [1, 8], hasil=2, objek=True)
+    e.const(3, 1)
+    e.virtual('Ljava/lang/reflect/Field;', 'setAccessible', ('V', ['Z']), [2, 3])
+    e.virtual('Ljava/lang/reflect/Field;', 'get', ('Ljava/lang/Object;', ['Ljava/lang/Object;']), [2, 0], hasil=3, objek=True)
+    e.tandai(L1)
+    e.lompat(L3)
+    e.tandai(L2)
+    e.tangkap(3)
+    e.coba(L4, L5)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=3, objek=True)
+    e.const(0, 46)
+    e.virtual('Ljava/lang/String;', 'lastIndexOf', ('I', ['I']), [3, 0], hasil=0)
+    e.const(2, 1)
+    e.hitung(144, 0, 0, 2)
+    e.const(2, 0)
+    e.virtual('Ljava/lang/String;', 'substring', ('Ljava/lang/String;', ['I', 'I']), [3, 2, 0], hasil=3, objek=True)
+    e.teks(2, 'Hitung')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [3, 2], hasil=3, objek=True)
+    e.statis('Ljava/lang/Class;', 'forName', ('Ljava/lang/Class;', ['Ljava/lang/String;']), [3], hasil=1, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getDeclaredField', ('Ljava/lang/reflect/Field;', ['Ljava/lang/String;']), [1, 8], hasil=2, objek=True)
+    e.const(3, 1)
+    e.virtual('Ljava/lang/reflect/Field;', 'setAccessible', ('V', ['Z']), [2, 3])
+    e.const(3, 0)
+    e.virtual('Ljava/lang/reflect/Field;', 'get', ('Ljava/lang/Object;', ['Ljava/lang/Object;']), [2, 3], hasil=3, objek=True)
+    e.tandai(L4)
+    e.lompat(L3)
+    e.tandai(L5)
+    e.tangkap(3)
+    e.kembali(9)
+    e.tandai(L3)
+    e.lompat_nol(3, L6)
+    e.contoh(0, 3, 'Ljava/lang/Number;')
+    e.lompat_nol(0, L7)
+    e.cek(3, 'Ljava/lang/Number;')
+    e.virtual('Ljava/lang/Number;', 'floatValue', ('F', []), [3], hasil=0)
+    e.kembali(0)
+    e.tandai(L7)
+    e.contoh(0, 3, 'Ljava/lang/Boolean;')
+    e.lompat_nol(0, L6)
+    e.cek(3, 'Ljava/lang/Boolean;')
+    e.virtual('Ljava/lang/Boolean;', 'booleanValue', ('Z', []), [3], hasil=0)
+    e.r.mentah(struct.pack('<BB', 130, (0 << 4) | 0))
+    e.kembali(0)
+    e.tandai(L6)
+    e.kembali(9)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_bacapengaturaneq(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'bacaPengaturanEq', 8, 0, 4)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L9 = e.label()
+    L10 = e.label()
+    L11 = e.label()
+    L12 = e.label()
+    L13 = e.label()
+    L14 = e.label()
+    L15 = e.label()
+    L16 = e.label()
+    L17 = e.label()
+    L18 = e.label()
+    L19 = e.label()
+    L20 = e.label()
+    L21 = e.label()
+    L22 = e.label()
+    L23 = e.label()
+    L24 = e.label()
+    L25 = e.label()
+    L26 = e.label()
+    L27 = e.label()
+    L28 = e.label()
+    L29 = e.label()
+    L30 = e.label()
+    L31 = e.label()
+    L32 = e.label()
+    L33 = e.label()
+    L34 = e.label()
+    L35 = e.label()
+    L36 = e.label()
+    L37 = e.label()
+    L38 = e.label()
+    L39 = e.label()
+    L40 = e.label()
+    L41 = e.label()
+    L42 = e.label()
+    L43 = e.label()
+    L44 = e.label()
+    L45 = e.label()
+    L59 = e.label()
+    L61 = e.label()
+    e.ambil(0, 'pengaturanEq', '[F')
+    e.lompat_tidak_nol(0, L1)
+    e.const(1, 22)
+    e.r.buat_larik(0, 1, e.p.indeks_tipe_dari('[F'))
+    e.simpan(0, 'pengaturanEq', '[F')
+    e.tandai(L1)
+    e.teks(1, 'karakter31')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L2)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L2)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L3)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L3)
+    e.const(4, 0)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter44')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L4)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L4)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L5)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L5)
+    e.const(4, 1)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter60')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L6)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L6)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L7)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L7)
+    e.const(4, 2)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter100')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L8)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L8)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L9)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L9)
+    e.const(4, 3)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter160')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L10)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L10)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L11)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L11)
+    e.const(4, 4)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter250')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L12)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L12)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L13)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L13)
+    e.const(4, 5)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter400')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L14)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L14)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L15)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L15)
+    e.const(4, 6)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter630')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L16)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L16)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L17)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L17)
+    e.const(4, 7)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter1000')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L18)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L18)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L19)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L19)
+    e.const(4, 8)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter1600')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L20)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L20)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L21)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L21)
+    e.const(4, 9)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter2500')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L22)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L22)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L23)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L23)
+    e.const(4, 10)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter4000')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L24)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L24)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L25)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L25)
+    e.const(4, 11)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter6300')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L26)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L26)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L27)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L27)
+    e.const(4, 12)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter10000')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L28)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L28)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L29)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L29)
+    e.const(4, 13)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'karakter16000')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L30)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L30)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L31)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L31)
+    e.const(4, 14)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'volumeKiri')
+    e.r.const_desimal(2, 80.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, 0.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L32)
+    e.r.const_desimal(3, 0.0)
+    e.tandai(L32)
+    e.r.const_desimal(4, 100.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L33)
+    e.r.const_desimal(3, 100.0)
+    e.tandai(L33)
+    e.const(4, 15)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'volumeKanan')
+    e.r.const_desimal(2, 80.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, 0.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L34)
+    e.r.const_desimal(3, 0.0)
+    e.tandai(L34)
+    e.r.const_desimal(4, 100.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L35)
+    e.r.const_desimal(3, 100.0)
+    e.tandai(L35)
+    e.const(4, 16)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'perSaluran')
+    e.r.const_desimal(2, 1.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, 0.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L36)
+    e.r.const_desimal(3, 0.0)
+    e.tandai(L36)
+    e.r.const_desimal(4, 1.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L37)
+    e.r.const_desimal(3, 1.0)
+    e.tandai(L37)
+    e.const(4, 17)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'jalurRendah')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L38)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L38)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L39)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L39)
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'jalurTengah')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L40)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L40)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L41)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L41)
+    e.const(4, 19)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'jalurTinggi')
+    e.r.const_desimal(2, 0.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, -12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L42)
+    e.r.const_desimal(3, -12.0)
+    e.tandai(L42)
+    e.r.const_desimal(4, 12.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L43)
+    e.r.const_desimal(3, 12.0)
+    e.tandai(L43)
+    e.const(4, 20)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.teks(1, 'kehangatan')
+    e.r.const_desimal(2, 1.0)
+    e.sendiri('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), [1, 2], hasil=3)
+    e.r.const_desimal(4, 0.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(59, 4, L44)
+    e.r.const_desimal(3, 0.0)
+    e.tandai(L44)
+    e.r.const_desimal(4, 1.0)
+    e.hitung(45, 4, 3, 4)
+    e.r.lompat_jika_nol(61, 4, L45)
+    e.r.const_desimal(3, 1.0)
+    e.tandai(L45)
+    e.const(4, 21)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 0, 4))
+    e.sendiri('hitungKoefisien', ('V', []), [])
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_hitungkoefisien(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'hitungKoefisien', 14, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L7 = e.label()
+    L59 = e.label()
+    e.ambil(0, 'pengaturanEq', '[F')
+    e.lompat_tidak_nol(0, L1)
+    e.kembali()
+    e.tandai(L1)
+    e.ambil(1, 'koefisienEq', '[F')
+    e.lompat_tidak_nol(1, L2)
+    e.const(2, 86)
+    e.r.buat_larik(1, 2, e.p.indeks_tipe_dari('[F'))
+    e.simpan(1, 'koefisienEq', '[F')
+    e.tandai(L2)
+    e.ambil(2, 'keadaanSaringan', '[F')
+    e.lompat_tidak_nol(2, L3)
+    e.const(3, 124)
+    e.r.buat_larik(2, 3, e.p.indeks_tipe_dari('[F'))
+    e.simpan(2, 'keadaanSaringan', '[F')
+    e.tandai(L3)
+    e.ambil(2, 'lajuSampel', 'I')
+    e.lompat_tidak_nol(2, L4)
+    e.const(2, 44100)
+    e.simpan(2, 'lajuSampel', 'I')
+    e.tandai(L4)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 3))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4636553584759147439))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.3125)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 0)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 1)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 2)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 0)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 3)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4639067555018759936))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.2)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 4)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 5)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 6)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 1)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 7)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4640836114456767046))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.2777777777777778)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 8)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 9)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 10)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 2)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 11)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4644234364435383099))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.35714285714285715)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 12)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 13)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 14)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 15)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4647550413381646430))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.4347826086956522)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 16)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 17)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 18)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 19)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4650119651123696649))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.45454545454545453)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 20)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 21)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 22)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 5)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 23)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4653241563690124091))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.47619047619047616)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 24)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 25)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 26)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 6)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 27)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4656419443930293117))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.5)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 28)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 29)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 30)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 7)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 31)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4659126850378437641))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.5)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 32)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 33)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 34)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 8)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 35)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4662248762944865083))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.5263157894736842)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 36)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 37)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 38)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 9)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 39)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4665357558831986956))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.5405405405405405)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 40)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 41)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 42)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 10)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 43)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4668134049633178633))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.5555555555555556)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 44)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 45)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 46)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 11)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 47)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4671169606758297134))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.5882352941176471)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 48)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 49)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 50)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 12)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 51)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4674364758086727948))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.625)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 52)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 53)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 54)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 13)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 55)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4677141248887919625))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    e.statis('Ljava/lang/Math;', 'tan', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.const_desimal(5, 0.6896551724137931)
+    e.hitung(166, 6, 4, 5)
+    e.hitung(168, 6, 4, 6)
+    e.r.const_desimal(7, 1.0)
+    e.hitung(166, 6, 6, 7)
+    e.hitung(169, 6, 7, 6)
+    e.const(2, 56)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(168, 7, 4, 6)
+    e.const(2, 57)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.hitung(168, 7, 4, 7)
+    e.const(2, 58)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 14)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 7, 7, 6)
+    e.hitung(168, 7, 5, 7)
+    e.const(2, 59)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4649843313711508038))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    # Salin double wajib move-wide, bukan dua move
+    # kategori1 atas paruh wide (ditolak ART).
+    e.pindah(10, 8, objek=2)
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [10], hasil=10)
+    e.statis('Ljava/lang/Math;', 'cos', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BBq', 0x18, 12, 4604544271217802189))
+    e.hitung(173, 10, 10, 12)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(167, 6, 6, 4)
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 60)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(166, 6, 6, 6)
+    e.const(2, 61)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.const(2, 62)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(166, 6, 4, 4)
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 63)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 64)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4649843313711508038))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    # Salin double wajib move-wide, bukan dua move
+    # kategori1 atas paruh wide (ditolak ART).
+    e.pindah(10, 8, objek=2)
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [10], hasil=10)
+    e.statis('Ljava/lang/Math;', 'cos', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BBq', 0x18, 12, 4604544271217802189))
+    e.hitung(173, 10, 10, 12)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(166, 6, 6, 4)
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 65)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(166, 6, 6, 6)
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.const(2, 66)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.const(2, 67)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(166, 6, 4, 4)
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 68)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 69)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4670910540434370311))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    # Salin double wajib move-wide, bukan dua move
+    # kategori1 atas paruh wide (ditolak ART).
+    e.pindah(10, 8, objek=2)
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [10], hasil=10)
+    e.statis('Ljava/lang/Math;', 'cos', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BBq', 0x18, 12, 4604544271217802189))
+    e.hitung(173, 10, 10, 12)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(167, 6, 6, 4)
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 70)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(166, 6, 6, 6)
+    e.const(2, 71)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.const(2, 72)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(166, 6, 4, 4)
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 73)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 74)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BBq', 0x18, 8, 4670910540434370311))
+    e.r.mentah(struct.pack('<BB', 137, (3 << 4) | 10))
+    e.hitung(174, 8, 8, 10)
+    # Salin double wajib move-wide, bukan dua move
+    # kategori1 atas paruh wide (ditolak ART).
+    e.pindah(10, 8, objek=2)
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [10], hasil=10)
+    e.statis('Ljava/lang/Math;', 'cos', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BBq', 0x18, 12, 4604544271217802189))
+    e.hitung(173, 10, 10, 12)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 4))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(166, 6, 6, 4)
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 75)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.hitung(166, 6, 6, 6)
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.const(2, 76)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.r.const_desimal(5, 2.0)
+    e.hitung(169, 6, 6, 5)
+    e.const(2, 77)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.mentah(struct.pack('<BB', 140, (10 << 4) | 5))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(166, 6, 4, 4)
+    e.r.mentah(struct.pack('<BB', 127, (6 << 4) | 6))
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 78)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.r.const_desimal(6, 1.0)
+    e.hitung(167, 6, 6, 5)
+    e.hitung(169, 6, 6, 7)
+    e.const(2, 79)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 2))
+    e.const(2, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.const(2, 80)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 19)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.const(2, 81)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 20)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4626322717216342016))
+    e.hitung(174, 8, 8, 10)
+    e.r.mentah(struct.pack('<BBq', 0x18, 10, 4621819117588971520))
+    e.statis('Ljava/lang/Math;', 'pow', ('D', ['D', 'D']), [10, 8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.const(2, 82)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 15)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.const_desimal(6, 100.0)
+    e.hitung(169, 7, 7, 6)
+    e.hitung(168, 7, 7, 7)
+    e.const(2, 83)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 16)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.const_desimal(6, 100.0)
+    e.hitung(169, 7, 7, 6)
+    e.hitung(168, 7, 7, 7)
+    e.const(2, 84)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.const(2, 17)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.r.const_desimal(6, 0.5)
+    e.hitung(45, 7, 7, 6)
+    e.r.lompat_jika_nol(59, 7, L5)
+    e.const(2, 83)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 1, 2))
+    e.const(2, 84)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.tandai(L5)
+    e.const(2, 21)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 2))
+    e.const(2, 85)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 2))
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_saringbiquad(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'saringBiquad', 8, 3, 3)
+    e.ambil(0, 'koefisienEq', '[F')
+    e.ambil(1, 'keadaanSaringan', '[F')
+    e.r.mentah(struct.pack('<BBBB', 68, 2, 0, 6))
+    e.hitung(168, 2, 2, 5)
+    e.const(3, 1)
+    e.hitung(144, 3, 6, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 0, 3))
+    e.const(4, 0)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 4, 1, 4))
+    e.hitung(168, 3, 3, 4)
+    e.hitung(166, 2, 2, 3)
+    e.const(3, 2)
+    e.hitung(144, 3, 6, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 0, 3))
+    e.const(4, 1)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 4, 1, 4))
+    e.hitung(168, 3, 3, 4)
+    e.hitung(166, 2, 2, 3)
+    e.const(3, 3)
+    e.hitung(144, 3, 6, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 0, 3))
+    e.const(4, 2)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 4, 1, 4))
+    e.hitung(168, 3, 3, 4)
+    e.hitung(167, 2, 2, 3)
+    e.const(3, 4)
+    e.hitung(144, 3, 6, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 0, 3))
+    e.const(4, 3)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 4, 1, 4))
+    e.hitung(168, 3, 3, 4)
+    e.hitung(167, 2, 2, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 1, 7))
+    e.const(4, 1)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 1, 4))
+    e.r.mentah(struct.pack('<BBBB', 75, 5, 1, 7))
+    e.const(4, 2)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 1, 4))
+    e.const(4, 3)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 75, 3, 1, 4))
+    e.const(4, 2)
+    e.hitung(144, 4, 7, 4)
+    e.r.mentah(struct.pack('<BBBB', 75, 2, 1, 4))
+    e.kembali(2)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_prosessaluran(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'prosesSaluran', 12, 2, 4)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L53 = e.label()
+    L58 = e.label()
+    L59 = e.label()
+    L61 = e.label()
+    e.ambil(0, 'koefisienEq', '[F')
+    e.ambil(1, 'keadaanSaringan', '[F')
+    e.pindah(2, 10)
+    e.const(3, 85)
+    e.r.mentah(struct.pack('<BBBB', 68, 4, 0, 3))
+    e.r.const_desimal(5, 0.5)
+    e.hitung(45, 4, 4, 5)
+    e.r.lompat_jika_nol(58, 4, L1)
+    e.r.const_desimal(4, 1.35)
+    e.hitung(168, 4, 4, 2)
+    e.hitung(168, 5, 4, 4)
+    e.r.const_desimal(6, 27.0)
+    e.hitung(166, 7, 6, 5)
+    e.hitung(168, 7, 4, 7)
+    e.r.const_desimal(8, 9.0)
+    e.hitung(168, 8, 8, 5)
+    e.hitung(166, 8, 6, 8)
+    e.hitung(169, 7, 7, 8)
+    e.r.const_desimal(4, 1.35)
+    e.hitung(169, 2, 7, 4)
+    e.tandai(L1)
+    e.pindah(10, 2)
+    e.const(3, 0)
+    e.tandai(L2)
+    e.const(4, 15)
+    e.lompat_jika(53, 3, 4, L3)
+    e.const(4, 30)
+    e.hitung(146, 4, 11, 4)
+    e.hitung(144, 4, 4, 3)
+    e.hitung(144, 4, 4, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 5, 1, 4))
+    e.const(6, 1)
+    e.hitung(144, 6, 4, 6)
+    e.r.mentah(struct.pack('<BBBB', 68, 6, 1, 6))
+    e.hitung(167, 7, 10, 6)
+    e.hitung(144, 8, 3, 3)
+    e.hitung(144, 8, 8, 8)
+    e.r.mentah(struct.pack('<BBBB', 68, 9, 0, 8))
+    e.hitung(168, 9, 9, 5)
+    e.const(6, 1)
+    e.hitung(144, 6, 8, 6)
+    e.r.mentah(struct.pack('<BBBB', 68, 6, 0, 6))
+    e.hitung(168, 6, 6, 7)
+    e.hitung(166, 9, 9, 6)
+    e.const(6, 1)
+    e.hitung(144, 6, 4, 6)
+    e.r.mentah(struct.pack('<BBBB', 68, 6, 1, 6))
+    e.const(7, 1)
+    e.hitung(144, 7, 8, 7)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 7))
+    e.hitung(168, 7, 7, 5)
+    e.hitung(166, 6, 6, 7)
+    e.const(7, 1)
+    e.hitung(144, 7, 4, 7)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 1, 7))
+    e.hitung(167, 7, 10, 7)
+    e.const(5, 2)
+    e.hitung(144, 5, 8, 5)
+    e.r.mentah(struct.pack('<BBBB', 68, 5, 0, 5))
+    e.hitung(168, 5, 5, 7)
+    e.hitung(166, 6, 6, 5)
+    e.r.mentah(struct.pack('<BBBB', 68, 5, 1, 4))
+    e.hitung(166, 7, 9, 9)
+    e.hitung(167, 7, 7, 5)
+    e.r.mentah(struct.pack('<BBBB', 75, 7, 1, 4))
+    e.const(5, 1)
+    e.hitung(144, 5, 4, 5)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 1, 5))
+    e.hitung(166, 6, 6, 6)
+    e.hitung(167, 6, 6, 7)
+    e.r.mentah(struct.pack('<BBBB', 75, 6, 1, 5))
+    e.const(5, 3)
+    e.hitung(144, 5, 8, 5)
+    e.r.mentah(struct.pack('<BBBB', 68, 5, 0, 5))
+    e.hitung(168, 5, 5, 9)
+    e.hitung(166, 2, 2, 5)
+    e.const(4, 1)
+    e.hitung(144, 3, 3, 4)
+    e.lompat(L2)
+    e.tandai(L3)
+    e.const(3, 32)
+    e.hitung(146, 3, 11, 3)
+    e.const(4, 60)
+    e.hitung(144, 3, 3, 4)
+    e.const(5, 60)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [2, 5, 3], hasil=4)
+    e.const(5, 60)
+    e.const(6, 4)
+    e.hitung(144, 6, 3, 6)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [4, 5, 6], hasil=4)
+    e.const(6, 65)
+    e.const(7, 8)
+    e.hitung(144, 7, 3, 7)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [2, 6, 7], hasil=5)
+    e.const(6, 65)
+    e.const(7, 12)
+    e.hitung(144, 7, 3, 7)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [5, 6, 7], hasil=5)
+    e.const(7, 70)
+    e.const(8, 16)
+    e.hitung(144, 8, 3, 8)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [5, 7, 8], hasil=6)
+    e.const(7, 70)
+    e.const(8, 20)
+    e.hitung(144, 8, 3, 8)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [6, 7, 8], hasil=6)
+    e.const(8, 75)
+    e.const(9, 24)
+    e.hitung(144, 9, 3, 9)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [5, 8, 9], hasil=7)
+    e.const(8, 75)
+    e.const(9, 28)
+    e.hitung(144, 9, 3, 9)
+    e.sendiri('saringBiquad', ('F', ['F', 'I', 'I']), [7, 8, 9], hasil=7)
+    e.const(8, 80)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 8))
+    e.hitung(168, 4, 4, 8)
+    e.const(8, 81)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 8))
+    e.hitung(168, 6, 6, 8)
+    e.const(8, 82)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 8))
+    e.hitung(168, 7, 7, 8)
+    e.hitung(166, 2, 4, 6)
+    e.hitung(166, 2, 2, 7)
+    e.r.const_desimal(4, 0.89)
+    e.hitung(45, 5, 2, 4)
+    e.r.lompat_jika_nol(61, 5, L4)
+    e.hitung(167, 5, 2, 4)
+    e.r.const_desimal(6, 0.25)
+    e.hitung(168, 5, 5, 6)
+    e.hitung(166, 2, 4, 5)
+    e.tandai(L4)
+    e.r.const_desimal(4, -0.89)
+    e.hitung(45, 5, 2, 4)
+    e.r.lompat_jika_nol(59, 5, L5)
+    e.hitung(167, 5, 2, 4)
+    e.r.const_desimal(6, 0.25)
+    e.hitung(168, 5, 5, 6)
+    e.hitung(166, 2, 4, 5)
+    e.tandai(L5)
+    e.const(3, 83)
+    e.hitung(144, 3, 3, 11)
+    e.r.mentah(struct.pack('<BBBB', 68, 3, 0, 3))
+    e.hitung(168, 2, 2, 3)
+    e.kembali(2)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_prosespenampung(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'prosesPenampung', 8, 2, 3)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L53 = e.label()
+    L59 = e.label()
+    L61 = e.label()
+    e.const(0, 0)
+    e.tandai(L1)
+    e.lompat_jika(53, 0, 7, L2)
+    e.pindah(3, 0)
+    e.r.mentah(struct.pack('<BBBB', 74, 1, 6, 3))
+    e.r.mentah(struct.pack('<BB', 130, (1 << 4) | 1))
+    e.r.const_desimal(2, 32768.0)
+    e.hitung(169, 1, 1, 2)
+    e.const(2, 0)
+    e.sendiri('prosesSaluran', ('F', ['F', 'I']), [1, 2], hasil=1)
+    e.r.const_desimal(2, -1.0)
+    e.hitung(45, 2, 1, 2)
+    e.r.lompat_jika_nol(59, 2, L3)
+    e.r.const_desimal(1, -1.0)
+    e.tandai(L3)
+    e.r.const_desimal(2, 1.0)
+    e.hitung(45, 2, 1, 2)
+    e.r.lompat_jika_nol(61, 2, L4)
+    e.r.const_desimal(1, 1.0)
+    e.tandai(L4)
+    e.r.const_desimal(2, 32767.0)
+    e.hitung(168, 1, 1, 2)
+    e.r.mentah(struct.pack('<BB', 135, (1 << 4) | 1))
+    e.r.mentah(struct.pack('<BBBB', 81, 1, 6, 3))
+    e.const(3, 1)
+    e.hitung(144, 3, 0, 3)
+    e.r.mentah(struct.pack('<BBBB', 74, 1, 6, 3))
+    e.r.mentah(struct.pack('<BB', 130, (1 << 4) | 1))
+    e.r.const_desimal(2, 32768.0)
+    e.hitung(169, 1, 1, 2)
+    e.const(2, 1)
+    e.sendiri('prosesSaluran', ('F', ['F', 'I']), [1, 2], hasil=1)
+    e.r.const_desimal(2, -1.0)
+    e.hitung(45, 2, 1, 2)
+    e.r.lompat_jika_nol(59, 2, L5)
+    e.r.const_desimal(1, -1.0)
+    e.tandai(L5)
+    e.r.const_desimal(2, 1.0)
+    e.hitung(45, 2, 1, 2)
+    e.r.lompat_jika_nol(61, 2, L6)
+    e.r.const_desimal(1, 1.0)
+    e.tandai(L6)
+    e.r.const_desimal(2, 32767.0)
+    e.hitung(168, 1, 1, 2)
+    e.r.mentah(struct.pack('<BB', 135, (1 << 4) | 1))
+    e.r.mentah(struct.pack('<BBBB', 81, 1, 6, 3))
+    e.const(3, 2)
+    e.hitung(144, 0, 0, 3)
+    e.lompat(L1)
+    e.tandai(L2)
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_pilihlagu(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'pilihLagu', 10, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
+    e.lompat_tidak_nol(0, L1)
+    e.umumkan('Layar belum siap. Coba lagi sebentar.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.coba(L2, L3)
+    e.buat(1, 'Landroid/content/Intent;')
+    e.teks(2, 'android.intent.action.OPEN_DOCUMENT')
+    e.langsung('Landroid/content/Intent;', '<init>', ('V', ['Ljava/lang/String;']), [1, 2])
+    e.teks(2, 'android.intent.category.OPENABLE')
+    e.virtual('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
+    e.teks(2, 'audio/*')
+    e.virtual('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
+    e.ambil(0, 'konteks', 'Landroid/content/Context;')
+    e.cek(0, 'Landroid/app/Activity;')
+    e.const(2, 7102)
+    e.virtual('Landroid/app/Activity;', 'startActivityForResult', ('V', ['Landroid/content/Intent;', 'I']), [0, 1, 2])
+    e.tandai(L2)
+    e.umumkan('Pilih berkas lagu.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.tandai(L3)
+    e.tangkap(0)
+    e.umumkan('Pemilih lagu tidak bisa dibuka di HP ini.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_saathasilpilih(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'saatHasilPilih', 10, 3, 4)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L9 = e.label()
+    L50 = e.label()
+    L51 = e.label()
+    e.const(0, 7102)
+    e.lompat_jika(50, 7, 0, L1)
+    e.kembali()
+    e.tandai(L1)
+    e.const(0, -1)
+    e.lompat_jika(51, 8, 0, L2)
+    e.lompat_nol(9, L2)
+    e.virtual('Landroid/content/Intent;', 'getData', ('Landroid/net/Uri;', []), [9], hasil=1, objek=True)
+    e.lompat_nol(1, L2)
+    e.simpan(1, 'uriLagu', 'Landroid/net/Uri;')
+    e.const(0, 1)
+    e.simpan(0, 'laguDipilih', 'I')
+    e.coba(L3, L4)
+    e.ambil(0, 'konteks', 'Landroid/content/Context;')
+    e.virtual('Landroid/content/Context;', 'getContentResolver', ('Landroid/content/ContentResolver;', []), [0], hasil=0, objek=True)
+    e.const(2, 1)
+    e.virtual('Landroid/content/ContentResolver;', 'takePersistableUriPermission', ('V', ['Landroid/net/Uri;', 'I']), [0, 1, 2])
+    e.tandai(L3)
+    e.lompat(L5)
+    e.tandai(L4)
+    e.tangkap(0)
+    e.tandai(L5)
+    e.umumkan('Lagu dipilih. Ketuk Putar untuk memutar.')
+    e.kembali()
+    e.tandai(L2)
+    e.umumkan('Pemilihan lagu dibatalkan.')
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_putarlagu(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'putarLagu', 10, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L51 = e.label()
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.const(1, 1)
+    e.lompat_jika(51, 0, 1, L1)
+    e.umumkan('Lagu sudah diputar.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.tandai(L1)
+    e.const(1, 2)
+    e.lompat_jika(51, 0, 1, L2)
+    e.sendiri('lanjutLagu', ('I', []), [], hasil=0)
+    e.kembali(0)
+    e.tandai(L2)
+    e.ambil(0, 'laguDipilih', 'I')
+    e.lompat_tidak_nol(0, L3)
+    e.umumkan('Belum ada lagu dipilih. Ketuk Pilih lagu dulu.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L3)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(0, 0)
+    e.simpan(0, 'modeAudio', 'I')
+    e.const(0, 0)
+    e.simpan(0, 'mintaBerhenti', 'I')
+    e.buat(1, _rf_kelas(e.penyusun, 'RfUtasAudio'))
+    e.langsung(_rf_kelas(e.penyusun, 'RfUtasAudio'), '<init>', ('V', []), [1])
+    e.buat(2, 'Ljava/lang/Thread;')
+    e.teks(3, 'PLA Equalizer')
+    e.langsung('Ljava/lang/Thread;', '<init>', ('V', ['Ljava/lang/Runnable;', 'Ljava/lang/String;']), [2, 1, 3])
+    e.simpan(2, 'utasAudio', 'Ljava/lang/Thread;')
+    e.const(0, 1)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.virtual('Ljava/lang/Thread;', 'start', ('V', []), [2])
+    e.umumkan('Memutar lagu dengan equalizer PLA.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_putarnadacontoh(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'putarNadaContoh', 10, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.lompat_nol(0, L1)
+    e.umumkan('Putaran masih berjalan. Berhenti dulu.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(0, 1)
+    e.simpan(0, 'modeAudio', 'I')
+    e.const(0, 0)
+    e.simpan(0, 'mintaBerhenti', 'I')
+    e.buat(1, _rf_kelas(e.penyusun, 'RfUtasAudio'))
+    e.langsung(_rf_kelas(e.penyusun, 'RfUtasAudio'), '<init>', ('V', []), [1])
+    e.buat(2, 'Ljava/lang/Thread;')
+    e.teks(3, 'PLA Equalizer')
+    e.langsung('Ljava/lang/Thread;', '<init>', ('V', ['Ljava/lang/Runnable;', 'Ljava/lang/String;']), [2, 1, 3])
+    e.simpan(2, 'utasAudio', 'Ljava/lang/Thread;')
+    e.const(0, 1)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.virtual('Ljava/lang/Thread;', 'start', ('V', []), [2])
+    e.umumkan('Memutar nada contoh lewat equalizer PLA.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_jedalagu(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'jedaLagu', 10, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L50 = e.label()
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.const(1, 1)
+    e.lompat_jika(50, 0, 1, L1)
+    e.umumkan('Tidak ada lagu yang sedang diputar.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.const(0, 2)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.ambil(1, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(1, L2)
+    e.virtual('Landroid/media/AudioTrack;', 'pause', ('V', []), [1])
+    e.tandai(L2)
+    e.umumkan('Lagu dijeda.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_lanjutlagu(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'lanjutLagu', 10, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L50 = e.label()
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.const(1, 2)
+    e.lompat_jika(50, 0, 1, L1)
+    e.umumkan('Tidak ada lagu yang dijeda.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(0, 1)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.ambil(1, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(1, L2)
+    e.virtual('Landroid/media/AudioTrack;', 'play', ('V', []), [1])
+    e.tandai(L2)
+    e.umumkan('Lagu dilanjutkan.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_berhentilagu(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'berhentiLagu', 10, 0, 5)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.lompat_tidak_nol(0, L1)
+    e.umumkan('Tidak ada putaran yang berjalan.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.const(0, 1)
+    e.simpan(0, 'mintaBerhenti', 'I')
+    e.const(0, 0)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.ambil(1, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(1, L2)
+    e.coba(L3, L4)
+    e.virtual('Landroid/media/AudioTrack;', 'pause', ('V', []), [1])
+    e.virtual('Landroid/media/AudioTrack;', 'flush', ('V', []), [1])
+    e.tandai(L3)
+    e.lompat(L5)
+    e.tandai(L4)
+    e.tangkap(0)
+    e.tandai(L5)
+    e.tandai(L2)
+    e.umumkan('Putaran dihentikan.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_buattrek(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'buatTrek', 10, 1, 7)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L53 = e.label()
+    e.simpan(9, 'lajuSampel', 'I')
+    e.coba(L1, L2)
+    e.const(1, 3)
+    e.pindah(2, 9)
+    e.const(3, 12)
+    e.const(4, 2)
+    e.statis('Landroid/media/AudioTrack;', 'getMinBufferSize', ('I', ['I', 'I', 'I']), [2, 3, 4], hasil=5)
+    e.const(6, 16384)
+    e.lompat_jika(53, 5, 6, L3)
+    e.pindah(5, 6)
+    e.tandai(L3)
+    e.const(6, 1)
+    e.buat(0, 'Landroid/media/AudioTrack;')
+    e.r.panggil_rentang(118, e.p.indeks_metode_dari('Landroid/media/AudioTrack;', '<init>', ('V', ['I', 'I', 'I', 'I', 'I', 'I'])), 0, 7)
+    e.simpan(0, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.virtual('Landroid/media/AudioTrack;', 'play', ('V', []), [0])
+    e.tandai(L1)
+    e.sendiri('hitungKoefisien', ('V', []), [])
+    e.const(0, 1)
+    e.kembali(0)
+    e.tandai(L2)
+    e.tangkap(0)
+    e.const(0, 0)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_tutuptrek(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'tutupTrek', 6, 0, 2)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    e.ambil(0, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_tidak_nol(0, L1)
+    e.kembali()
+    e.tandai(L1)
+    e.const(1, 0)
+    e.simpan(1, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.coba(L2, L3)
+    e.virtual('Landroid/media/AudioTrack;', 'pause', ('V', []), [0])
+    e.virtual('Landroid/media/AudioTrack;', 'flush', ('V', []), [0])
+    e.virtual('Landroid/media/AudioTrack;', 'stop', ('V', []), [0])
+    e.virtual('Landroid/media/AudioTrack;', 'release', ('V', []), [0])
+    e.tandai(L2)
+    e.lompat(L4)
+    e.tandai(L3)
+    e.tangkap(1)
+    e.tandai(L4)
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_tunggujeda(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'tungguJeda', 8, 0, 3)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L51 = e.label()
+    e.tandai(L1)
+    e.ambil(0, 'mintaBerhenti', 'I')
+    e.lompat_tidak_nol(0, L2)
+    e.coba(L3, L4)
+    e.ambil(0, 'konteks', 'Landroid/content/Context;')
+    e.cek(0, 'Landroid/app/Activity;')
+    e.virtual('Landroid/app/Activity;', 'isFinishing', ('Z', []), [0], hasil=0)
+    e.tandai(L3)
+    e.lompat(L5)
+    e.tandai(L4)
+    e.tangkap(0)
+    e.const(0, 0)
+    e.tandai(L5)
+    e.lompat_tidak_nol(0, L2)
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.const(1, 2)
+    e.lompat_jika(51, 0, 1, L6)
+    e.coba(L7, L8)
+    e.r.mentah(struct.pack('<BBh', 0x16, 2, 40))
+    e.statis('Ljava/lang/Thread;', 'sleep', ('V', ['J']), [2])
+    e.tandai(L7)
+    e.lompat(L1)
+    e.tandai(L8)
+    e.tangkap(0)
+    e.lompat(L1)
+    e.tandai(L6)
+    e.const(0, 1)
+    e.kembali(0)
+    e.tandai(L2)
+    e.const(0, 0)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_putarberkas(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'putarBerkas', 16, 0, 8)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L9 = e.label()
+    L10 = e.label()
+    L11 = e.label()
+    L12 = e.label()
+    L13 = e.label()
+    L14 = e.label()
+    L15 = e.label()
+    L16 = e.label()
+    L17 = e.label()
+    L18 = e.label()
+    L19 = e.label()
+    L20 = e.label()
+    L21 = e.label()
+    L22 = e.label()
+    L23 = e.label()
+    L51 = e.label()
+    L52 = e.label()
+    L53 = e.label()
+    L55 = e.label()
+    L58 = e.label()
+    L59 = e.label()
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.buat(0, 'Landroid/media/MediaExtractor;')
+    e.langsung('Landroid/media/MediaExtractor;', '<init>', ('V', []), [0])
+    e.ambil(13, 'konteks', 'Landroid/content/Context;')
+    e.ambil(14, 'uriLagu', 'Landroid/net/Uri;')
+    e.const(15, 0)
+    e.virtual('Landroid/media/MediaExtractor;', 'setDataSource', ('V', ['Landroid/content/Context;', 'Landroid/net/Uri;', 'Ljava/util/Map;']), [0, 13, 14, 15])
+    e.virtual('Landroid/media/MediaExtractor;', 'getTrackCount', ('I', []), [0], hasil=14)
+    e.const(13, 0)
+    e.const(2, 0)
+    e.const(3, 0)  # soft-fail ART: mime wajib terinisialisasi
+    e.tandai(L1)
+    e.lompat_jika(53, 13, 14, L2)
+    e.virtual('Landroid/media/MediaExtractor;', 'getTrackFormat', ('Landroid/media/MediaFormat;', ['I']), [0, 13], hasil=2, objek=True)
+    e.teks(15, 'mime')
+    e.virtual('Landroid/media/MediaFormat;', 'getString', ('Ljava/lang/String;', ['Ljava/lang/String;']), [2, 15], hasil=3, objek=True)
+    e.teks(15, 'audio/')
+    e.virtual('Ljava/lang/String;', 'startsWith', ('Z', ['Ljava/lang/String;']), [3, 15], hasil=15)
+    e.lompat_tidak_nol(15, L2)
+    e.const(15, 1)
+    e.hitung(144, 13, 13, 15)
+    e.const(2, 0)
+    e.lompat(L1)
+    e.tandai(L2)
+    e.lompat_tidak_nol(2, L3)
+    e.umumkan('Berkas ini tidak berisi lagu yang bisa diputar.')
+    e.virtual('Landroid/media/MediaExtractor;', 'release', ('V', []), [0])
+    e.kembali()
+    e.tandai(L3)
+    e.virtual('Landroid/media/MediaExtractor;', 'selectTrack', ('V', ['I']), [0, 13])
+    e.const(4, 44100)
+    e.const(5, 2)
+    e.coba(L4, L5)
+    e.teks(15, 'sample-rate')
+    e.virtual('Landroid/media/MediaFormat;', 'getInteger', ('I', ['Ljava/lang/String;']), [2, 15], hasil=4)
+    e.teks(15, 'channel-count')
+    e.virtual('Landroid/media/MediaFormat;', 'getInteger', ('I', ['Ljava/lang/String;']), [2, 15], hasil=5)
+    e.tandai(L4)
+    e.lompat(L6)
+    e.tandai(L5)
+    e.tangkap(15)
+    e.tandai(L6)
+    e.statis('Landroid/media/MediaCodec;', 'createDecoderByType', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;']), [3], hasil=1, objek=True)
+    e.const(13, 0)
+    e.const(14, 0)
+    e.const(15, 0)
+    e.virtual('Landroid/media/MediaCodec;', 'configure', ('V', ['Landroid/media/MediaFormat;', 'Landroid/view/Surface;', 'Landroid/media/MediaCrypto;', 'I']), [1, 2, 13, 14, 15])
+    e.virtual('Landroid/media/MediaCodec;', 'start', ('V', []), [1])
+    e.sendiri('buatTrek', ('Z', ['I']), [4], hasil=13)
+    e.lompat_tidak_nol(13, L7)
+    e.umumkan('Keluaran suara tidak bisa dibuka di HP ini.')
+    e.lompat(L8)
+    e.tandai(L7)
+    e.buat(7, 'Landroid/media/MediaCodec$BufferInfo;')
+    e.langsung('Landroid/media/MediaCodec$BufferInfo;', '<init>', ('V', []), [7])
+    e.const(13, 8192)
+    e.r.buat_larik(6, 13, e.p.indeks_tipe_dari('[S'))
+    # Penghitung berkala di v4 (sample-rate, mati
+    # sesudah buatTrek): v12 tertindih wide
+    # queueInputBuffer sehingga Conflict di gabung.
+    e.const(4, 0)
+    e.const(15, 0)
+    e.tandai(L9)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L8)
+    e.lompat_tidak_nol(15, L11)
+    e.r.mentah(struct.pack('<BBh', 0x16, 13, 10000))
+    e.virtual('Landroid/media/MediaCodec;', 'dequeueInputBuffer', ('I', ['J']), [1, 13], hasil=8)
+    e.r.lompat_jika_nol(58, 8, L11)
+    e.virtual('Landroid/media/MediaCodec;', 'getInputBuffer', ('Ljava/nio/ByteBuffer;', ['I']), [1, 8], hasil=10, objek=True)
+    e.virtual('Ljava/nio/ByteBuffer;', 'clear', ('Ljava/nio/Buffer;', []), [10], hasil=13, objek=True)
+    e.const(13, 0)
+    e.virtual('Landroid/media/MediaExtractor;', 'readSampleData', ('I', ['Ljava/nio/ByteBuffer;', 'I']), [0, 10, 13], hasil=11)
+    e.r.lompat_jika_nol(59, 11, L12)
+    e.pindah(12, 8)
+    # Codec referensi wajib move-object ke kepala
+    # rentang queueInputBuffer (ditolak ART bila
+    # move kategori1).
+    e.pindah(8, 1, objek=True)
+    e.pindah(9, 12)
+    e.const(10, 0)
+    e.const(11, 0)
+    e.r.mentah(struct.pack('<BBh', 0x16, 12, 0))
+    e.const(14, 4)
+    e.r.panggil_rentang(116, e.p.indeks_metode_dari('Landroid/media/MediaCodec;', 'queueInputBuffer', ('V', ['I', 'I', 'I', 'J', 'I'])), 8, 7)
+    e.const(15, 1)
+    e.lompat(L11)
+    e.tandai(L12)
+    e.virtual('Landroid/media/MediaExtractor;', 'getSampleTime', ('J', []), [0], hasil=12)
+    e.pindah(14, 8)
+    # Codec referensi wajib move-object, lihat
+    # jalur EOS di atas.
+    e.pindah(8, 1, objek=True)
+    e.pindah(9, 14)
+    e.const(10, 0)
+    e.const(14, 0)
+    e.r.panggil_rentang(116, e.p.indeks_metode_dari('Landroid/media/MediaCodec;', 'queueInputBuffer', ('V', ['I', 'I', 'I', 'J', 'I'])), 8, 7)
+    e.const(12, 0)
+    e.virtual('Landroid/media/MediaExtractor;', 'advance', ('Z', []), [0], hasil=13)
+    e.tandai(L11)
+    e.r.mentah(struct.pack('<BBh', 0x16, 13, 10000))
+    e.virtual('Landroid/media/MediaCodec;', 'dequeueOutputBuffer', ('I', ['Landroid/media/MediaCodec$BufferInfo;', 'J']), [1, 7, 13], hasil=9)
+    e.r.lompat_jika_nol(58, 9, L9)
+    e.r.mentah(struct.pack('<BBH', 82, (7 << 4) | 11, e.p.indeks_medan_dari('Landroid/media/MediaCodec$BufferInfo;', 'size', 'I')))
+    e.lompat_nol(11, L13)
+    e.virtual('Landroid/media/MediaCodec;', 'getOutputBuffer', ('Ljava/nio/ByteBuffer;', ['I']), [1, 9], hasil=10, objek=True)
+    e.r.mentah(struct.pack('<BBH', 82, (7 << 4) | 13, e.p.indeks_medan_dari('Landroid/media/MediaCodec$BufferInfo;', 'offset', 'I')))
+    e.virtual('Ljava/nio/ByteBuffer;', 'position', ('Ljava/nio/Buffer;', ['I']), [10, 13], hasil=14, objek=True)
+    e.hitung(144, 13, 13, 11)
+    e.virtual('Ljava/nio/ByteBuffer;', 'limit', ('Ljava/nio/Buffer;', ['I']), [10, 13], hasil=14, objek=True)
+    e.virtual('Ljava/nio/ByteBuffer;', 'asShortBuffer', ('Ljava/nio/ShortBuffer;', []), [10], hasil=10, objek=True)
+    e.const(13, 2)
+    e.hitung(147, 11, 11, 13)
+    e.const(13, 4096)
+    e.const(14, 1)
+    e.lompat_jika(51, 5, 14, L14)
+    e.const(13, 2048)
+    e.tandai(L14)
+    e.lompat_jika(55, 11, 13, L15)
+    e.pindah(11, 13)
+    e.tandai(L15)
+    e.const(13, 0)
+    e.virtual('Ljava/nio/ShortBuffer;', 'get', ('Ljava/nio/ShortBuffer;', ['[S', 'I', 'I']), [10, 6, 13, 11], hasil=14, objek=True)
+    e.const(14, 1)
+    e.lompat_jika(51, 5, 14, L16)
+    e.hitung(145, 13, 11, 14)
+    e.tandai(L17)
+    e.r.lompat_jika_nol(58, 13, L18)
+    e.r.mentah(struct.pack('<BBBB', 74, 14, 6, 13))
+    e.hitung(144, 10, 13, 13)
+    e.r.mentah(struct.pack('<BBBB', 81, 14, 6, 10))
+    e.const(10, 1)
+    e.hitung(144, 10, 10, 13)
+    e.hitung(144, 10, 10, 13)
+    e.r.mentah(struct.pack('<BBBB', 81, 14, 6, 10))
+    e.const(10, 1)
+    e.hitung(145, 13, 13, 10)
+    e.lompat(L17)
+    e.tandai(L18)
+    e.hitung(144, 11, 11, 11)
+    e.tandai(L16)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [6, 11])
+    e.ambil(13, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(13, L19)
+    e.const(14, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [13, 6, 14, 11], hasil=14)
+    e.tandai(L19)
+    e.tandai(L13)
+    e.const(13, 0)
+    e.virtual('Landroid/media/MediaCodec;', 'releaseOutputBuffer', ('V', ['I', 'Z']), [1, 9, 13])
+    e.r.mentah(struct.pack('<BBH', 82, (7 << 4) | 13, e.p.indeks_medan_dari('Landroid/media/MediaCodec$BufferInfo;', 'flags', 'I')))
+    e.const(14, 4)
+    e.hitung(149, 13, 13, 14)
+    e.lompat_tidak_nol(13, L10)
+    e.const(13, 1)
+    e.hitung(144, 4, 4, 13)
+    e.const(13, 8)
+    e.lompat_jika(52, 4, 13, L20)
+    e.const(4, 0)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.tandai(L20)
+    e.lompat(L9)
+    e.tandai(L10)
+    e.ambil(13, 'mintaBerhenti', 'I')
+    e.lompat_tidak_nol(13, L21)
+    e.umumkan('Lagu selesai.')
+    e.tandai(L21)
+    e.tandai(L8)
+    e.coba(L22, L23)
+    e.virtual('Landroid/media/MediaCodec;', 'stop', ('V', []), [1])
+    e.virtual('Landroid/media/MediaCodec;', 'release', ('V', []), [1])
+    e.virtual('Landroid/media/MediaExtractor;', 'release', ('V', []), [0])
+    e.tandai(L22)
+    e.kembali()
+    e.tandai(L23)
+    e.tangkap(13)
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_putarcontoh(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'putarContoh', 16, 0, 5)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L9 = e.label()
+    L10 = e.label()
+    L11 = e.label()
+    L12 = e.label()
+    L13 = e.label()
+    L14 = e.label()
+    L15 = e.label()
+    L16 = e.label()
+    L17 = e.label()
+    L18 = e.label()
+    L19 = e.label()
+    L20 = e.label()
+    L21 = e.label()
+    L22 = e.label()
+    L23 = e.label()
+    L24 = e.label()
+    L25 = e.label()
+    L26 = e.label()
+    L27 = e.label()
+    L28 = e.label()
+    L29 = e.label()
+    L30 = e.label()
+    L31 = e.label()
+    L32 = e.label()
+    L33 = e.label()
+    L34 = e.label()
+    L35 = e.label()
+    L36 = e.label()
+    L37 = e.label()
+    L38 = e.label()
+    L39 = e.label()
+    L40 = e.label()
+    L41 = e.label()
+    L42 = e.label()
+    L43 = e.label()
+    L44 = e.label()
+    L45 = e.label()
+    L46 = e.label()
+    L47 = e.label()
+    L48 = e.label()
+    L49 = e.label()
+    L50 = e.label()
+    L51 = e.label()
+    L52 = e.label()
+    L53 = e.label()
+    L54 = e.label()
+    L55 = e.label()
+    L56 = e.label()
+    L57 = e.label()
+    L58 = e.label()
+    L59 = e.label()
+    L60 = e.label()
+    L61 = e.label()
+    L62 = e.label()
+    L63 = e.label()
+    L64 = e.label()
+    L65 = e.label()
+    L66 = e.label()
+    L67 = e.label()
+    L68 = e.label()
+    L69 = e.label()
+    L70 = e.label()
+    L71 = e.label()
+    L72 = e.label()
+    L73 = e.label()
+    L74 = e.label()
+    L75 = e.label()
+    L76 = e.label()
+    L77 = e.label()
+    L78 = e.label()
+    L79 = e.label()
+    L80 = e.label()
+    L81 = e.label()
+    L82 = e.label()
+    L83 = e.label()
+    L84 = e.label()
+    L85 = e.label()
+    L86 = e.label()
+    L87 = e.label()
+    L88 = e.label()
+    L89 = e.label()
+    L90 = e.label()
+    L91 = e.label()
+    L92 = e.label()
+    L93 = e.label()
+    L94 = e.label()
+    L95 = e.label()
+    L96 = e.label()
+    L97 = e.label()
+    L98 = e.label()
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(13, 44100)
+    e.sendiri('buatTrek', ('Z', ['I']), [13], hasil=13)
+    e.lompat_tidak_nol(13, L1)
+    e.umumkan('Keluaran suara tidak bisa dibuka di HP ini.')
+    e.kembali()
+    e.tandai(L1)
+    e.const(13, 2048)
+    e.r.buat_larik(0, 13, e.p.indeks_tipe_dari('[S'))
+    e.r.const_desimal(6, 0.0)
+    e.r.const_desimal(7, 0.0)
+    e.r.const_desimal(5, 261.63)
+    e.const(14, 450)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L2)
+    e.lompat_jika(53, 2, 3, L3)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L3)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L4)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L5)
+    e.lompat_jika(53, 2, 3, L5)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L6)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L6)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L7)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L7)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L8)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L8)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L9)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L9)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L10)
+    e.pindah(11, 10)
+    e.tandai(L10)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L11)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L11)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L12)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L12)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L4)
+    e.tandai(L5)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L13)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L13)
+    e.lompat(L2)
+    e.tandai(L3)
+    e.r.const_desimal(5, 329.63)
+    e.const(14, 450)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L14)
+    e.lompat_jika(53, 2, 3, L15)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L15)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L16)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L17)
+    e.lompat_jika(53, 2, 3, L17)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L18)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L18)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L19)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L19)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L20)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L20)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L21)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L21)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L22)
+    e.pindah(11, 10)
+    e.tandai(L22)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L23)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L23)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L24)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L24)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L16)
+    e.tandai(L17)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L25)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L25)
+    e.lompat(L14)
+    e.tandai(L15)
+    e.r.const_desimal(5, 392.0)
+    e.const(14, 450)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L26)
+    e.lompat_jika(53, 2, 3, L27)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L27)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L28)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L29)
+    e.lompat_jika(53, 2, 3, L29)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L30)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L30)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L31)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L31)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L32)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L32)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L33)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L33)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L34)
+    e.pindah(11, 10)
+    e.tandai(L34)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L35)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L35)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L36)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L36)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L28)
+    e.tandai(L29)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L37)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L37)
+    e.lompat(L26)
+    e.tandai(L27)
+    e.r.const_desimal(5, 523.25)
+    e.const(14, 700)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L38)
+    e.lompat_jika(53, 2, 3, L39)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L39)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L40)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L41)
+    e.lompat_jika(53, 2, 3, L41)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L42)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L42)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L43)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L43)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L44)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L44)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L45)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L45)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L46)
+    e.pindah(11, 10)
+    e.tandai(L46)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L47)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L47)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L48)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L48)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L40)
+    e.tandai(L41)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L49)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L49)
+    e.lompat(L38)
+    e.tandai(L39)
+    e.r.const_desimal(5, 392.0)
+    e.const(14, 450)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L50)
+    e.lompat_jika(53, 2, 3, L51)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L51)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L52)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L53)
+    e.lompat_jika(53, 2, 3, L53)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L54)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L54)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L55)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L55)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L56)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L56)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L57)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L57)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L58)
+    e.pindah(11, 10)
+    e.tandai(L58)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L59)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L59)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L60)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L60)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L52)
+    e.tandai(L53)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L61)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L61)
+    e.lompat(L50)
+    e.tandai(L51)
+    e.r.const_desimal(5, 329.63)
+    e.const(14, 450)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L62)
+    e.lompat_jika(53, 2, 3, L63)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L63)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L64)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L65)
+    e.lompat_jika(53, 2, 3, L65)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L66)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L66)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L67)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L67)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L68)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L68)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L69)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L69)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L70)
+    e.pindah(11, 10)
+    e.tandai(L70)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L71)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L71)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L72)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L72)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L64)
+    e.tandai(L65)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L73)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L73)
+    e.lompat(L62)
+    e.tandai(L63)
+    e.r.const_desimal(5, 293.66)
+    e.const(14, 450)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L74)
+    e.lompat_jika(53, 2, 3, L75)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L75)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L76)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L77)
+    e.lompat_jika(53, 2, 3, L77)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L78)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L78)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L79)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L79)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L80)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L80)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L81)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L81)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L82)
+    e.pindah(11, 10)
+    e.tandai(L82)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L83)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L83)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L84)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L84)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L76)
+    e.tandai(L77)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L85)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L85)
+    e.lompat(L74)
+    e.tandai(L75)
+    e.r.const_desimal(5, 261.63)
+    e.const(14, 900)
+    e.const(13, 44100)
+    e.hitung(146, 3, 14, 13)
+    e.const(13, 1000)
+    e.hitung(147, 3, 3, 13)
+    e.r.const_desimal(12, 6.2831855)
+    e.hitung(168, 12, 12, 5)
+    e.r.const_desimal(13, 44100.0)
+    e.hitung(169, 12, 12, 13)
+    e.const(2, 0)
+    e.tandai(L86)
+    e.lompat_jika(53, 2, 3, L87)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=13)
+    e.lompat_nol(13, L87)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.const(4, 0)
+    e.tandai(L88)
+    e.const(13, 1024)
+    e.lompat_jika(53, 4, 13, L89)
+    e.lompat_jika(53, 2, 3, L89)
+    e.r.mentah(struct.pack('<BB', 130, (2 << 4) | 11))
+    e.r.const_desimal(13, 2205.0)
+    e.hitung(169, 11, 11, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(59, 13, L90)
+    e.r.const_desimal(11, 0.0)
+    e.tandai(L90)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 11, 13)
+    e.r.lompat_jika_nol(61, 13, L91)
+    e.r.const_desimal(11, 1.0)
+    e.tandai(L91)
+    e.hitung(145, 13, 3, 2)
+    e.r.mentah(struct.pack('<BB', 130, (13 << 4) | 10))
+    e.r.const_desimal(13, 4410.0)
+    e.hitung(169, 10, 10, 13)
+    e.r.const_desimal(13, 0.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L92)
+    e.r.const_desimal(10, 0.0)
+    e.tandai(L92)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L93)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L93)
+    e.hitung(45, 13, 10, 11)
+    e.r.lompat_jika_nol(59, 13, L94)
+    e.pindah(11, 10)
+    e.tandai(L94)
+    e.r.mentah(struct.pack('<BB', 137, (6 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 10))
+    e.r.const_desimal(13, 0.5)
+    e.hitung(168, 10, 10, 13)
+    e.hitung(166, 13, 6, 6)
+    e.r.mentah(struct.pack('<BB', 137, (13 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.15)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'sin', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 13))
+    e.r.const_desimal(8, 0.25)
+    e.hitung(168, 13, 13, 8)
+    e.hitung(166, 10, 10, 13)
+    e.hitung(168, 10, 10, 11)
+    e.r.const_desimal(13, -1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(59, 13, L95)
+    e.r.const_desimal(10, -1.0)
+    e.tandai(L95)
+    e.r.const_desimal(13, 1.0)
+    e.hitung(45, 13, 10, 13)
+    e.r.lompat_jika_nol(61, 13, L96)
+    e.r.const_desimal(10, 1.0)
+    e.tandai(L96)
+    e.r.const_desimal(13, 32767.0)
+    e.hitung(168, 10, 10, 13)
+    e.r.mentah(struct.pack('<BB', 135, (10 << 4) | 10))
+    e.hitung(144, 13, 4, 4)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.const(8, 1)
+    e.hitung(144, 13, 13, 8)
+    e.r.mentah(struct.pack('<BBBB', 81, 10, 0, 13))
+    e.hitung(166, 6, 6, 12)
+    e.r.const_desimal(13, 0.0062699)
+    e.hitung(166, 7, 7, 13)
+    e.const(13, 1)
+    e.hitung(144, 2, 2, 13)
+    e.hitung(144, 4, 4, 13)
+    e.lompat(L88)
+    e.tandai(L89)
+    e.hitung(144, 13, 4, 4)
+    e.sendiri('prosesPenampung', ('V', ['[S', 'I']), [0, 13])
+    e.ambil(10, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(10, L97)
+    e.const(11, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [10, 0, 11, 13], hasil=11)
+    e.tandai(L97)
+    e.lompat(L86)
+    e.tandai(L87)
+    e.ambil(13, 'mintaBerhenti', 'I')
+    e.lompat_tidak_nol(13, L98)
+    e.umumkan('Nada contoh selesai.')
+    e.tandai(L98)
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_jalankanaudio(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    # regs 10 wajib: umumkan memakai register gores
+    # v9, regs 6 membuat v9 di luar regs.
+    e.mulai(kelas, 'jalankanAudio', 10, 0, 2)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    e.coba(L1, L2)
+    e.ambil(0, 'modeAudio', 'I')
+    e.lompat_tidak_nol(0, L3)
+    e.sendiri('putarBerkas', ('V', []), [])
+    e.lompat(L4)
+    e.tandai(L3)
+    e.const(1, 1)
+    e.lompat_jika(51, 0, 1, L7)
+    e.sendiri('putarContoh', ('V', []), [])
+    e.lompat(L4)
+    e.tandai(L7)
+    e.sendiri('putarDataPCM', ('V', []), [])
+    e.tandai(L4)
+    e.tandai(L1)
+    e.lompat(L5)
+    e.tandai(L2)
+    e.tangkap(0)
+    e.ambil(0, 'mintaBerhenti', 'I')
+    e.lompat_tidak_nol(0, L6)
+    e.umumkan('Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.')
+    e.tandai(L6)
+    e.tandai(L5)
+    e.sendiri('tutupTrek', ('V', []), [])
+    e.const(0, 0)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.simpan(0, 'mintaBerhenti', 'I')
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_runtimefrasa_terapkansuaraglobal(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'terapkanSuaraGlobal', 14, 0, 10)
+    L0 = e.label()
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L9 = e.label()
+    L10 = e.label()
+    L11 = e.label()
+    L12 = e.label()
+    L13 = e.label()
+    L14 = e.label()
+    L15 = e.label()
+    L16 = e.label()
+    L17 = e.label()
+    L18 = e.label()
+    L19 = e.label()
+    L20 = e.label()
+    L21 = e.label()
+    L22 = e.label()
+    L23 = e.label()
+    L24 = e.label()
+    L25 = e.label()
+    L26 = e.label()
+    L27 = e.label()
+    L28 = e.label()
+    L29 = e.label()
+    L30 = e.label()
+    L31 = e.label()
+    L32 = e.label()
+    L33 = e.label()
+    L34 = e.label()
+    L35 = e.label()
+    L36 = e.label()
+    L37 = e.label()
+    L38 = e.label()
+    L53 = e.label()
+    L59 = e.label()
+    L60 = e.label()
+    L61 = e.label()
+    e.ambil_luar(0, 'Landroid/os/Build$VERSION;', 'SDK_INT', 'I')
+    e.const(1, 28)
+    e.lompat_jika(53, 0, 1, L1)
+    e.umumkan('Suara global perlu Android 9 ke atas. Pemutar PLA tetap bekerja penuh.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.sendiri('bacaPengaturanEq', ('V', []), [])
+    e.ambil(0, 'pengaturanEq', '[F')
+    e.coba(L2, L3)
+    e.ambil(9, 'efekGlobal', 'Landroid/media/audiofx/DynamicsProcessing;')
+    e.lompat_nol(9, L4)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing;', 'release', ('V', []), [9])
+    e.tandai(L4)
+    e.buat(1, 'Landroid/media/audiofx/DynamicsProcessing$Config$Builder;')
+    e.const(2, 0)
+    e.const(3, 2)
+    e.const(4, 1)
+    e.const(5, 15)
+    e.const(6, 0)
+    e.const(7, 0)
+    e.const(8, 0)
+    e.const(9, 0)
+    e.const(10, 1)
+    e.r.panggil_rentang(118, e.p.indeks_metode_dari('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', '<init>', ('V', ['I', 'I', 'Z', 'I', 'Z', 'I', 'Z', 'I', 'Z'])), 1, 10)
+    e.buat(2, 'Landroid/media/audiofx/DynamicsProcessing$Eq;')
+    e.const(3, 1)
+    e.const(4, 1)
+    e.const(5, 15)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$Eq;', '<init>', ('V', ['Z', 'Z', 'I']), [2, 3, 4, 5])
+    e.const(4, 0)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L5)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L5)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L6)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L6)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 31.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 0)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 1)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L7)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L7)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L8)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L8)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 44.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 1)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 2)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L9)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L9)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L10)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L10)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 60.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 2)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 3)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L11)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L11)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L12)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L12)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 100.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 3)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 4)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L13)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L13)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L14)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L14)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 160.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 4)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 5)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 18)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L15)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L15)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L16)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L16)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 250.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 5)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 6)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 19)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L17)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L17)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L18)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L18)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 400.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 6)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 7)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 19)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L19)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L19)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L20)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L20)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 630.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 7)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 8)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 19)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L21)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L21)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L22)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L22)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 1000.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 8)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 9)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 19)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L23)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L23)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L24)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L24)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 1600.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 9)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 10)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 19)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L25)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L25)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L26)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L26)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 2500.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 10)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 11)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 20)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L27)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L27)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L28)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L28)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 4000.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 11)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 12)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 20)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L29)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L29)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L30)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L30)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 6300.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 12)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 13)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 20)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L31)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L31)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L32)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L32)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 10000.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 13)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.const(4, 14)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 20)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.hitung(166, 7, 7, 8)
+    e.r.const_desimal(8, -15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(59, 8, L33)
+    e.r.const_desimal(7, -15.0)
+    e.tandai(L33)
+    e.r.const_desimal(8, 15.0)
+    e.hitung(45, 8, 7, 8)
+    e.r.lompat_jika_nol(61, 8, L34)
+    e.r.const_desimal(7, 15.0)
+    e.tandai(L34)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$EqBand;')
+    e.const(4, 1)
+    e.r.const_desimal(5, 16000.0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F']), [3, 4, 5, 7])
+    e.const(4, 14)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;']), [2, 4, 3])
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setPreEqAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Eq;']), [1, 2], hasil=1, objek=True)
+    e.const(4, 15)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 17)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.r.const_desimal(5, 0.5)
+    e.hitung(45, 8, 8, 5)
+    e.r.lompat_jika_nol(59, 8, L35)
+    e.const(4, 15)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.tandai(L35)
+    e.r.const_desimal(5, 1.0)
+    e.hitung(45, 8, 7, 5)
+    e.r.lompat_jika_nol(60, 8, L36)
+    e.r.const_desimal(7, 1.0)
+    e.tandai(L36)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'log10', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(5, 40.0)
+    e.hitung(168, 7, 7, 5)
+    e.r.const_desimal(5, 80.0)
+    e.hitung(167, 7, 7, 5)
+    e.const(4, 0)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setInputGainByChannelIndex', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['I', 'F']), [1, 4, 7], hasil=1, objek=True)
+    e.const(4, 16)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.const(4, 17)
+    e.r.mentah(struct.pack('<BBBB', 68, 8, 0, 4))
+    e.r.const_desimal(5, 0.5)
+    e.hitung(45, 8, 8, 5)
+    e.r.lompat_jika_nol(59, 8, L37)
+    e.const(4, 15)
+    e.r.mentah(struct.pack('<BBBB', 68, 7, 0, 4))
+    e.tandai(L37)
+    e.r.const_desimal(5, 1.0)
+    e.hitung(45, 8, 7, 5)
+    e.r.lompat_jika_nol(60, 8, L38)
+    e.r.const_desimal(7, 1.0)
+    e.tandai(L38)
+    e.r.mentah(struct.pack('<BB', 137, (7 << 4) | 8))
+    e.statis('Ljava/lang/Math;', 'log10', ('D', ['D']), [8], hasil=8)
+    e.r.mentah(struct.pack('<BB', 140, (8 << 4) | 7))
+    e.r.const_desimal(5, 40.0)
+    e.hitung(168, 7, 7, 5)
+    e.r.const_desimal(5, 80.0)
+    e.hitung(167, 7, 7, 5)
+    e.const(4, 1)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setInputGainByChannelIndex', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['I', 'F']), [1, 4, 7], hasil=1, objek=True)
+    e.buat(3, 'Landroid/media/audiofx/DynamicsProcessing$Limiter;')
+    e.const(4, 1)
+    e.const(5, 1)
+    e.const(6, 0)
+    e.r.const_desimal(7, 5.0)
+    e.r.const_desimal(8, 100.0)
+    e.r.const_desimal(9, 4.0)
+    e.r.const_desimal(10, -1.0)
+    e.r.const_desimal(11, 0.0)
+    e.r.panggil_rentang(118, e.p.indeks_metode_dari('Landroid/media/audiofx/DynamicsProcessing$Limiter;', '<init>', ('V', ['Z', 'Z', 'I', 'F', 'F', 'F', 'F', 'F'])), 3, 9)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setLimiterAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Limiter;']), [1, 3], hasil=1, objek=True)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'build', ('Landroid/media/audiofx/DynamicsProcessing$Config;', []), [1], hasil=2, objek=True)
+    e.buat(9, 'Landroid/media/audiofx/DynamicsProcessing;')
+    e.const(3, 0)
+    e.const(4, 0)
+    e.langsung('Landroid/media/audiofx/DynamicsProcessing;', '<init>', ('V', ['I', 'I', 'Landroid/media/audiofx/DynamicsProcessing$Config;']), [9, 3, 4, 2])
+    e.const(3, 1)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing;', 'setEnabled', ('I', ['Z']), [9, 3], hasil=3)
+    e.simpan(9, 'efekGlobal', 'Landroid/media/audiofx/DynamicsProcessing;')
+    e.const(3, 1)
+    e.simpan(3, 'globalAktif', 'I')
+    e.tandai(L2)
+    e.umumkan('Suara global PLA aktif lewat efek sistem Android. Sebagian aplikasi bisa membatasinya.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.tandai(L3)
+    e.tangkap(0)
+    e.umumkan('Suara global ditolak HP ini. Pemutar PLA tetap bekerja penuh.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_matikansuaraglobal(e):
+    kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
+    e.mulai(kelas, 'matikanSuaraGlobal', 10, 0, 5)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    e.ambil(1, 'efekGlobal', 'Landroid/media/audiofx/DynamicsProcessing;')
+    e.lompat_tidak_nol(1, L1)
+    e.umumkan('Suara global belum aktif.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.coba(L2, L3)
+    e.const(2, 0)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing;', 'setEnabled', ('I', ['Z']), [1, 2], hasil=2)
+    e.virtual('Landroid/media/audiofx/DynamicsProcessing;', 'release', ('V', []), [1])
+    e.tandai(L2)
+    e.lompat(L4)
+    e.tandai(L3)
+    e.tangkap(0)
+    e.tandai(L4)
+    e.const(0, 0)
+    e.simpan(0, 'efekGlobal', 'Landroid/media/audiofx/DynamicsProcessing;')
+    e.simpan(0, 'globalAktif', 'I')
+    e.umumkan('Suara global PLA dimatikan.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+def _rf_audio_runtimefrasa_putarpcm(e):
+    # Pintu kata putarPCM(data, laju): v10 data byte PCM
+    # 16 bit mono urutan kecil, v11 laju sampel. Validasi
+    # terang, lalu utas audio rf mode 2 seperti nada
+    # contoh; jeda/lanjut/berhenti lagu berlaku sama.
+    # Hasil 1 diterima, 0 ditolak. Tanpa equalizer: sampel
+    # sintesis diputar apa adanya, kanan sama dengan kiri.
+    kelas = e.kelas_rf
+    e.mulai(kelas, 'putarPCM', 12, 2, 5)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    e.ambil(0, 'keadaanAudio', 'I')
+    e.lompat_nol(0, L1)
+    e.umumkan('Putaran masih berjalan. Berhenti dulu.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L1)
+    e.lompat_tidak_nol(10, L2)
+    e.umumkan('Data suara PCM tidak sah.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L2)
+    e.r.panjang_larik(0, 10)
+    e.const(1, 2)
+    e.lompat_jika(53, 0, 1, L3)
+    e.umumkan('Data suara PCM tidak sah.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L3)
+    e.const(1, 1)
+    e.hitung(149, 1, 0, 1)
+    e.lompat_nol(1, L4)
+    e.umumkan('Data suara PCM tidak sah.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L4)
+    e.const(1, 2000000)
+    e.lompat_jika(55, 0, 1, L5)
+    e.umumkan('Data suara PCM tidak sah.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L5)
+    e.const(1, 8000)
+    e.lompat_jika(53, 11, 1, L6)
+    e.umumkan('Data suara PCM tidak sah.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L6)
+    e.const(1, 48000)
+    e.lompat_jika(55, 11, 1, L7)
+    e.umumkan('Data suara PCM tidak sah.')
+    e.const(0, 0)
+    e.kembali(0)
+    e.tandai(L7)
+    e.simpan(10, 'dataPCM', '[B')
+    e.simpan(11, 'lajuPCM', 'I')
+    e.const(0, 2)
+    e.simpan(0, 'modeAudio', 'I')
+    e.const(0, 0)
+    e.simpan(0, 'mintaBerhenti', 'I')
+    e.buat(1, _rf_kelas(e.penyusun, 'RfUtasAudio'))
+    e.langsung(_rf_kelas(e.penyusun, 'RfUtasAudio'),
+               '<init>', ('V', []), [1])
+    e.buat(2, 'Ljava/lang/Thread;')
+    e.teks(3, 'Suara Nusantara')
+    e.langsung('Ljava/lang/Thread;', '<init>',
+               ('V', ['Ljava/lang/Runnable;',
+                      'Ljava/lang/String;']), [2, 1, 3])
+    e.simpan(2, 'utasAudio', 'Ljava/lang/Thread;')
+    e.const(0, 1)
+    e.simpan(0, 'keadaanAudio', 'I')
+    e.virtual('Ljava/lang/Thread;', 'start', ('V', []), [2])
+    e.umumkan('Memutar suara sintesis Nusantara.')
+    e.const(0, 1)
+    e.kembali(0)
+    e.selesai()
+
+
+def _rf_audio_runtimefrasa_putardatapcm(e):
+    # Utas mode 2: blok PCM mono diperluas kanan=kiri ke
+    # penampung stereo 1024 bingkai, ditulis ke trek rf
+    # yang sama (buatTrek/tutupTrek). Sesudah tulisan
+    # terakhir menunggu selama bunyi blok itu supaya
+    # tutupTrek tidak memotong ekor; jeda membekukan
+    # hitungan tunggu, berhenti membatalkannya.
+    kelas = e.kelas_rf
+    e.mulai(kelas, 'putarDataPCM', 14, 0, 5)
+    L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    L4 = e.label()
+    L5 = e.label()
+    L6 = e.label()
+    L7 = e.label()
+    L8 = e.label()
+    L9 = e.label()
+    L10 = e.label()
+    L11 = e.label()
+    L12 = e.label()
+    L13 = e.label()
+    L14 = e.label()
+    e.ambil(0, 'dataPCM', '[B')
+    e.lompat_tidak_nol(0, L1)
+    e.kembali()
+    e.tandai(L1)
+    e.ambil(1, 'lajuPCM', 'I')
+    e.sendiri('buatTrek', ('Z', ['I']), [1], hasil=1)
+    e.lompat_tidak_nol(1, L2)
+    e.umumkan('Keluaran suara tidak bisa dibuka di HP ini.')
+    e.kembali()
+    e.tandai(L2)
+    e.r.panjang_larik(1, 0)
+    e.const(4, 2048)
+    e.r.buat_larik(3, 4, e.p.indeks_tipe_dari('[S'))
+    e.const(2, 0)
+    e.tandai(L3)
+    e.lompat_jika(53, 2, 1, L9)
+    e.sendiri('tungguJeda', ('I', []), [], hasil=6)
+    e.lompat_tidak_nol(6, L5)
+    e.kembali()
+    e.tandai(L5)
+    e.const(4, 0)
+    e.tandai(L6)
+    e.const(6, 2048)
+    e.lompat_jika(53, 4, 6, L8)
+    e.lompat_jika(53, 2, 1, L8)
+    e.r.mentah(struct.pack('<BBBB', 72, 5, 0, 2))
+    e.const(6, 255)
+    e.hitung(149, 5, 5, 6)
+    e.const(6, 1)
+    e.hitung(144, 6, 2, 6)
+    e.r.mentah(struct.pack('<BBBB', 72, 7, 0, 6))
+    e.const(6, 8)
+    e.hitung(152, 7, 7, 6)
+    e.hitung(144, 5, 5, 7)
+    e.r.mentah(struct.pack('<BBBB', 81, 5, 3, 4))
+    e.const(6, 1)
+    e.hitung(144, 6, 4, 6)
+    e.r.mentah(struct.pack('<BBBB', 81, 5, 3, 6))
+    e.const(6, 2)
+    e.hitung(144, 4, 4, 6)
+    e.hitung(144, 2, 2, 6)
+    e.lompat(L6)
+    e.tandai(L8)
+    e.ambil(7, 'trekAudio', 'Landroid/media/AudioTrack;')
+    e.lompat_nol(7, L3)
+    e.const(6, 0)
+    e.virtual('Landroid/media/AudioTrack;', 'write',
+              ('I', ['[S', 'I', 'I']), [7, 3, 6, 4], hasil=6)
+    e.lompat(L3)
+    e.tandai(L9)
+    e.ambil(6, 'mintaBerhenti', 'I')
+    e.lompat_nol(6, L10)
+    e.kembali()
+    e.tandai(L10)
+    e.const(6, 500)
+    e.hitung(146, 8, 1, 6)
+    e.ambil(6, 'lajuPCM', 'I')
+    e.hitung(147, 8, 8, 6)
+    e.const(6, 100)
+    e.hitung(144, 8, 8, 6)
+    e.tandai(L11)
+    e.const(6, 0)
+    e.lompat_jika(55, 8, 6, L13)
+    e.ambil(6, 'mintaBerhenti', 'I')
+    e.lompat_nol(6, L12)
+    e.kembali()
+    e.tandai(L12)
+    e.r.mentah(struct.pack('<BBh', 22, 6, 40))
+    e.statis('Ljava/lang/Thread;', 'sleep', ('V', ['J']),
+             [6])
+    e.ambil(6, 'keadaanAudio', 'I')
+    e.const(7, 2)
+    e.lompat_jika(51, 6, 7, L14)
+    e.lompat(L11)
+    e.tandai(L14)
+    e.const(6, 40)
+    e.hitung(145, 8, 8, 6)
+    e.lompat(L11)
+    e.tandai(L13)
+    e.umumkan('Suara sintesis selesai.')
+    e.kembali()
+    e.selesai()
+
+
+def _rf_audio_rfutasaudio_init(e):
+    kelas = e.kelas_rf if 'RfUtasAudio' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RfUtasAudio')
+    e.mulai(kelas, '<init>', 1, 1, 1)
+    e.langsung('Ljava/lang/Object;', '<init>', ('V', []), [0])
+    e.kembali()
+    e.selesai()
+
+def _rf_audio_rfutasaudio_run(e):
+    kelas = e.kelas_rf if 'RfUtasAudio' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RfUtasAudio')
+    e.mulai(kelas, 'run', 2, 1, 1)
+    e.sendiri('jalankanAudio', ('V', []), [])
+    e.kembali()
+    e.selesai()
+
+def _isi_penanggap_dialog(penyusun):
+    """PenanggapDialog: simpan pemilik, onClick meneruskan
+    ke pemilik.tanganiDialog. Satu onClick per kelas."""
+    buat_dialog, klik_dialog = \
+        penyusun.metode_penanggap_dialog
+    p = penyusun.penulis
+    r = Perakit()
+    r.panggil(0x70, p.indeks_metode_dari(
+        OBJEK_INDUK, "<init>", (KOSONG, [])), [1])
+    r.simpan_medan(
+        2, 1,
+        p.indeks_medan_dari(penyusun.kelas_penanggap_dialog,
+                            "pemilik", penyusun.nama_kelas),
+        "teks")
+    r.kembali()
+    buat_dialog.kode = dex.Kode(3, 2, 2, r.selesai())
+    r = Perakit()
+    r.ambil_medan(
+        0, 2,
+        p.indeks_medan_dari(penyusun.kelas_penanggap_dialog,
+                            "pemilik", penyusun.nama_kelas),
+        "teks")
+    r.panggil(0x6E, p.indeks_metode_dari(
+        penyusun.nama_kelas, "tanganiDialog",
+        (KOSONG, [DIALOG_ANTARMUKA, BILANGAN])), [0, 3, 4])
+    r.kembali()
+    klik_dialog.kode = dex.Kode(5, 3, 3, r.selesai())
+
+
+def _gambar_geser(penyusun, bingkai, unsur):
+    """SeekBar: label keterangan tepat sekali, nilai keadaan
+    terbaca, nilai awal dari global terikat."""
+    r = bingkai.perakit
+    diri = bingkai.register_diri
+    # Label geser terlihat mata di atas SeekBar, tetapi
+    # importantForAccessibility NO (2) supaya TalkBack
+    # hanya membaca contentDescription SeekBar sekali.
+    r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(TULISAN))
+    r.panggil(0x70, bingkai.indeks_metode(
+        TULISAN, "<init>", (KOSONG, [KONTEKS])), [1, diri])
+    r.const_teks(2, penyusun.penulis.indeks_string_dari(
+        unsur["teks"]))
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TULISAN, "setText", (KOSONG, [RANGKAIAN])), [1, 2])
+    r.const_bilangan(2, 2)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setImportantForAccessibility",
+        (KOSONG, [BILANGAN])), [1, 2])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])), [0, 1])
+    r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(GESER))
+    r.panggil(0x70, bingkai.indeks_metode(
+        GESER, "<init>", (KOSONG, [KONTEKS])), [1, diri])
+    r.simpan_medan(
+        1, diri,
+        penyusun.penulis.indeks_medan_dari(
+            penyusun.nama_kelas, unsur["medan"], GESER), "teks")
+    r.const_teks(2, penyusun.penulis.indeks_string_dari(
+        unsur["teks"]))
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setContentDescription",
+        (KOSONG, [RANGKAIAN])), [1, 2])
+    r.const_bilangan(2, unsur["maksimal"] - unsur["minimal"])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GESER, "setMax", (KOSONG, [BILANGAN])), [1, 2])
+    r.const_bilangan(2, unsur["nomor_geser"])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setId", (KOSONG, [BILANGAN])), [1, 2])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GESER, "setOnSeekBarChangeListener",
+        (KOSONG, [PENDENGAR_GESER])), [1, diri])
+    _segarkan_geser(penyusun, bingkai, unsur, 1)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])), [0, 1])
+    _pasang_animasi(penyusun, bingkai, unsur, 1)
+
+
+def _nilai_geser_ke_register(penyusun, bingkai, unsur, tujuan):
+    """Nilai global geser terpotong minimal..maksimal ke tujuan.
+    Register gores sementara(0)."""
+    r = bingkai.perakit
+    diri = bingkai.register_diri
+    jenis = penyusun.nilai[unsur["nama"]]["jenis"]
+    r.ambil_medan(tujuan, diri,
+                  bingkai.indeks_medan(unsur["nama"], jenis),
+                  jenis)
+    if jenis == "desimal":
+        r.mentah(struct.pack(
+            "<BB", 0x87, (tujuan << 4) | tujuan))
+    gores = bingkai.sementara(0)
+    r.const_bilangan(gores, unsur["minimal"])
+    label = r.label_baru()
+    r.lompat_jika(0x35, tujuan, gores, label)
+    r.const_bilangan(tujuan, unsur["minimal"])
+    r.tandai(label)
+    r.const_bilangan(gores, unsur["maksimal"])
+    label = r.label_baru()
+    r.lompat_jika(0x37, tujuan, gores, label)
+    r.const_bilangan(tujuan, unsur["maksimal"])
+    r.tandai(label)
+
+
+def _segarkan_geser(penyusun, bingkai, unsur, register_unsur):
+    """Samakan progress dan stateDescription dengan global.
+    Register gores sementara(0) dan sementara(1)."""
+    r = bingkai.perakit
+    nilai = bingkai.sementara(1)
+    _nilai_geser_ke_register(penyusun, bingkai, unsur, nilai)
+    gores = bingkai.sementara(0)
+    r.const_bilangan(gores, unsur["minimal"])
+    r.hitung(0x91, gores, nilai, gores)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GESER, "setProgress", (KOSONG, [BILANGAN])),
+        [register_unsur, gores])
+    r.panggil(0x71, bingkai.indeks_metode(
+        BILANGAN_JAVA, "toString", (TEKS_JAVA, [BILANGAN])),
+        [nilai])
+    r.hasil_panggilan(gores, objek=True)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setStateDescription",
+        (KOSONG, [RANGKAIAN])), [register_unsur, gores])
+
+
+def _isi_geser(penyusun):
+    # onProgressChanged(seekBar, progress, fromUser):
+    # lokal 0 id, 1 nilai; diri sementara+2, masukan sesudahnya
+    bingkai = Bingkai(penyusun, 2, 3)
+    r = bingkai.perakit
+    diri = bingkai.register_diri
+    seek = bingkai.register_masukan[0]
+    progress = bingkai.register_masukan[1]
+    dari_pengguna = bingkai.register_masukan[2]
+    label_akhir = r.label_baru()
+    r.lompat_jika_nol(0x38, dari_pengguna, label_akhir)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "getId", (BILANGAN, [])), [seek])
+    r.hasil_panggilan(0)
+    for unsur in penyusun.program.unsur:
+        if unsur["jenis"] != "geser":
+            continue
+        berikutnya = r.label_baru()
+        r.const_bilangan(bingkai.sementara(0),
+                         unsur["nomor_geser"])
+        r.lompat_jika(0x33, 0, bingkai.sementara(0), berikutnya)
+        r.const_bilangan(1, unsur["minimal"])
+        r.hitung(0x90, 1, progress, 1)
+        jenis = penyusun.nilai[unsur["nama"]]["jenis"]
+        if jenis == "desimal":
+            r.pindah(bingkai.sementara(0), 1)
+            r.mentah(struct.pack(
+                "<BB", 0x82,
+                (bingkai.sementara(0) << 4)
+                | bingkai.sementara(0)))
+            r.simpan_medan(
+                bingkai.sementara(0), diri,
+                bingkai.indeks_medan(unsur["nama"], jenis), jenis)
+        else:
+            r.simpan_medan(
+                1, diri,
+                bingkai.indeks_medan(unsur["nama"], jenis), jenis)
+        r.panggil(0x71, bingkai.indeks_metode(
+            BILANGAN_JAVA, "toString", (TEKS_JAVA, [BILANGAN])),
+            [1])
+        r.hasil_panggilan(bingkai.sementara(0), objek=True)
+        r.panggil(0x6E, bingkai.indeks_metode(
+            TAMPILAN, "setStateDescription",
+            (KOSONG, [RANGKAIAN])), [seek, bingkai.sementara(0)])
+        if unsur.get("berubah"):
+            _panggil_penangan_fg(
+                penyusun, bingkai, unsur["berubah"], 1,
+                unsur["teks"])
+        if "segarkanTampilan" in penyusun.metode:
+            _segarkan_fg(penyusun, bingkai)
+        r.lompat(label_akhir)
+        r.tandai(berikutnya)
+    r.tandai(label_akhir)
+    r.kembali()
+    penyusun.metode["onProgressChanged"].kode = dex.Kode(
+        bingkai.jumlah_register, 4, 3, r.selesai())
+    for nama in ("onStartTrackingTouch", "onStopTrackingTouch"):
+        r = Perakit()
+        r.kembali()
+        penyusun.metode[nama].kode = dex.Kode(2, 2, 1, r.selesai())
 
 
 def _naikkan_ketukan_fg(penyusun, bingkai, tujuan):
@@ -13194,6 +19925,15 @@ def _isi_metode_fg(penyusun):
         for unsur in penyusun.program.unsur:
             if not unsur.get("dialog"):
                 continue
+            # v0 dialogKini dimuat ulang dari medan sebelum
+            # dibandingkan: blok sebelumnya memakai ulang
+            # register untuk teks/objek, jadi tanpa muat
+            # ulang v0 campur tipe di titik gabung.
+            r.ambil_medan(
+                0, diri,
+                penyusun.penulis.indeks_medan_dari(
+                    penyusun.nama_kelas, "dialogKini", BILANGAN),
+                "angka")
             berikutnya = r.label_baru()
             r.const_bilangan(1, unsur["nomor_ketuk"])
             r.lompat_jika(0x33, 0, 1, berikutnya)
@@ -13216,6 +19956,8 @@ def _isi_metode_fg(penyusun):
         r.kembali()
         penyusun.metode_dialog.kode = dex.Kode(
             bingkai.jumlah_register, 3, 3, r.selesai())
+        if penyusun.pakai_delegate_dialog:
+            _isi_penanggap_dialog(penyusun)
     if penyusun.ada_suara:
         # bicaraFg(teks, kecepatanPersen): bahasa id-ID,
         # kecepatan persen jadi laju, QUEUE_FLUSH.
@@ -13364,6 +20106,162 @@ def _isi_metode_fg(penyusun):
             bingkai.jumlah_register, 2, 2, r.selesai())
 
 
+def _gambar_geser(penyusun, bingkai, unsur):
+    """SeekBar: label keterangan tepat sekali, nilai keadaan
+    terbaca, nilai awal dari global terikat."""
+    r = bingkai.perakit
+    diri = bingkai.register_diri
+    # Label geser terlihat mata di atas SeekBar, tetapi
+    # importantForAccessibility NO (2) supaya TalkBack
+    # hanya membaca contentDescription SeekBar sekali.
+    r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(TULISAN))
+    r.panggil(0x70, bingkai.indeks_metode(
+        TULISAN, "<init>", (KOSONG, [KONTEKS])), [1, diri])
+    r.const_teks(2, penyusun.penulis.indeks_string_dari(
+        unsur["teks"]))
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TULISAN, "setText", (KOSONG, [RANGKAIAN])), [1, 2])
+    r.const_bilangan(2, 2)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setImportantForAccessibility",
+        (KOSONG, [BILANGAN])), [1, 2])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])), [0, 1])
+    r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(GESER))
+    r.panggil(0x70, bingkai.indeks_metode(
+        GESER, "<init>", (KOSONG, [KONTEKS])), [1, diri])
+    r.simpan_medan(
+        1, diri,
+        penyusun.penulis.indeks_medan_dari(
+            penyusun.nama_kelas, unsur["medan"], GESER), "teks")
+    r.const_teks(2, penyusun.penulis.indeks_string_dari(
+        unsur["teks"]))
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setContentDescription",
+        (KOSONG, [RANGKAIAN])), [1, 2])
+    r.const_bilangan(2, unsur["maksimal"] - unsur["minimal"])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GESER, "setMax", (KOSONG, [BILANGAN])), [1, 2])
+    r.const_bilangan(2, unsur["nomor_geser"])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setId", (KOSONG, [BILANGAN])), [1, 2])
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GESER, "setOnSeekBarChangeListener",
+        (KOSONG, [PENDENGAR_GESER])), [1, diri])
+    _segarkan_geser(penyusun, bingkai, unsur, 1)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])), [0, 1])
+    _pasang_animasi(penyusun, bingkai, unsur, 1)
+
+
+def _nilai_geser_ke_register(penyusun, bingkai, unsur, tujuan):
+    """Nilai global geser terpotong minimal..maksimal ke tujuan.
+    Register gores sementara(0)."""
+    r = bingkai.perakit
+    diri = bingkai.register_diri
+    jenis = penyusun.nilai[unsur["nama"]]["jenis"]
+    r.ambil_medan(tujuan, diri,
+                  bingkai.indeks_medan(unsur["nama"], jenis),
+                  jenis)
+    if jenis == "desimal":
+        r.mentah(struct.pack(
+            "<BB", 0x87, (tujuan << 4) | tujuan))
+    gores = bingkai.sementara(0)
+    r.const_bilangan(gores, unsur["minimal"])
+    label = r.label_baru()
+    r.lompat_jika(0x35, tujuan, gores, label)
+    r.const_bilangan(tujuan, unsur["minimal"])
+    r.tandai(label)
+    r.const_bilangan(gores, unsur["maksimal"])
+    label = r.label_baru()
+    r.lompat_jika(0x37, tujuan, gores, label)
+    r.const_bilangan(tujuan, unsur["maksimal"])
+    r.tandai(label)
+
+
+def _segarkan_geser(penyusun, bingkai, unsur, register_unsur):
+    """Samakan progress dan stateDescription dengan global.
+    Register gores sementara(0) dan sementara(1)."""
+    r = bingkai.perakit
+    nilai = bingkai.sementara(1)
+    _nilai_geser_ke_register(penyusun, bingkai, unsur, nilai)
+    gores = bingkai.sementara(0)
+    r.const_bilangan(gores, unsur["minimal"])
+    r.hitung(0x91, gores, nilai, gores)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        GESER, "setProgress", (KOSONG, [BILANGAN])),
+        [register_unsur, gores])
+    r.panggil(0x71, bingkai.indeks_metode(
+        BILANGAN_JAVA, "toString", (TEKS_JAVA, [BILANGAN])),
+        [nilai])
+    r.hasil_panggilan(gores, objek=True)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "setStateDescription",
+        (KOSONG, [RANGKAIAN])), [register_unsur, gores])
+
+
+def _isi_geser(penyusun):
+    # onProgressChanged(seekBar, progress, fromUser):
+    # lokal 0 id, 1 nilai; diri sementara+2, masukan sesudahnya
+    bingkai = Bingkai(penyusun, 2, 3)
+    r = bingkai.perakit
+    diri = bingkai.register_diri
+    seek = bingkai.register_masukan[0]
+    progress = bingkai.register_masukan[1]
+    dari_pengguna = bingkai.register_masukan[2]
+    label_akhir = r.label_baru()
+    r.lompat_jika_nol(0x38, dari_pengguna, label_akhir)
+    r.panggil(0x6E, bingkai.indeks_metode(
+        TAMPILAN, "getId", (BILANGAN, [])), [seek])
+    r.hasil_panggilan(0)
+    for unsur in penyusun.program.unsur:
+        if unsur["jenis"] != "geser":
+            continue
+        berikutnya = r.label_baru()
+        r.const_bilangan(bingkai.sementara(0),
+                         unsur["nomor_geser"])
+        r.lompat_jika(0x33, 0, bingkai.sementara(0), berikutnya)
+        r.const_bilangan(1, unsur["minimal"])
+        r.hitung(0x90, 1, progress, 1)
+        jenis = penyusun.nilai[unsur["nama"]]["jenis"]
+        if jenis == "desimal":
+            r.pindah(bingkai.sementara(0), 1)
+            r.mentah(struct.pack(
+                "<BB", 0x82,
+                (bingkai.sementara(0) << 4)
+                | bingkai.sementara(0)))
+            r.simpan_medan(
+                bingkai.sementara(0), diri,
+                bingkai.indeks_medan(unsur["nama"], jenis), jenis)
+        else:
+            r.simpan_medan(
+                1, diri,
+                bingkai.indeks_medan(unsur["nama"], jenis), jenis)
+        r.panggil(0x71, bingkai.indeks_metode(
+            BILANGAN_JAVA, "toString", (TEKS_JAVA, [BILANGAN])),
+            [1])
+        r.hasil_panggilan(bingkai.sementara(0), objek=True)
+        r.panggil(0x6E, bingkai.indeks_metode(
+            TAMPILAN, "setStateDescription",
+            (KOSONG, [RANGKAIAN])), [seek, bingkai.sementara(0)])
+        if unsur.get("berubah"):
+            _panggil_penangan_fg(
+                penyusun, bingkai, unsur["berubah"], 1,
+                unsur["teks"])
+        if "segarkanTampilan" in penyusun.metode:
+            _segarkan_fg(penyusun, bingkai)
+        r.lompat(label_akhir)
+        r.tandai(berikutnya)
+    r.tandai(label_akhir)
+    r.kembali()
+    penyusun.metode["onProgressChanged"].kode = dex.Kode(
+        bingkai.jumlah_register, 4, 3, r.selesai())
+    for nama in ("onStartTrackingTouch", "onStopTrackingTouch"):
+        r = Perakit()
+        r.kembali()
+        penyusun.metode[nama].kode = dex.Kode(2, 2, 1, r.selesai())
+
+
 def _isi_segarkan(penyusun):
     # Lokal: 0 tampilan, 1 teks, 2 layar kini.
     bingkai = Bingkai(penyusun, 3, 0)
@@ -13371,7 +20269,7 @@ def _isi_segarkan(penyusun):
     diri = bingkai.register_diri
     kelas_medan = {"isian": ISIAN, "centang": CENTANG,
                    "pilih": GRUP_PILIHAN, "isianfg": ISIAN,
-                   "pilihfg": GRUP_PILIHAN}
+                   "pilihfg": GRUP_PILIHAN, "geser": GESER}
     if penyusun.ada_daftar_menu:
         # Baris daftar menu lahir dari isi daftar, jadi layar
         # kini digambar ulang; keadaan unsur lain awet di medan.
@@ -13406,6 +20304,8 @@ def _isi_segarkan(penyusun):
                 (KOSONG, [BENAR_SALAH])), [0, 1])
         elif jenis_unsur == "pilih":
             _centang_pilihan(penyusun, bingkai, unsur, 0)
+        elif jenis_unsur == "geser":
+            _segarkan_geser(penyusun, bingkai, unsur, 0)
         elif jenis_unsur == "pilihfg":
             pass  # keadaan pilihan sudah di medan + grup
         elif jenis_unsur == "isianfg":
@@ -13528,7 +20428,7 @@ def _isi_fungsi(penyusun, nama):
     perintah = bingkai.perakit.selesai()
     penyusun.metode[nama].kode = dex.Kode(
         bingkai.jumlah_register, 1 + len(masukan),
-        max(2, 1 + len(masukan)), perintah,
+        bingkai.perakit.outs_maks, perintah,
         coba=bingkai.perakit.coba_terurai)
 
 
@@ -13985,11 +20885,11 @@ def _isi_byte(penyusun):
     def bingkai_baru(lokal, masukan, hasil):
         return Bingkai(penyusun, lokal, masukan, jenis_hasil=hasil)
 
-    def selesai(bingkai, nama, masukan):
+    def selesai(bingkai, nama, masukan, outs=0):
         perintah = bingkai.perakit.selesai()
         penyusun.metode[nama].kode = dex.Kode(
             bingkai.jumlah_register, 1 + masukan,
-            max(2, 1 + masukan), perintah,
+            max(2, 1 + masukan, outs), perintah,
             coba=bingkai.perakit.coba_terurai)
 
     def panggil(bingkai, kelas, nama, proto, register,
@@ -14114,6 +21014,8 @@ def _isi_byte(penyusun):
     r.tandai(tolak)
     lempar(b, "Jumlah byte tidak sah; pakai 0 sampai "
               "67108864.")
+    r.const_bilangan(1, 0)
+    r.buat_larik(0, 1, p.indeks_tipe_dari(LARIK_BYTE))
     r.kembali(0, objek=True)
     selesai(b, "buatByte$byte", 1)
 
@@ -14133,6 +21035,7 @@ def _isi_byte(penyusun):
     r.kembali(1)
     r.tandai(tolak)
     lempar(b, "Nomor byte di luar isi.")
+    r.const_bilangan(1, 0)
     r.kembali(1)
     selesai(b, "ambilByte$byte", 2)
 
@@ -14187,6 +21090,8 @@ def _isi_byte(penyusun):
     r.kembali(0, objek=True)
     r.tandai(tolak)
     lempar(b, "Byte terlalu besar untuk digabung.")
+    r.const_bilangan(1, 0)
+    r.buat_larik(0, 1, p.indeks_tipe_dari(LARIK_BYTE))
     r.kembali(0, objek=True)
     selesai(b, "gabungByte$byte", 2)
 
@@ -14209,6 +21114,8 @@ def _isi_byte(penyusun):
     r.kembali(1, objek=True)
     r.tandai(tolak)
     lempar(b, "Potongan byte di luar isi.")
+    r.const_bilangan(0, 0)
+    r.buat_larik(1, 0, p.indeks_tipe_dari(LARIK_BYTE))
     r.kembali(1, objek=True)
     selesai(b, "potongByte$byte", 3)
 
@@ -14228,6 +21135,8 @@ def _isi_byte(penyusun):
     r.tandai(label_penangkap)
     r.pindah_pengecualian(1)
     lempar(b, "Teks gagal diubah menjadi byte.")
+    r.const_bilangan(1, 0)
+    r.buat_larik(0, 1, p.indeks_tipe_dari(LARIK_BYTE))
     r.tandai(label_selesai)
     r.kembali(0, objek=True)
     selesai(b, "teksByte$byte", 1)
@@ -14250,6 +21159,7 @@ def _isi_byte(penyusun):
     r.tandai(label_penangkap)
     r.pindah_pengecualian(1)
     lempar(b, "Byte gagal diubah menjadi teks.")
+    r.const_teks(0, p.indeks_string_dari(""))
     r.tandai(label_selesai)
     r.kembali(0, objek=True)
     selesai(b, "byteTeks$byte", 1)
@@ -14274,6 +21184,8 @@ def _isi_byte(penyusun):
     r.tandai(label_penangkap)
     r.pindah_pengecualian(3)
     lempar(b, "Sidik byte gagal dibuat.", reg=3)
+    r.const_teks(0, p.indeks_string_dari(""))
+    r.kembali(0, objek=True)
     r.tandai(label_lanjut)
     r.buat_objek(0, p.indeks_tipe_dari(PEMBANGUN_TEKS))
     panggil(b, PEMBANGUN_TEKS, "<init>", (KOSONG, []), [0],
@@ -14418,9 +21330,15 @@ def _isi_byte(penyusun):
     r.tandai(label_penangkap)
     r.pindah_pengecualian(4)
     lempar_dengan_nama(b, "Berkas gagal dibaca: ", nama, 2, 3)
+    r.const_bilangan(4, 0)
+    r.buat_larik(0, 4, p.indeks_tipe_dari(LARIK_BYTE))
+    r.kembali(0, objek=True)
     r.tandai(label_besar)
     panggil(b, ALIRAN_MASUK, "close", (KOSONG, []), [1])
     lempar_dengan_nama(b, "Berkas terlalu besar: ", nama, 2, 3)
+    r.const_bilangan(4, 0)
+    r.buat_larik(0, 4, p.indeks_tipe_dari(LARIK_BYTE))
+    r.kembali(0, objek=True)
     r.tandai(label_tutup)
     panggil(b, ALIRAN_MASUK, "close", (KOSONG, []), [1])
     panggil(b, PENAMPUNG_BYTE, "toByteArray", (LARIK_BYTE, []),
@@ -14525,6 +21443,215 @@ def _isi_byte(penyusun):
         r.tandai(label_selesai)
         r.kembali(0)
         selesai(b, "periksaTandaKatalog$byte", 3)
+
+    if penyusun.ada_simpan_data:
+        # daftarBerkas$byte() -> daftar teks nama berkas
+        # internal terurut, tanpa path, tanpa berkas
+        # sementara atomik, hanya berkas sungguhan.
+        b = bingkai_baru(6, 0, "daftarteks")
+        r = b.perakit
+        s0 = b.sementara(0)
+        s1 = b.sementara(1)
+        s2 = b.sementara(2)
+        label_akhir_coba = r.label_baru()
+        label_penangkap = r.label_baru()
+        label_selesai = r.label_baru()
+        label_kembali = r.label_baru()
+        label_gelung = r.label_baru()
+        label_lanjut = r.label_baru()
+        awal_coba = r.letak
+        r.buat_objek(0, p.indeks_tipe_dari(DAFTAR_JAVA))
+        panggil(b, DAFTAR_JAVA, "<init>", (KOSONG, []), [0],
+                opcode=0x70)
+        panggil(b, KONTEKS, "getFilesDir", (BERKAS, []),
+                [b.register_diri], hasil=1, objek=True)
+        panggil(b, BERKAS, "list", ("[Ljava/lang/String;", []),
+                [1], hasil=2, objek=True)
+        r.lompat_jika_nol(0x38, 2, label_selesai)
+        panggil(b, LARIK_UTIL, "sort",
+                (KOSONG, ["[Ljava/lang/Object;"]), [2],
+                opcode=0x71)
+        r.const_bilangan(3, 0)
+        r.panjang_larik(4, 2)
+        r.tandai(label_gelung)
+        r.lompat_jika(0x35, 3, 4, label_selesai)
+        r.ambil_larik_objek(5, 2, 3)
+        r.const_teks(s0, p.indeks_string_dari(".sementara"))
+        panggil(b, TEKS_JAVA, "endsWith",
+                (BENAR_SALAH, [TEKS_JAVA]), [5, s0], hasil=s0)
+        r.lompat_jika_nol(0x39, s0, label_lanjut)
+        r.buat_objek(s1, p.indeks_tipe_dari(BERKAS))
+        panggil(b, BERKAS, "<init>",
+                (KOSONG, [BERKAS, TEKS_JAVA]), [s1, 1, 5],
+                opcode=0x70)
+        panggil(b, BERKAS, "isFile", (BENAR_SALAH, []), [s1],
+                hasil=s0)
+        r.lompat_jika_nol(0x38, s0, label_lanjut)
+        panggil(b, DAFTAR_JAVA, "add", (BENAR_SALAH, [OBJEK]),
+                [0, 5], hasil=s0)
+        r.tandai(label_lanjut)
+        r.const_bilangan(s0, 1)
+        r.hitung(0x90, 3, 3, s0)
+        r.lompat(label_gelung)
+        r.tandai(label_selesai)
+        r.tandai(label_akhir_coba)
+        r.coba.append((awal_coba, label_akhir_coba,
+                       label_penangkap))
+        r.lompat(label_kembali)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(s2)
+        r.buat_objek(0, p.indeks_tipe_dari(DAFTAR_JAVA))
+        panggil(b, DAFTAR_JAVA, "<init>", (KOSONG, []), [0],
+                opcode=0x70)
+        r.tandai(label_kembali)
+        r.kembali(0, objek=True)
+        selesai(b, "daftarBerkas$byte", 0, outs=3)
+
+        # simpanAngka$byte(nama, nilai): periksa nama, angka
+        # jadi teks, simpan atomik; gagal kembali salah.
+        b = bingkai_baru(3, 2, "benarsalah")
+        r = b.perakit
+        nama, nilai = b.register_masukan
+        label_akhir_coba = r.label_baru()
+        label_penangkap = r.label_baru()
+        label_selesai = r.label_baru()
+        awal_coba = r.letak
+        panggil(b, nama_kelas, "periksaNamaBerkas$byte",
+                (KOSONG, [TEKS_JAVA]), [b.register_diri, nama])
+        panggil(b, BILANGAN_JAVA, "toString",
+                (TEKS_JAVA, [BILANGAN]), [nilai], hasil=0,
+                objek=True, opcode=0x71)
+        panggil(b, nama_kelas, "simpanTeksAtomik$byte",
+                (BENAR_SALAH, [TEKS_JAVA, TEKS_JAVA]),
+                [b.register_diri, nama, 0], hasil=1)
+        r.tandai(label_akhir_coba)
+        r.coba.append((awal_coba, label_akhir_coba,
+                       label_penangkap))
+        r.lompat(label_selesai)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(2)
+        r.const_bilangan(1, 0)
+        r.tandai(label_selesai)
+        r.kembali(1)
+        selesai(b, "simpanAngka$byte", 2)
+
+        # bacaAngka$byte(nama, bawaan): angka bertanda; belum
+        # ada, rusak, atau nama tidak sah kembali bawaan.
+        b = bingkai_baru(3, 2, "angka")
+        r = b.perakit
+        nama, bawaan = b.register_masukan
+        label_akhir_coba = r.label_baru()
+        label_penangkap = r.label_baru()
+        label_selesai = r.label_baru()
+        label_bawaan = r.label_baru()
+        awal_coba = r.letak
+        panggil(b, nama_kelas, "periksaNamaBerkas$byte",
+                (KOSONG, [TEKS_JAVA]), [b.register_diri, nama])
+        panggil(b, nama_kelas, "adaBerkas$byte",
+                (BENAR_SALAH, [TEKS_JAVA]),
+                [b.register_diri, nama], hasil=0)
+        r.lompat_jika_nol(0x38, 0, label_bawaan)
+        panggil(b, nama_kelas, "bacaTeks$byte",
+                (TEKS_JAVA, [TEKS_JAVA]),
+                [b.register_diri, nama], hasil=1, objek=True)
+        panggil(b, TEKS_JAVA, "trim", (TEKS_JAVA, []), [1],
+                hasil=1, objek=True)
+        panggil(b, BILANGAN_JAVA, "parseInt",
+                (BILANGAN, [TEKS_JAVA]), [1], hasil=0,
+                opcode=0x71)
+        r.lompat(label_selesai)
+        r.tandai(label_bawaan)
+        r.pindah(0, bawaan)
+        r.tandai(label_akhir_coba)
+        r.coba.append((awal_coba, label_akhir_coba,
+                       label_penangkap))
+        r.lompat(label_selesai)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(2)
+        r.pindah(0, bawaan)
+        r.tandai(label_selesai)
+        r.kembali(0)
+        selesai(b, "bacaAngka$byte", 2)
+
+        # simpanBenar$byte(nama, nilai): isi teks benar/salah.
+        b = bingkai_baru(3, 2, "benarsalah")
+        r = b.perakit
+        nama, nilai = b.register_masukan
+        label_akhir_coba = r.label_baru()
+        label_penangkap = r.label_baru()
+        label_selesai = r.label_baru()
+        label_salah = r.label_baru()
+        label_simpan = r.label_baru()
+        awal_coba = r.letak
+        panggil(b, nama_kelas, "periksaNamaBerkas$byte",
+                (KOSONG, [TEKS_JAVA]), [b.register_diri, nama])
+        r.lompat_jika_nol(0x38, nilai, label_salah)
+        r.const_teks(0, p.indeks_string_dari("benar"))
+        r.lompat(label_simpan)
+        r.tandai(label_salah)
+        r.const_teks(0, p.indeks_string_dari("salah"))
+        r.tandai(label_simpan)
+        panggil(b, nama_kelas, "simpanTeksAtomik$byte",
+                (BENAR_SALAH, [TEKS_JAVA, TEKS_JAVA]),
+                [b.register_diri, nama, 0], hasil=1)
+        r.tandai(label_akhir_coba)
+        r.coba.append((awal_coba, label_akhir_coba,
+                       label_penangkap))
+        r.lompat(label_selesai)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(2)
+        r.const_bilangan(1, 0)
+        r.tandai(label_selesai)
+        r.kembali(1)
+        selesai(b, "simpanBenar$byte", 2)
+
+        # bacaBenar$byte(nama, bawaan): isi selain benar atau
+        # salah, belum ada, nama tidak sah kembali bawaan.
+        b = bingkai_baru(4, 2, "benarsalah")
+        r = b.perakit
+        nama, bawaan = b.register_masukan
+        label_akhir_coba = r.label_baru()
+        label_penangkap = r.label_baru()
+        label_selesai = r.label_baru()
+        label_bawaan = r.label_baru()
+        label_cek_salah = r.label_baru()
+        awal_coba = r.letak
+        panggil(b, nama_kelas, "periksaNamaBerkas$byte",
+                (KOSONG, [TEKS_JAVA]), [b.register_diri, nama])
+        panggil(b, nama_kelas, "adaBerkas$byte",
+                (BENAR_SALAH, [TEKS_JAVA]),
+                [b.register_diri, nama], hasil=0)
+        r.lompat_jika_nol(0x38, 0, label_bawaan)
+        panggil(b, nama_kelas, "bacaTeks$byte",
+                (TEKS_JAVA, [TEKS_JAVA]),
+                [b.register_diri, nama], hasil=1, objek=True)
+        panggil(b, TEKS_JAVA, "trim", (TEKS_JAVA, []), [1],
+                hasil=1, objek=True)
+        r.const_teks(2, p.indeks_string_dari("benar"))
+        panggil(b, TEKS_JAVA, "equals", (BENAR_SALAH, [OBJEK]),
+                [1, 2], hasil=0)
+        r.lompat_jika_nol(0x38, 0, label_cek_salah)
+        r.const_bilangan(0, 1)
+        r.lompat(label_selesai)
+        r.tandai(label_cek_salah)
+        r.const_teks(2, p.indeks_string_dari("salah"))
+        panggil(b, TEKS_JAVA, "equals", (BENAR_SALAH, [OBJEK]),
+                [1, 2], hasil=0)
+        r.lompat_jika_nol(0x38, 0, label_bawaan)
+        r.const_bilangan(0, 0)
+        r.lompat(label_selesai)
+        r.tandai(label_bawaan)
+        r.pindah(0, bawaan)
+        r.tandai(label_akhir_coba)
+        r.coba.append((awal_coba, label_akhir_coba,
+                       label_penangkap))
+        r.lompat(label_selesai)
+        r.tandai(label_penangkap)
+        r.pindah_pengecualian(3)
+        r.pindah(0, bawaan)
+        r.tandai(label_selesai)
+        r.kembali(0)
+        selesai(b, "bacaBenar$byte", 2)
 
 
 def buat_dex_program(program, paket_kelas="id/pla/hasil",
@@ -15084,9 +22211,12 @@ def susun_jadi_apk(kode, sertifikat_der, kunci_umum_spki,
         program, paket.replace(".", "/"),
         layanan_server=layanan_server)
     izin_jaringan = _program_memakai(program, "ambilTeks") or \
-        _program_memakai(program, "ambilTeksAman")
+        _program_memakai(program, "ambilTeksAman") or \
+        _program_memakai(program, "kirimTeksAman") or \
+        _program_memakai(program, "ambilByteAman")
     ada_kepala_baru = (
-        program.paket_aplikasi is not None
+        11 in program.frasa_runtime
+        or program.paket_aplikasi is not None
         or program.kode_versi_aplikasi is not None
         or program.sdk_minimal_aplikasi is not None
         or any(not izin.get("otomatis")
@@ -15119,6 +22249,8 @@ def susun_jadi_apk(kode, sertifikat_der, kunci_umum_spki,
         if all(nama_izin != nama for nama, _maks in daftar_izin):
             daftar_izin.append((nama_izin, maks_izin))
 
+    if 11 in program.frasa_runtime:
+        tambah_izin("android.permission.MODIFY_AUDIO_SETTINGS")
     if izin_jaringan or \
             program.izin_internet_alasan is not None:
         tambah_izin("android.permission.INTERNET")
