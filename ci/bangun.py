@@ -337,7 +337,7 @@ def tahap2(dex_penyusun, kode, kepala,
 
     class MesinCi(MesinCepat):
         PENAMPIL = (
-            "setAccessibilityHeading", "setPaneTitle",
+            "setAccessibilityHeading",
             "setAccessibilityLiveRegion", "setFocusable",
             "setBackgroundColor", "setMinimumHeight",
             "setImportantForAccessibility",

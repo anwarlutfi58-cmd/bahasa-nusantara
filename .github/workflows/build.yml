@@ -93,8 +93,10 @@ jobs:
         run: |
           # Rumus digeser 2026-12-23: v0.8.10 kode 10044
           # sudah disiapkan lokal untuk penerapan Rabu,
-          # jadi run 32 berikutnya wajib menerbitkan
-          # v0.8.11 kode 10045 dengan tambalan layar,
+          # jadi run 32 menerbitkan v0.8.11 kode 10045
+          # yang crash setPaneTitle saat dibuka di
+          # emulator, run 33 berikutnya wajib menerbitkan
+          # v0.8.12 kode 10046 dengan emisi itu dihapus,
           # bukan menerbitkan ulang versi dan kode sama
           # dengan isi berbeda. Jangan kembalikan.
           test "$GITHUB_RUN_NUMBER" -gt 30 || {

@@ -1,9 +1,14 @@
 # Nusantara
 
-Versi uji 0.8.11 (23 Desember 2026, penerapan Rabu):
+Versi uji 0.8.12 (23 Desember 2026, penerapan Rabu):
+perbaikan crash saat dibuka yang terbukti di emulator
+Android resmi: emisi View.setPaneTitle dihapus karena
+metode itu tidak ada di Android (NoSuchMethodError di
+onCreate v0.8.11), judul heading tetap tepat sekali.
+Isi lain sama dengan 0.8.11 di bawah.
 layar panjang kini bisa digulir sampai unsur terakhir
 karena susunan tegak setiap layar dibungkus ScrollView
-satu anak dengan paneTitle judul di wadah terluar dan
+satu anak dengan judul heading tepat sekali dan
 urutan fokus tidak berubah. Label tidak dobel: label
 klik butir aksi daftar menjadi Pilih judul sedangkan
 butir buka layar tetap Buka judul, label geser terlihat
@@ -13,10 +18,10 @@ Editor tidak lagi terdengar dua kali. Gerbang soft-fail
 verifikator ART dan dexdump resmi tetap wajib lulus di
 CI, tahap1, DEX tersimpan, tahap2, dan periksa APK.
 Penyusun pohon ini sama persis dengan penyusun PLA
-Equalizer v1.0.9. Rumus versi CI digeser 0.8.(run-21)
-berkode 10013+run supaya run berikutnya menerbitkan
-0.8.11 kode 10045, di atas 0.8.10 kode 10044 yang
-disiapkan lokal untuk penerapan Rabu. Kunci uji tetap
+Equalizer v1.0.10. Rumus versi CI digeser 0.8.(run-21)
+berkode 10013+run supaya run 33 berikutnya menerbitkan
+0.8.12 kode 10046, di atas 0.8.11 kode 10045 yang
+crash saat dibuka dan tidak dikirim ke Bos. Kunci uji tetap
 RSA 2048 bit di luar repo untuk APK yang dikirim ke
 Bos, bukan kunci bersama PLA, tidak masuk PLA Store.
 Belum terbukti terpasang, terbuka, dan terbaca rapi

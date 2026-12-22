@@ -11,7 +11,7 @@ catatan Salinan fokus100 jalur F dari badan gabungan3:
 catatan kata layar bagian garis info keadaan centang
 catatan pilih satu pilihan kemajuan memuat banner kosong
 catatan ikon bilah atas tombol utama kedua keterangan
-catatan butir, judul heading dan paneTitle, menggantikan
+catatan butir, judul heading tepat sekali, menggantikan
 catatan PlaDesign.kt. Badan bersama tidak diubah.
 catatan Penyusun umum jilid lima di Bahasa Nusantara, tahap 38.
 catatan Kepala identitas: paket, kode versi, sdk
@@ -20111,7 +20111,6 @@ fungsi ly2DaftarkanRujukan
     dxTambahMetodeRef "Landroid/view/View;" "<init>" "V" "Landroid/content/Context;"
     dxTambahMetodeRef "Landroid/view/View;" "setContentDescription" "V" "Ljava/lang/CharSequence;"
     dxTambahMetodeRef "Landroid/view/View;" "setStateDescription" "V" "Ljava/lang/CharSequence;"
-    dxTambahMetodeRef "Landroid/view/View;" "setPaneTitle" "V" "Ljava/lang/CharSequence;"
     dxTambahMetodeRef "Landroid/view/View;" "setAccessibilityHeading" "V" "Z"
     dxTambahMetodeRef "Landroid/view/View;" "setAccessibilityLiveRegion" "V" "I"
     dxTambahMetodeRef "Landroid/view/View;" "setBackgroundColor" "V" "I"
@@ -21510,14 +21509,12 @@ catatan v10 diri v11 Bundle.
     ijEmitPastikanStatusLy2 layarIdx
 catatan Susunan tegak v0 dibungkus ScrollView v1 satu anak
 catatan supaya layar panjang bisa digulir sampai unsur
-catatan terakhir; paneTitle judul di wadah terluar yang
-catatan terbaca TalkBack, urutan fokus tidak berubah.
+catatan terakhir; judul heading tepat sekali tanpa
+catatan paneTitle karena View.setPaneTitle tidak ada
+catatan di Android dan crash saat dibuka.
     ly2Baru 1 "Landroid/widget/ScrollView;"
     svAtur2 1 10
     ly2PanggilKonstruktor "Landroid/widget/ScrollView;" "Landroid/content/Context;"
-    jika dxTeksSama (ambil ly2Judul layarIdx) "" sama dengan 0
-        ly2PanggilTeks 1 "Landroid/view/View;" "setPaneTitle" (ambil ly2Judul layarIdx)
-    selesai jika
     svAtur2 1 0
     ly2PanggilVirtual "Landroid/view/ViewGroup;" "addView" "V" "Landroid/view/View;"
     svAtur2 10 1

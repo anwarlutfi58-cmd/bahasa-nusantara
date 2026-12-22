@@ -4427,7 +4427,6 @@ class Penyusun:
                  (KOSONG, [RANGKAIAN])),
                 (TAMPILAN, "setAccessibilityHeading",
                  (KOSONG, [BENAR_SALAH])),
-                (TAMPILAN, "setPaneTitle", (KOSONG, [RANGKAIAN])),
                 (TAMPILAN, "setAccessibilityLiveRegion",
                  (KOSONG, [BILANGAN])),
                 (TAMPILAN, "setFocusable", (KOSONG, [BENAR_SALAH])),
@@ -11587,7 +11586,7 @@ def _gambar_unsur(penyusun, bingkai, daftar_unsur,
         [0, 2])
     if penyusun.ada_fg and judul_layar:
         # PlaScreen jalur F: judul tampil sebagai heading
-        # tepat sekali; paneTitle judul dipasang di wadah
+        # tepat sekali; judul heading tepat sekali di wadah
         # gulir terluar pada akhir gambar layar.
         r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(TULISAN))
         r.panggil(0x70, bingkai.indeks_metode(
@@ -12217,15 +12216,13 @@ def _gambar_unsur(penyusun, bingkai, daftar_unsur,
             (KOSONG, [BILANGAN])), [1, 2])
     # Susunan tegak dibungkus ScrollView satu anak supaya
     # layar panjang bisa digulir sampai unsur terakhir;
-    # paneTitle judul di wadah terluar yang terbaca
-    # TalkBack, urutan fokus unsur tidak berubah.
+    # Judul heading tepat sekali tanpa paneTitle:
+    # View.setPaneTitle tidak ada di Android (crash
+    # NoSuchMethodError saat dibuka, terbukti emulator
+    # 23 Des), jadi emisi itu dihapus.
     r.buat_objek(1, penyusun.penulis.indeks_tipe_dari(GULIR))
     r.panggil(0x70, bingkai.indeks_metode(
         GULIR, "<init>", (KOSONG, [KONTEKS])), [1, diri])
-    if penyusun.ada_fg and judul_layar:
-        _teks_fg(penyusun, bingkai, 2, judul_layar)
-        _panggil_fg(bingkai, TAMPILAN, "setPaneTitle",
-                    (KOSONG, [RANGKAIAN]), [1, 2])
     r.panggil(0x6E, bingkai.indeks_metode(
         GRUP_TAMPILAN, "addView", (KOSONG, [TAMPILAN])), [1, 0])
     r.panggil(0x6E, bingkai.indeks_metode(
