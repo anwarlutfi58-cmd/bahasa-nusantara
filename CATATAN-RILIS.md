@@ -1,6 +1,6 @@
 # Nusantara
 
-Versi uji 0.8.13 (23 Desember 2026, perbaikan mendesak
+Versi uji 0.8.14 (23 Desember 2026, perbaikan mendesak
 dari uji Bos di Galaxy A06): v0.8.12 sudah bisa dibuka,
 tetapi menu Program contoh dan Tulis program crash saat
 diketuk. Akarnya emisi ikon tombol dialog/suara memanggil
