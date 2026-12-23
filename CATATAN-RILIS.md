@@ -1,5 +1,22 @@
 # Nusantara
 
+Versi uji 0.8.13 (23 Desember 2026, perbaikan mendesak
+dari uji Bos di Galaxy A06): v0.8.12 sudah bisa dibuka,
+tetapi menu Program contoh dan Tulis program crash saat
+diketuk. Akarnya emisi ikon tombol dialog/suara memanggil
+BitmapDrawable(Context,Bitmap) yang tidak ada di Android;
+diperbaiki menjadi BitmapDrawable(Resources,Bitmap)
+dengan getResources dari activity, di penyusun Nusantara
+dan cermin berpasangan. Sekalian TextView.getText
+diperbaiki dari Editable yang tidak ada menjadi
+CharSequence. Gerbang periksa APK kini menolak tiga
+rujukan yang tidak ada di Android: View.setPaneTitle,
+BitmapDrawable(Context,Bitmap), dan
+TextView.getText()Editable. Penyusun sama persis dengan
+PLA Equalizer v1.0.11. Kunci uji tetap RSA 2048 bit di
+luar repo, bukan kunci bersama PLA, tidak masuk PLA
+Store.
+
 Versi uji 0.8.12 (23 Desember 2026, penerapan Rabu):
 perbaikan crash saat dibuka yang terbukti di emulator
 Android resmi: emisi View.setPaneTitle dihapus karena

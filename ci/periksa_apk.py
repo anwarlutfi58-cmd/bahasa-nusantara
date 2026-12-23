@@ -382,6 +382,33 @@ def periksa_dex_audit(dex):
     for i in range(nm):
         cls, proto, name = struct.unpack_from("<HHI", dex, mo + 8 * i)
         methods.append((types[cls], protos[proto], strings[name]))
+    # Rujukan framework yang terbukti tidak ada di Android
+    # (crash NoSuchMethodError di HP Bos): setPaneTitle
+    # 2026-12-22, BitmapDrawable(Context,Bitmap) dan
+    # TextView.getText()Editable 2026-12-23. Gerbang ini
+    # menolaknya sebelum APK dikirim.
+    terlarang = {
+        ("Landroid/view/View;", "setPaneTitle"),
+        ("Landroid/graphics/drawable/BitmapDrawable;",
+         "<init>"),
+        ("Landroid/widget/TextView;", "getText"),
+    }
+    for cls_m, (ret_m, ps_m), nama_m in methods:
+        if (cls_m, nama_m) not in terlarang:
+            continue
+        if nama_m == "setPaneTitle":
+            wajib(False, "rujukan tidak ada di Android: "
+                  "View.setPaneTitle")
+        if nama_m == "<init>" and ps_m[:1] == [
+                "Landroid/content/Context;"]:
+            wajib(False, "rujukan tidak ada di Android: "
+                  "BitmapDrawable(Context,Bitmap), "
+                  "wajib (Resources,Bitmap)")
+        if nama_m == "getText" and ret_m == \
+                "Landroid/text/Editable;":
+            wajib(False, "rujukan tidak ada di Android: "
+                  "TextView.getText()Editable, "
+                  "wajib CharSequence")
     def uleb(off):
         r = s = 0
         while True:

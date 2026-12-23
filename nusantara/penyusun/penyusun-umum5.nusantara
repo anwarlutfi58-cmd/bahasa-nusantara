@@ -17761,7 +17761,7 @@ catatan Register gores v4 isian v3 teks v0 global.
             svMedan 84 4 regThis ly2Rujukan
             jnLompatJikaNol 56 4 labelAkhir
             svAtur1 4
-            ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Landroid/text/Editable;" ""
+            ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Ljava/lang/CharSequence;" ""
             jnHasil 3 1
             svAtur1 3
             ly2PanggilVirtual "Ljava/lang/Object;" "toString" "Ljava/lang/String;" ""
@@ -17899,7 +17899,7 @@ catatan penangan ya; nilai sandi tidak diumumkan.
     ubah ly2Rujukan sama dengan ly2IndeksMedanCepat (ly2KelasLayar layarIdx) "dialogIsianTeks" "Landroid/widget/EditText;"
     svMedan 84 4 9 ly2Rujukan
     svAtur1 4
-    ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Landroid/text/Editable;" ""
+    ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Ljava/lang/CharSequence;" ""
     jnHasil 3 1
     svAtur1 3
     ly2PanggilVirtual "Ljava/lang/Object;" "toString" "Ljava/lang/String;" ""
@@ -20155,7 +20155,7 @@ fungsi ly2DaftarkanRujukan
     dxTambahMetodeRef "Landroid/speech/tts/TextToSpeech;" "stop" "I" ""
     dxTambahMetodeRef "Landroid/speech/tts/TextToSpeech$OnInitListener;" "onInit" "V" "I"
     dxTambahMetodeRef "Ljava/util/Locale;" "<init>" "V" "Ljava/lang/String; Ljava/lang/String;"
-    dxTambahMetodeRef "Landroid/widget/TextView;" "getText" "Landroid/text/Editable;" ""
+    dxTambahMetodeRef "Landroid/widget/TextView;" "getText" "Ljava/lang/CharSequence;" ""
     dxTambahMetodeRef "Ljava/lang/String;" "equals" "Z" "Ljava/lang/Object;"
     dxTambahMetodeRef "Ljava/lang/Object;" "toString" "Ljava/lang/String;" ""
     dxTambahTipe "Landroid/view/View;"
@@ -20169,7 +20169,7 @@ fungsi ly2DaftarkanRujukan
     dxTambahMetodeRef "Landroid/widget/TextView;" "setGravity" "V" "I"
     dxTambahMetodeRef "Landroid/widget/TextView;" "setCompoundDrawablesWithIntrinsicBounds" "V" "Landroid/graphics/drawable/Drawable; Landroid/graphics/drawable/Drawable; Landroid/graphics/drawable/Drawable; Landroid/graphics/drawable/Drawable;"
     dxTambahMetodeRef "Landroid/widget/TextView;" "setCompoundDrawablePadding" "V" "I"
-    dxTambahMetodeRef "Landroid/graphics/drawable/BitmapDrawable;" "<init>" "V" "Landroid/content/Context; Landroid/graphics/Bitmap;"
+    dxTambahMetodeRef "Landroid/graphics/drawable/BitmapDrawable;" "<init>" "V" "Landroid/content/res/Resources; Landroid/graphics/Bitmap;"
     dxTambahMetodeRef "Landroid/view/View;" "setAccessibilityDelegate" "V" "Landroid/view/View$AccessibilityDelegate;"
     dxTambahMetodeRef "Landroid/view/View$AccessibilityDelegate;" "<init>" "V" ""
     dxTambahMetodeRef "Landroid/view/View$AccessibilityDelegate;" "onInitializeAccessibilityNodeInfo" "V" "Landroid/view/View; Landroid/view/accessibility/AccessibilityNodeInfo;"
@@ -20204,7 +20204,7 @@ fungsi ly2DaftarkanRujukan
     dxTambahTipe "Landroid/widget/SeekBar$OnSeekBarChangeListener;"
     selesai jika
     jika jeAdaRujukanLayar sama dengan 1
-    dxTambahMetodeRef "Landroid/widget/TextView;" "getText" "Landroid/text/Editable;" ""
+    dxTambahMetodeRef "Landroid/widget/TextView;" "getText" "Ljava/lang/CharSequence;" ""
     dxTambahMetodeRef "Ljava/lang/Object;" "toString" "Ljava/lang/String;" ""
     dxTambahMetodeRef "Ljava/lang/String;" "equals" "Z" "Ljava/lang/Object;"
     dxTambahMetodeRef "Landroid/view/View;" "setContentDescription" "V" "Ljava/lang/CharSequence;"
@@ -21075,9 +21075,15 @@ catatan sebagai compound drawable kiri, bukan
 catatan perhentian pembaca layar sendiri, label unsur
 catatan tetap tepat sekali.
     ly2EmitBitmapIkon namaIkon warnaTerang warnaGelap
+    catatan BitmapDrawable wajib Resources, bukan Context:
+    catatan konstruktor Context tidak ada di Android dan
+    catatan crash NoSuchMethodError saat layar berikon dibuka.
+    svAtur1 ly2EmitRegThisKini
+    ly2PanggilVirtual "Landroid/content/Context;" "getResources" "Landroid/content/res/Resources;" ""
+    jnHasil 9 1
     ly2Baru 3 "Landroid/graphics/drawable/BitmapDrawable;"
-    svAtur3 3 ly2EmitRegThisKini 11
-    ly2PanggilKonstruktor "Landroid/graphics/drawable/BitmapDrawable;" "Landroid/content/Context; Landroid/graphics/Bitmap;"
+    svAtur3 3 9 11
+    ly2PanggilKonstruktor "Landroid/graphics/drawable/BitmapDrawable;" "Landroid/content/res/Resources; Landroid/graphics/Bitmap;"
     jnConstAngka 4 0
     ubah svBanyakReg sama dengan 5
     ubah svReg0 sama dengan regView
@@ -21408,7 +21414,7 @@ catatan sementara penjaga segarIsian. Medan per unsur.
             svMedan 84 4 regThis ly2Rujukan
             jnLompatJikaNol 56 4 labelIsianKosong
             svAtur1 4
-            ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Landroid/text/Editable;" ""
+            ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Ljava/lang/CharSequence;" ""
             jnHasil 5 1
             svAtur1 5
             ly2PanggilVirtual "Ljava/lang/Object;" "toString" "Ljava/lang/String;" ""
@@ -22062,7 +22068,7 @@ catatan penangannya dipanggil, lalu kembali.
             svMedan 84 4 8 ly2Rujukan
             jnLompatJikaNol 56 4 labelLanjut
             svAtur1 4
-            ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Landroid/text/Editable;" ""
+            ly2PanggilVirtual "Landroid/widget/TextView;" "getText" "Ljava/lang/CharSequence;" ""
             jnHasil 4 1
             jnLompatJika 51 4 9 labelLanjut
             jika dxTeksSama (ambil ly2UNilai i) "" sama dengan 0

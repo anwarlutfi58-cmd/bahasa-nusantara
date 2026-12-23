@@ -4378,7 +4378,7 @@ class Penyusun:
             luar += [
                 (ISIAN, "<init>", (KOSONG, [KONTEKS])),
                 (TULISAN, "getText",
-                 ("Landroid/text/Editable;", [])),
+                 ("Ljava/lang/CharSequence;", [])),
                 (TEKS_JAVA, "valueOf", (TEKS_JAVA, [OBJEK])),
                 (TAMPILAN, "setContentDescription",
                  (KOSONG, [RANGKAIAN])),
@@ -4405,7 +4405,7 @@ class Penyusun:
                 (TAMPILAN, "setId", (KOSONG, [BILANGAN])),
                 (TAMPILAN, "getId", (BILANGAN, [])),
                 (TULISAN, "getText",
-                 ("Landroid/text/Editable;", [])),
+                 ("Ljava/lang/CharSequence;", [])),
                 (TEKS_JAVA, "valueOf", (TEKS_JAVA, [OBJEK])),
             ]
         if any(u["jenis"] == "centang" for u in self.program.unsur):
@@ -4483,7 +4483,7 @@ class Penyusun:
                 luar += [
                     (ISIAN, "<init>", (KOSONG, [KONTEKS])),
                     (TULISAN, "getText",
-                     ("Landroid/text/Editable;", [])),
+                     ("Ljava/lang/CharSequence;", [])),
                     (TEKS_JAVA, "valueOf", (TEKS_JAVA, [OBJEK])),
                     (TEKS_JAVA, "equals", (BENAR_SALAH, [OBJEK])),
                     (TULISAN, "setHint", (KOSONG, [RANGKAIAN])),
@@ -12548,7 +12548,7 @@ def _isi_on_click(penyusun):
                 penyusun.penulis.indeks_medan_dari(
                     penyusun.nama_kelas, medan, ISIAN), "teks")
             r.panggil(0x6E, bingkai.indeks_metode(
-                TULISAN, "getText", ("Landroid/text/Editable;", [])),
+                TULISAN, "getText", ("Ljava/lang/CharSequence;", [])),
                 [1])
             r.hasil_panggilan(1, objek=True)
             r.panggil(0x71, bingkai.indeks_metode(
@@ -12631,7 +12631,7 @@ def _isi_on_click(penyusun):
             r.tandai(lanjut_daftar)
         # Judul baris yang diketuk dikirim ke penangan.
         r.panggil(0x6E, bingkai.indeks_metode(
-            TULISAN, "getText", ("Landroid/text/Editable;", [])),
+            TULISAN, "getText", ("Ljava/lang/CharSequence;", [])),
             [tampilan])
         r.hasil_panggilan(1, objek=True)
         r.panggil(0x71, bingkai.indeks_metode(
@@ -20076,7 +20076,7 @@ def _isi_metode_fg(penyusun):
             r.lompat_jika_nol(0x38, 0, berikutnya)
             r.panggil(0x6E, bingkai.indeks_metode(
                 TULISAN, "getText",
-                ("Landroid/text/Editable;", [])), [0])
+                ("Ljava/lang/CharSequence;", [])), [0])
             r.hasil_panggilan(0, objek=True)
             r.panggil(0x71, bingkai.indeks_metode(
                 TEKS_JAVA, "valueOf", (TEKS_JAVA, [OBJEK])), [0])
@@ -20312,7 +20312,7 @@ def _isi_segarkan(penyusun):
                 nama, "teks"), "teks")
             r.panggil(0x6E, bingkai.indeks_metode(
                 TULISAN, "getText",
-                ("Landroid/text/Editable;", [])), [0])
+                ("Ljava/lang/CharSequence;", [])), [0])
             r.hasil_panggilan(bingkai.sementara(0), objek=True)
             r.panggil(0x71, bingkai.indeks_metode(
                 TEKS_JAVA, "valueOf", (TEKS_JAVA, [OBJEK])),
