@@ -2420,21 +2420,28 @@ def _urai_unsur_dasar(nomor, bersih):
             suara_kecepatan=cocok.group(6))
     cocok = re.match(
         r'tombol\s+(?:(utama|kedua)\s+)?"([^"]*)"'
-        r'(?:\s+ikon\s+([A-Za-z][\w-]*))?\s+'
+        r'(?:\s+ikon\s+([A-Za-z][\w-]*))?'
+        r'(?:\s+nilai\s+([A-Za-z_]\w*))?\s+'
         r'(?:ketika ditekan\s+([A-Za-z_]\w*)|tutup layar)$',
         bersih)
-    if cocok and (cocok.group(1) or cocok.group(3)):
+    if cocok and (cocok.group(1) or cocok.group(3)
+                  or cocok.group(4)):
         _periksa_label_klik(nomor, bersih, cocok.group(2))
         if cocok.group(3) and cocok.group(3) not in GAMBAR_SAH:
             _tolak(nomor, bersih,
                    " Ikon tombol %r tidak dikenal; ikon yang "
                    "ada: %s."
                    % (cocok.group(3), ", ".join(GAMBAR_SAH)))
+        if cocok.group(4) and cocok.group(5) is None:
+            _tolak(nomor, bersih,
+                   " Tombol nilai terikat hanya untuk ketika "
+                   "ditekan, bukan tutup layar.")
         return _unsur_fg(
             "tombol", cocok.group(2), nomor,
             gaya=cocok.group(1), ikon=cocok.group(3),
-            ketuk=cocok.group(4),
-            tutup=cocok.group(4) is None)
+            nama=cocok.group(4),
+            ketuk=cocok.group(5),
+            tutup=cocok.group(5) is None)
     if bersih.startswith(("butir ", "pilihan ")):
         _tolak(nomor, bersih,
                " Butir hanya di dalam daftar ketika dipilih "
@@ -12153,7 +12160,8 @@ def _gambar_unsur(penyusun, bingkai, daftar_unsur,
             r.const_bilangan(2, 168)
             _panggil_fg(bingkai, TAMPILAN, "setMinimumHeight",
                         (KOSONG, [BILANGAN]), [1, 2])
-        if unsur["nama"] is not None and penyusun.ada_fg:
+        if unsur["nama"] is not None and penyusun.ada_fg \
+                and unsur["jenis"] != "tombol":
             # Tulisan variabel jalur G adalah status live
             # region sopan, diumumkan tepat sekali.
             r.const_bilangan(2, 1)
@@ -17236,6 +17244,7 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
 def _rf_audio_runtimefrasa_putarlagu(e):
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'putarLagu', 10, 0, 5)
+    e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
     L0 = e.label()
     L1 = e.label()
     L2 = e.label()
@@ -17259,7 +17268,6 @@ def _rf_audio_runtimefrasa_putarlagu(e):
     e.const(0, 0)
     e.kembali(0)
     e.tandai(L3)
-    e.sendiri('bacaPengaturanEq', ('V', []), [])
     e.const(0, 0)
     e.simpan(0, 'modeAudio', 'I')
     e.const(0, 0)
@@ -17281,6 +17289,7 @@ def _rf_audio_runtimefrasa_putarlagu(e):
 def _rf_audio_runtimefrasa_putarnadacontoh(e):
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'putarNadaContoh', 10, 0, 5)
+    e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
     L0 = e.label()
     L1 = e.label()
     e.ambil(0, 'keadaanAudio', 'I')
@@ -17289,7 +17298,6 @@ def _rf_audio_runtimefrasa_putarnadacontoh(e):
     e.const(0, 0)
     e.kembali(0)
     e.tandai(L1)
-    e.sendiri('bacaPengaturanEq', ('V', []), [])
     e.const(0, 1)
     e.simpan(0, 'modeAudio', 'I')
     e.const(0, 0)
@@ -17347,7 +17355,6 @@ def _rf_audio_runtimefrasa_lanjutlagu(e):
     e.const(0, 0)
     e.kembali(0)
     e.tandai(L1)
-    e.sendiri('bacaPengaturanEq', ('V', []), [])
     e.const(0, 1)
     e.simpan(0, 'keadaanAudio', 'I')
     e.ambil(1, 'trekAudio', 'Landroid/media/AudioTrack;')

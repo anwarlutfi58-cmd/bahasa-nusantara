@@ -144,6 +144,7 @@ buat ly2TombolBaris sama dengan ""
 buat ly2TombolNomor sama dengan 0
 buat ly2TombolTingkat sama dengan ""
 buat ly2TombolLabel sama dengan ""
+buat ly2TombolNilai sama dengan ""
 buat ly2BLayar berjenis daftar angka sama dengan daftar
 buat ly2BDaftar berjenis daftar angka sama dengan daftar
 buat ly2BLabel berjenis daftar teks sama dengan daftar
@@ -6128,6 +6129,9 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_putarlagu
     rfMulaiMetode 5
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "ambilKonteks" "Z" ""
+    jnHasil 0 0
     rfAmbilStatis 0 "keadaanAudio" "I"
     jnConstAngka 1 1
     rfLompatJika 51 0 1 1
@@ -6148,8 +6152,6 @@ fungsi rfBangkitAudio_runtimefrasa_putarlagu
     jnConstAngka 0 0
     jnKembali 0 0
     rfTandai 3
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "bacaPengaturanEq" "V" ""
     jnConstAngka 0 0
     rfSimpanStatis 0 "modeAudio" "I"
     jnConstAngka 0 0
@@ -6175,14 +6177,15 @@ fungsi rfBangkitAudio_runtimefrasa_putarlagu
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_putarnadacontoh
     rfMulaiMetode 3
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "ambilKonteks" "Z" ""
+    jnHasil 0 0
     rfAmbilStatis 0 "keadaanAudio" "I"
     rfLompatNol 0 1
     rfUmumkan "Putaran masih berjalan. Berhenti dulu."
     jnConstAngka 0 0
     jnKembali 0 0
     rfTandai 1
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "bacaPengaturanEq" "V" ""
     jnConstAngka 0 1
     rfSimpanStatis 0 "modeAudio" "I"
     jnConstAngka 0 0
@@ -6238,8 +6241,6 @@ fungsi rfBangkitAudio_runtimefrasa_lanjutlagu
     jnConstAngka 0 0
     jnKembali 0 0
     rfTandai 1
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "bacaPengaturanEq" "V" ""
     jnConstAngka 0 1
     rfSimpanStatis 0 "keadaanAudio" "I"
     rfAmbilStatis 1 "trekAudio" "Landroid/media/AudioTrack;"
@@ -19185,6 +19186,19 @@ catatan kedua-tutup, ditekan, tutup).
         selesai jika
         ubah sisa sama dengan ly2SisaKataPertama (ly2SisaKataPertama sisa)
     selesai jika
+    buat nilaiTombol sama dengan ""
+    jika dxTeksSama (ly2KataPertama sisa) "nilai" sama dengan 1
+        ubah nilaiTombol sama dengan ly2KataPertama (ly2SisaKataPertama sisa)
+        jika ly2GlobalTeksAda nilaiTombol sama dengan 0
+            kembali lyGagal nomor "nilai tombol harus nama global teks"
+        selesai jika
+        ubah sisa sama dengan ly2SisaKataPertama (ly2SisaKataPertama sisa)
+    selesai jika
+    jika dxTeksSama nilaiTombol "" sama dengan 0
+        jika lyAwalan sisa "tanya " sama dengan 1 atau lyAwalan sisa "tanyaIsian " sama dengan 1 atau lyAwalan sisa "suara " sama dengan 1 atau dxTeksSama sisa "tutup layar" sama dengan 1
+            kembali lyGagal nomor "tombol nilai terikat hanya untuk ketika ditekan"
+        selesai jika
+    selesai jika
     jika dxTeksSama ikonTombol "" sama dengan 0
         jika lyAwalan sisa "tanya " sama dengan 1 atau lyAwalan sisa "tanyaIsian " sama dengan 1 atau lyAwalan sisa "suara " sama dengan 1
             kembali lyGagal nomor "ikon tombol dialog atau suara belum didukung"
@@ -19194,6 +19208,7 @@ catatan kedua-tutup, ditekan, tutup).
     ubah ly2TombolNomor sama dengan nomor
     ubah ly2TombolTingkat sama dengan tingkat
     ubah ly2TombolLabel sama dengan label
+    ubah ly2TombolNilai sama dengan nilaiTombol
     jika lyAwalan sisa "tanyaIsian " sama dengan 1
         kembali jeBarisTombolDialog baris nomor label sisa
     selesai jika
@@ -19218,6 +19233,7 @@ catatan kedua-tutup, ditekan, tutup).
             kembali lyGagal nomor "nama fungsi ketika ditekan kosong"
         selesai jika
         buat unsurTekan sama dengan ly2TambahUnsur "tombol" ly2LayarKini label
+        ubahIsi ly2UNilai unsurTekan nilaiTombol
         jika dxTeksSama tingkat "" sama dengan 1
             ly2AturUnsurTerakhir penangan "ditekan" ikonTombol
         kalau tidak
@@ -20452,6 +20468,9 @@ fungsi ly2DaftarkanKelasSemua
             jika ambil ly2ULayar j sama dengan i dan dxTeksSama (ambil ly2UJenis j) "tulisan" sama dengan 1 dan dxTeksSama (ambil ly2UAksi j) "variabel" sama dengan 1
                 dxDaftarMedan kelas (ly2NamaMedan "tulisanTeks" j) "Landroid/widget/TextView;" 2
             selesai jika
+            jika ambil ly2ULayar j sama dengan i dan dxTeksSama (ambil ly2UJenis j) "tombol" sama dengan 1 dan dxTeksSama (ambil ly2UNilai j) "" sama dengan 0 dan (dxTeksSama (ambil ly2UAksi j) "ditekan" sama dengan 1 atau dxTeksSama (ambil ly2UAksi j) "utama" sama dengan 1 atau dxTeksSama (ambil ly2UAksi j) "kedua" sama dengan 1)
+                dxDaftarMedan kelas (ly2NamaMedan "tulisanTeks" j) "Landroid/widget/TextView;" 2
+            selesai jika
             jika ambil ly2ULayar j sama dengan i dan dxTeksSama (ambil ly2UJenis j) "isian" sama dengan 1 dan (dxTeksSama (ambil ly2UNilai j) "" sama dengan 0 atau dxTeksSama (ambil ly2UFungsi j) "" sama dengan 0 atau dxTeksSama (ambil jeUNilai j) "" sama dengan 0)
                 dxDaftarMedan kelas (ly2NamaMedan "isianTeks" j) "Landroid/widget/EditText;" 2
             selesai jika
@@ -20671,7 +20690,7 @@ fungsi ly2EmitIsian unsurIdx berjenis angka regThis berjenis angka
     jnConstAngka 8 (ly2NilaiJenisIsian (ambil ly2UAksi unsurIdx))
     svAtur2 5 8
     ly2PanggilVirtual "Landroid/widget/TextView;" "setInputType" "V" "I"
-    jika dxTeksSama (ambil ly2UNilai unsurIdx) "" sama dengan 0
+    jika dxTeksSama (ambil ly2UNilai unsurIdx) "" sama dengan 0 dan (dxTeksSama (ambil ly2UAksi unsurIdx) "ditekan" sama dengan 1 atau dxTeksSama (ambil ly2UAksi unsurIdx) "utama" sama dengan 1 atau dxTeksSama (ambil ly2UAksi unsurIdx) "kedua" sama dengan 1)
         ubah ly2Rujukan sama dengan dxIndeksMedan u5KelasHitung (ambil ly2UNilai unsurIdx) "Ljava/lang/String;"
         svMedanStatis 98 9 ly2Rujukan
         svAtur2 5 9
@@ -20691,9 +20710,18 @@ fungsi ly2EmitTombol unsurIdx berjenis angka regThis berjenis angka
 catatan PlaPrimaryButton hijau teks putih, PlaSecondary
 catatan Button bergaris teks hijau, tinggi tombol PLA.
     ly2EmitBuatView 1 "Landroid/widget/Button;" regThis
-    ly2Teks 9 (ambil ly2ULabel unsurIdx)
+    jika dxTeksSama (ambil ly2UNilai unsurIdx) "" sama dengan 0 dan (dxTeksSama (ambil ly2UAksi unsurIdx) "ditekan" sama dengan 1 atau dxTeksSama (ambil ly2UAksi unsurIdx) "utama" sama dengan 1 atau dxTeksSama (ambil ly2UAksi unsurIdx) "kedua" sama dengan 1)
+        ubah ly2Rujukan sama dengan dxIndeksMedan u5KelasHitung (ambil ly2UNilai unsurIdx) "Ljava/lang/String;"
+        svMedanStatis 98 9 ly2Rujukan
+    kalau tidak
+        ly2Teks 9 (ambil ly2ULabel unsurIdx)
+    selesai jika
     svAtur2 1 9
     ly2PanggilVirtual "Landroid/widget/TextView;" "setText" "V" "Ljava/lang/CharSequence;"
+    jika dxTeksSama (ambil ly2UNilai unsurIdx) "" sama dengan 0 dan (dxTeksSama (ambil ly2UAksi unsurIdx) "ditekan" sama dengan 1 atau dxTeksSama (ambil ly2UAksi unsurIdx) "utama" sama dengan 1 atau dxTeksSama (ambil ly2UAksi unsurIdx) "kedua" sama dengan 1)
+        ubah ly2Rujukan sama dengan ly2IndeksMedanCepat (ly2KelasLayar (ambil ly2ULayar unsurIdx)) (ly2NamaMedan "tulisanTeks" unsurIdx) "Landroid/widget/TextView;"
+        svMedan 91 1 regThis ly2Rujukan
+    selesai jika
     ly2PanggilBool 1 "Landroid/widget/TextView;" "setAllCaps" 0
     ly2PanggilAngka 1 "Landroid/view/View;" "setMinimumHeight" 168
     jika lyAwalan (ambil ly2UAksi unsurIdx) "utama" sama dengan 1
@@ -21444,6 +21472,14 @@ catatan sementara penjaga segarIsian. Medan per unsur.
             ubah ly2Rujukan sama dengan ly2IndeksMedanCepat (ly2KelasLayar layarIdx) (ly2NamaMedan "tulisanTeks" i) "Landroid/widget/TextView;"
             svMedan 84 0 regThis ly2Rujukan
             ubah ly2Rujukan sama dengan dxIndeksMedan u5KelasHitung (ambil ly2UPetunjuk i) "Ljava/lang/String;"
+            svMedanStatis 98 3 ly2Rujukan
+            svAtur2 0 3
+            ly2PanggilVirtual "Landroid/widget/TextView;" "setText" "V" "Ljava/lang/CharSequence;"
+        selesai jika
+        jika ambil ly2ULayar i sama dengan layarIdx dan dxTeksSama (ambil ly2UJenis i) "tombol" sama dengan 1 dan dxTeksSama (ambil ly2UNilai i) "" sama dengan 0 dan (dxTeksSama (ambil ly2UAksi i) "ditekan" sama dengan 1 atau dxTeksSama (ambil ly2UAksi i) "utama" sama dengan 1 atau dxTeksSama (ambil ly2UAksi i) "kedua" sama dengan 1)
+            ubah ly2Rujukan sama dengan ly2IndeksMedanCepat (ly2KelasLayar layarIdx) (ly2NamaMedan "tulisanTeks" i) "Landroid/widget/TextView;"
+            svMedan 84 0 regThis ly2Rujukan
+            ubah ly2Rujukan sama dengan dxIndeksMedan u5KelasHitung (ambil ly2UNilai i) "Ljava/lang/String;"
             svMedanStatis 98 3 ly2Rujukan
             svAtur2 0 3
             ly2PanggilVirtual "Landroid/widget/TextView;" "setText" "V" "Ljava/lang/CharSequence;"
