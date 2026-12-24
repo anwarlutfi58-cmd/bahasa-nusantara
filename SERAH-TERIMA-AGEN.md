@@ -89,6 +89,14 @@ utamanya, bukan lagi XML dan Java.
 3. Berikutnya crossover, equalizer, dan preset `.nus` jalur lama,
    lalu runtime asli, dengan cara yang sama.
 
+- Perbaikan pemilih berkas Equalizer, 24 Desember 2026:
+  penyusun dan cermin berpasangan di repo ini dan repo
+  pla-equalizer mendapat penangkap galat penuh jalur
+  pilih lagu, cadangan pemilih isi audio, dan penanda
+  tahap, sesudah Bos melaporkan pemilih v1.0.13 crash.
+  Equalizer v1.0.14 uji menunggu uji Bos di Galaxy A06;
+  belum disebut terbukti sebelum vonis Bos.
+
 ## Yang belum selesai
 
 - Unsur tampilan lanjutan seperti tanggal dan peta.

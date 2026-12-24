@@ -1,5 +1,17 @@
 # Nusantara
 
+Versi 0.8.23 (24 Desember 2026, sekelas PLA Equalizer
+v1.0.14): penyusun dan cermin berpasangan mendapat
+perbaikan pemilih berkas Equalizer. Seluruh jalur pilih
+lagu dalam penangkap galat, penanda tahap memilih lagu,
+izin baca pada intent, cadangan pemilih isi audio bila
+pemilih dokumen ditolak, hasil pilihan ditangkap
+galatnya, izin menetap hanya bila diberikan HP.
+Perkerasan Putar tetap utuh, aturan bahasa 0.9 tidak
+berubah. Ditandatangani kunci bersama PLA di CI.
+Belum terbukti pemilih Equalizer di Galaxy A06,
+menunggu uji Bos.
+
 Versi uji 0.8.17 (24 Desember 2026, sekelas PLA
 Equalizer v1.0.13): penyusun dan cermin berpasangan
 mendapat perkerasan jalur Putar Equalizer. Kegagalan

@@ -3719,16 +3719,25 @@ fungsi rfPasangSiklusLayar kelas berjenis teks
     dxTetapkanKode (rfKodeSiklusLayar "onDestroy") 2 1 1
     jika rfAdaPilihLagu sama dengan 1
         dxPilihMetodeDef kelas "onActivityResult" "V" "I I Landroid/content/Intent;"
-        dxTetapkanKode rfKodeHasilPilih 7 4 3
+        buat kodeHasilPilih sama dengan rfKodeHasilPilih
+        ubah dxJumlahCobaBerikut sama dengan panjang jnCobaAwal
+        ubah dxEkorBerikut sama dengan jnEkorCoba
+        dxTetapkanKodeCoba kodeHasilPilih 7 4 3
     selesai jika
 selesai fungsi
 fungsi rfKodeHasilPilih menghasilkan byte
 catatan v3 diri v4 kode minta v5 kode hasil v6 data.
-    rfMulaiMetode 2
+    rfMulaiMetode 4
     svAtur4 3 4 5 6
     ijPanggilSuper "Landroid/app/Activity;" "onActivityResult" "V" "I I Landroid/content/Intent;"
+    rfMulaiCoba 1 2
     svAtur3 4 5 6
     rfSendiri "saatHasilPilih" "V" "I I Landroid/content/Intent;"
+    rfTandai 1
+    rfLompat 3
+    rfTandai 2
+    jnPindahPengecualian 0
+    rfTandai 3
     jnKembaliKosong
     jnSelesaiMetode
     kembali jnKataJadiByte
@@ -3876,6 +3885,8 @@ fungsi rfDaftarAudio6
     dxTambahMetodeRef "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
     dxTambahMetodeRef "Landroid/app/Activity;" "startActivityForResult" "V" "Landroid/content/Intent; I"
     dxTambahMetodeRef "Landroid/content/Intent;" "getData" "Landroid/net/Uri;" ""
+    dxTambahMetodeRef "Landroid/content/Intent;" "addFlags" "Landroid/content/Intent;" "I"
+    dxTambahMetodeRef "Landroid/content/Intent;" "getFlags" "I" ""
     dxTambahMetodeRef "Landroid/content/Context;" "getContentResolver" "Landroid/content/ContentResolver;" ""
     dxTambahMetodeRef "Landroid/content/ContentResolver;" "takePersistableUriPermission" "V" "Landroid/net/Uri; I"
 selesai fungsi
@@ -3999,6 +4010,8 @@ fungsi rfDaftarAudio16
     dxTambahString "Layar belum siap. Coba lagi sebentar."
     dxTambahString "android.intent.action.OPEN_DOCUMENT"
     dxTambahString "android.intent.category.OPENABLE"
+    dxTambahString "android.intent.action.GET_CONTENT"
+    dxTambahString "memilih lagu"
 selesai fungsi
 fungsi rfDaftarAudio17
     dxTambahString "audio/*"
@@ -6158,7 +6171,8 @@ fungsi rfBangkitAudio_runtimefrasa_prosespenampung
     rfPasang "prosesPenampung" "V" "[S I" 80203
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_pilihlagu
-    rfMulaiMetode 5
+    rfMulaiMetode 7
+    rfMulaiCoba 5 6
     ubah svBanyakReg sama dengan 0
     rfSendiri "ambilKonteks" "Z" ""
     jnHasil 0 0
@@ -6171,6 +6185,9 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     rfSendiri "pasangPenangkapCrash" "V" ""
     ubah svBanyakReg sama dengan 0
     rfSendiri "umumkanCatatanCrash" "V" ""
+    svTeks 9 "memilih lagu"
+    svAtur1 9
+    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfMulaiCoba 2 3
     svBaru 1 "Landroid/content/Intent;"
     svTeks 2 "android.intent.action.OPEN_DOCUMENT"
@@ -6184,6 +6201,10 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     svAtur2 1 2
     ijPanggilVirtual "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
     jnHasil 1 1
+    jnConstAngka 2 65
+    svAtur2 1 2
+    ijPanggilVirtual "Landroid/content/Intent;" "addFlags" "Landroid/content/Intent;" "I"
+    jnHasil 1 1
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
     jnEmit 31
     jnEmit (dxIndeksTipeDari "Landroid/app/Activity;")
@@ -6191,11 +6212,41 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     svAtur3 0 1 2
     ijPanggilVirtual "Landroid/app/Activity;" "startActivityForResult" "V" "Landroid/content/Intent; I"
     rfTandai 2
-    rfUmumkan "Pilih berkas lagu."
     jnConstAngka 0 1
     jnKembali 0 0
     rfTandai 3
+    jnPindahPengecualian 3
+    svAtur1 3
+    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
+    svBaru 1 "Landroid/content/Intent;"
+    svTeks 2 "android.intent.action.GET_CONTENT"
+    svAtur2 1 2
+    ijPanggilDirect "Landroid/content/Intent;" "<init>" "V" "Ljava/lang/String;"
+    svTeks 2 "android.intent.category.OPENABLE"
+    svAtur2 1 2
+    ijPanggilVirtual "Landroid/content/Intent;" "addCategory" "Landroid/content/Intent;" "Ljava/lang/String;"
+    jnHasil 1 1
+    svTeks 2 "audio/*"
+    svAtur2 1 2
+    ijPanggilVirtual "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
+    jnHasil 1 1
+    jnConstAngka 2 1
+    svAtur2 1 2
+    ijPanggilVirtual "Landroid/content/Intent;" "addFlags" "Landroid/content/Intent;" "I"
+    jnHasil 1 1
+    rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
+    jnEmit 31
+    jnEmit (dxIndeksTipeDari "Landroid/app/Activity;")
+    jnConstAngka 2 7102
+    svAtur3 0 1 2
+    ijPanggilVirtual "Landroid/app/Activity;" "startActivityForResult" "V" "Landroid/content/Intent; I"
+    rfTandai 5
+    jnConstAngka 0 1
+    jnKembali 0 0
+    rfTandai 6
     jnPindahPengecualian 0
+    svAtur1 0
+    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     rfUmumkan "Pemilih lagu tidak bisa dibuka di HP ini."
     jnConstAngka 0 0
     jnKembali 0 0
@@ -6209,6 +6260,9 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfLompatJika 50 7 0 1
     jnKembaliKosong
     rfTandai 1
+    svTeks 3 "selesai"
+    svAtur1 3
+    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     jnConstAngka 0 (0 kurang 1)
     rfLompatJika 51 8 0 2
     rfLompatNol 9 2
@@ -6220,6 +6274,12 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     jnConstAngka 0 1
     rfSimpanStatis 0 "laguDipilih" "I"
     rfMulaiCoba 3 4
+    svAtur1 9
+    ijPanggilVirtual "Landroid/content/Intent;" "getFlags" "I" ""
+    jnHasil 2 0
+    jnConstAngka 3 64
+    jnHitung 149 2 2 3
+    rfLompatNol 2 3
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
     svAtur1 0
     ijPanggilVirtual "Landroid/content/Context;" "getContentResolver" "Landroid/content/ContentResolver;" ""
@@ -8900,13 +8960,13 @@ fungsi rfBangkitAudio_runtimefrasa_pasangpenangkapcrash
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_umumkancatatancrash
     rfMulaiMetode 8
+    rfMulaiCoba 1 2
     rfAmbilStatis 0 "crashDiumumkan" "I"
     rfLompatNol 0 5
     jnKembaliKosong
     rfTandai 5
     jnConstAngka 0 1
     rfSimpanStatis 0 "crashDiumumkan" "I"
-    rfMulaiCoba 1 2
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
     rfLompatNol 0 3
     svAtur1 0
