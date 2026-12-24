@@ -1,5 +1,18 @@
 # Nusantara
 
+Versi uji 0.8.17 (24 Desember 2026, sekelas PLA
+Equalizer v1.0.13): penyusun dan cermin berpasangan
+mendapat perkerasan jalur Putar Equalizer. Kegagalan
+di utas UI maupun utas audio ditangkap dan dicatat
+tanpa aplikasi keluar, penanda tahap terakhir dan
+catatan crash diumumkan sekali pada pembukaan
+berikutnya, laju contoh/saluran/penyangga dijepit ke
+rentang aman, keadaan AudioTrack wajib terinisialisasi
+sebelum berbunyi, perubahan format keluaran dibaca,
+dan decoder perangkat lunak Android dipilih lebih dulu
+bila tersedia. Kunci uji tetap RSA 2048 bit di luar
+repo, bukan kunci bersama PLA, tidak masuk PLA Store.
+
 Versi uji 0.8.14 (23 Desember 2026, perbaikan mendesak
 dari uji Bos di Galaxy A06): v0.8.12 sudah bisa dibuka,
 tetapi menu Program contoh dan Tulis program crash saat
