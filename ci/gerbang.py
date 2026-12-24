@@ -49,8 +49,10 @@ def periksa_pohon(akar):
 
 
 # Tambalan pohon final 2026-12-19: ukuran Bos folder java/xml hilang
-# dijaga terang + daftar putih tepat 21 jalur.
-JALUR_WAJIB = ['.github/workflows/build.yml', '.gitignore', 'ATURAN-BAHASA.md', 'CATATAN-RILIS.md', 'PERBANDINGAN.md', 'README.md', 'ci/bangun.py', 'ci/gerbang.py', 'ci/gerbang_softfail.py', 'ci/periksa_apk.py', 'ci/susun_gabungan.py', 'nusantara/badan/badan-nusantara-app.nusantara', 'nusantara/badan/contoh-program.nusantara', 'nusantara/badan/jaringan-aman.nusantara', 'nusantara/badan/pla-desain.nusantara', 'nusantara/badan/runtime.nusantara', 'nusantara/penyusun/penyusun-umum5.nusantara', 'nusantara/sumber-daya/pembangkit-sumber-daya.nusantara', 'nusantara/uji/asersi-kesetaraan.nusantara', 'nusantara/uji/uji-kesetaraan.nusantara', 'program/teka-teki-cerdas.nusantara']
+# dijaga terang + daftar putih tepat 27 jalur (21 jalur pohon final
+# + SERAH-TERIMA-AGEN.md + 5 berkas referensi jalur-lama/dsp,
+# langkah gabungan pertama 2026-12-24).
+JALUR_WAJIB = ['.github/workflows/build.yml', '.gitignore', 'ATURAN-BAHASA.md', 'CATATAN-RILIS.md', 'PERBANDINGAN.md', 'README.md', 'ci/bangun.py', 'ci/gerbang.py', 'ci/gerbang_softfail.py', 'ci/periksa_apk.py', 'ci/susun_gabungan.py', 'nusantara/badan/badan-nusantara-app.nusantara', 'nusantara/badan/contoh-program.nusantara', 'nusantara/badan/jaringan-aman.nusantara', 'nusantara/badan/pla-desain.nusantara', 'nusantara/badan/runtime.nusantara', 'nusantara/penyusun/penyusun-umum5.nusantara', 'nusantara/sumber-daya/pembangkit-sumber-daya.nusantara', 'nusantara/uji/asersi-kesetaraan.nusantara', 'nusantara/uji/uji-kesetaraan.nusantara', 'program/teka-teki-cerdas.nusantara', 'SERAH-TERIMA-AGEN.md', 'jalur-lama/dsp/CATATAN.md', 'jalur-lama/dsp/dsp.c', 'jalur-lama/dsp/dsp.h', 'jalur-lama/dsp/gema.c', 'jalur-lama/dsp/gema.h']
 FOLDER_TERLARANG = {"java", "xml", "gradle"}
 
 def periksa_daftar_putih(akar):
@@ -75,7 +77,7 @@ def periksa_daftar_putih(akar):
             if os.path.islink(penuh):
                 masalah.append("berkas symlink dilarang: %s" % rel)
     for rel in sorted(set(terlihat) - set(JALUR_WAJIB)):
-        masalah.append("berkas di luar daftar putih 21 jalur: %s" % rel)
+        masalah.append("berkas di luar daftar putih 27 jalur: %s" % rel)
     for rel in sorted(set(JALUR_WAJIB) - set(terlihat)):
         masalah.append("berkas wajib hilang: %s" % rel)
     return masalah

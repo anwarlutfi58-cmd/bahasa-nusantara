@@ -50,6 +50,31 @@ tanpa merusak aturan bahasa yang sudah beku. Tujuan akhirnya
 aplikasi PLA dibangun dengan Bahasa Nusantara sebagai bahasa
 utamanya, bukan lagi XML dan Java.
 
+## Langkah gabungan yang sudah selesai
+
+- Langkah pertama, 24 Desember 2026: mesin DSP dan gema jalur lama
+  masuk repo ini sebagai referensi di `jalur-lama/dsp/`, berisi
+  `dsp.c`, `dsp.h`, `gema.c`, `gema.h` apa adanya dari zip lama
+  21 Desember 2026, dan `CATATAN.md` berisi asal-usul, sidik
+  SHA-256, keadaan jujur, dan rencana pengaitannya. Berkas-berkas
+  itu belum terhubung ke penyusun, belum dikompilasi CI, dan belum
+  mengubah bunyi aplikasi apa pun. Daftar putih gerbang CI
+  diperbarui sekalian supaya berkas serah terima ini dan folder
+  referensi itu tidak membuat build merah.
+
+## Langkah gabungan berikutnya
+
+1. Masukkan uji tuan rumah `runtime/uji_dsp.c` jalur lama dan
+   buktikan mesin DSP dan gema berbunyi benar di luar HP.
+2. Kaitkan mesin itu ke kata `putarPCM`, lalu ke frasa equalizer
+   (`pilih lagu` sampai `matikan suara global`), satu bagian
+   sekali jalan dengan uji yang membuktikannya.
+3. Tulis ulang bertahap menjadi kata dan runtime Nusantara
+   sendiri; berkas C pensiun hanya sesudah penggantinya terbukti
+   sama bunyinya.
+4. Berikutnya crossover, equalizer, dan preset `.nus` jalur lama,
+   lalu runtime asli, dengan cara yang sama.
+
 ## Yang belum selesai
 
 - Unsur tampilan lanjutan seperti tanggal dan peta.
