@@ -35,14 +35,20 @@ Sidik SHA-256 berkas asal saat dimasukkan:
 
 Berkas-berkas ini referensi di dalam repo resmi, supaya semua agen
 membaca mesin yang sama. Mereka BELUM terhubung ke penyusun
-Nusantara, belum dikompilasi CI, dan belum mengubah bunyi aplikasi
-apa pun. Build yang hijau tidak diubah oleh langkah ini.
+Nusantara, belum dikompilasi CI sebagai bagian aplikasi, dan belum
+mengubah bunyi aplikasi apa pun. Build yang hijau tidak diubah
+oleh langkah ini.
+
+Langkah kedua, 24 Desember 2026: uji tuan rumah `uji_dsp.c`
+(apa adanya dari `runtime/uji_dsp.c` zip lama) masuk folder ini
+dan dijalankan sungguhan di komputer melawan mesin di atas.
+Hasilnya semua lulus, 0 kegagalan, dengan bukti angka di
+`HASIL-UJI.md`. Itu bukti mesin berbunyi benar di luar HP,
+bukan penilaian kualitas suara di HP Bos.
 
 ## Rencana pengaitan ke kata suara Nusantara
 
-1. Uji tuan rumah dulu: masukkan `runtime/uji_dsp.c` jalur lama
-   sebagai uji yang membuktikan mesin ini berbunyi benar di luar
-   HP, sebelum disambungkan ke mana pun.
+1. Uji tuan rumah: SELESAI 24 Desember 2026, lihat `HASIL-UJI.md`.
 2. Kaitkan ke kata `putarPCM`: blok PCM buatan program Nusantara
    dilewatkan `nus_dsp_proses()` sebelum berbunyi, supaya equalizer
    dan gema bekerja pada suara sintesis mandiri.

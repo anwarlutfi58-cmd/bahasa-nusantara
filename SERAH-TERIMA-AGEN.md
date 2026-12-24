@@ -61,18 +61,32 @@ utamanya, bukan lagi XML dan Java.
   mengubah bunyi aplikasi apa pun. Daftar putih gerbang CI
   diperbarui sekalian supaya berkas serah terima ini dan folder
   referensi itu tidak membuat build merah.
+- Langkah kedua, 24 Desember 2026: uji tuan rumah jalur lama
+  `runtime/uji_dsp.c` masuk repo apa adanya sebagai
+  `jalur-lama/dsp/uji_dsp.c` dan dijalankan sungguhan di komputer
+  melawan mesin langkah pertama (sidik git berkas mesin di repo
+  cocok persis dengan zip lama). Hasilnya `SEMUA LULUS
+  (0 kegagalan)`, 16 kelompok uji, kompilasi bersih tanpa
+  peringatan. Bukti angka lengkap di `jalur-lama/dsp/HASIL-UJI.md`:
+  band +12 dB terukur +11,99 dB dan -12 dB terukur -12,01 dB,
+  32 band semua +12 dB puncak keluaran 0,9651 tanpa NaN, gema
+  pantulan 200 ms terukur 22,62059 dan ulangan 400 ms 0,58210
+  dengan puncak 0,500, gema mati ekor 0,000000, equalizer kanal
+  kiri saja RMS kiri 0,2815 kanan tetap 0,0707 (stereo tidak
+  terbalik). Ini uji mesin di komputer, bukan penilaian kualitas
+  suara di HP Bos. Mesin masih belum terhubung ke penyusun dan
+  belum mengubah bunyi aplikasi apa pun. Daftar putih gerbang CI
+  diperbarui menjadi 29 jalur sekalian.
 
 ## Langkah gabungan berikutnya
 
-1. Masukkan uji tuan rumah `runtime/uji_dsp.c` jalur lama dan
-   buktikan mesin DSP dan gema berbunyi benar di luar HP.
-2. Kaitkan mesin itu ke kata `putarPCM`, lalu ke frasa equalizer
-   (`pilih lagu` sampai `matikan suara global`), satu bagian
-   sekali jalan dengan uji yang membuktikannya.
-3. Tulis ulang bertahap menjadi kata dan runtime Nusantara
+1. Kaitkan mesin itu ke kata suara Nusantara `putarPCM`, lalu ke
+   frasa equalizer (`pilih lagu` sampai `matikan suara global`),
+   satu bagian sekali jalan dengan uji yang membuktikannya.
+2. Tulis ulang bertahap menjadi kata dan runtime Nusantara
    sendiri; berkas C pensiun hanya sesudah penggantinya terbukti
    sama bunyinya.
-4. Berikutnya crossover, equalizer, dan preset `.nus` jalur lama,
+3. Berikutnya crossover, equalizer, dan preset `.nus` jalur lama,
    lalu runtime asli, dengan cara yang sama.
 
 ## Yang belum selesai
