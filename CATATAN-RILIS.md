@@ -1,5 +1,35 @@
 # Nusantara
 
+Versi 0.8.27 (25 Desember 2026, sekelas PLA Equalizer
+v1.0.19): akar crash Pilih lagu sejak Equalizer
+v1.0.13 terbukti di emulator resmi, bukan intent dan
+bukan diagnostik. buatDecoder mengembalikan
+MediaCodec tetapi emisi kembalinya memakai return
+kategori 1 (0x0F) di dua titik, seharusnya
+return-object (0x11), jadi ART menolak kelas
+RuntimeFrasa dengan VerifyError saat pertama
+disentuh. Diperbaiki berpasangan penyusun umum5
+dan cermin susun_gabungan kedua repo. Audit seluruh
+DEX menemukan akses private lintas kelas yang pasti
+IllegalAccessError: konteks, umumkan,
+jalankanAudio, keadaanAudio, mintaBerhenti;
+kelimanya kini public static di penyusun dan
+cermin. Kembali jatuh-tembus fungsi hasil byte di
+cermin diperbaiki menjadi return-object sama
+penyusun, 137 titik kelas cacat yang sama di DEX
+penyusun. Gerbang periksa_apk kedua repo kini
+menolak return berkategori salah terhadap proto dan
+akses anggota private lintas kelas, terbukti
+menolak APK Equalizer v1.0.18 lama. Bootstrap
+gen1 sama gen2 byte-identik. Bukti ketuk emulator
+Android 14 pada Equalizer v1.0.19 akhir: pemilih
+terbuka, lagu dipilih, Putar menjadi Berhenti,
+Nada contoh jalan, semua menu terbuka dan kembali,
+logcat bersih dari FATAL dan VerifyError. Aturan
+bahasa 0.9 tidak berubah. Ditandatangani kunci
+bersama PLA di CI. Belum terbukti di Galaxy A06,
+menunggu vonis Bos.
+
 Versi 0.8.26 (25 Desember 2026, sekelas PLA Equalizer
 v1.0.18): penyusun dan cermin berpasangan mencabut
 semua panggilan diagnostik v1.0.13

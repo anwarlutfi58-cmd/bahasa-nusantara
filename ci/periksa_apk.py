@@ -334,7 +334,14 @@ def periksa_dexdump_resmi(dex, nama="classes.dex"):
 
 
 def periksa_dex_audit(dex):
-    """Gerbang crash 2026-12-21: cacat yang lolos simulator
+    """Gerbang crash 2026-12-25: return berkategori salah
+    terhadap proto (buatDecoder return 0x0F untuk hasil
+    MediaCodec, VerifyError saat kelas RuntimeFrasa
+    pertama disentuh, pemilih lagu crash v1.0.13-18)
+    dan akses anggota private lintas kelas (konteks,
+    umumkan, jalankanAudio, keadaanAudio, mintaBerhenti:
+    IllegalAccessError) wajib ditolak sebelum rilis.
+    Gerbang crash 2026-12-21: cacat yang lolos simulator
     tetapi ditolak ART saat aplikasi dibuka. Menolak
     deskriptor tipe rusak, move-result salah kategori,
     invoke jumlah register tidak sama kata argumen,
@@ -352,6 +359,7 @@ def periksa_dex_audit(dex):
     ns, so = u32(56), u32(60)
     nt, to = u32(64), u32(68)
     np_, po = u32(72), u32(76)
+    nf, fo = u32(80), u32(84)
     nm, mo = u32(88), u32(92)
     nc, co = u32(96), u32(100)
     strings = [teks_dex(u32(so + 4 * i)) for i in range(ns)]
@@ -378,6 +386,12 @@ def periksa_dex_audit(dex):
               "shorty proto %d %r harus %r"
               % (i, strings[singkat_idx], harap))
         protos.append((types[ret], ps))
+    fields = []
+    for i in range(nf):
+        cls_f, typ_f, name_f = struct.unpack_from(
+            "<HHI", dex, fo + 8 * i)
+        fields.append((types[cls_f], types[typ_f],
+                       strings[name_f]))
     methods = []
     for i in range(nm):
         cls, proto, name = struct.unpack_from("<HHI", dex, mo + 8 * i)
@@ -421,11 +435,16 @@ def periksa_dex_audit(dex):
                         types[sup] if sup != 0xFFFFFFFF else None,
                         u32(co + 32 * i + 24)))
     def anggota(off):
-        if not off: return [], []
+        if not off: return [], [], []
         sf, off = uleb(off); inf, off = uleb(off)
         dm, off = uleb(off); vm, off = uleb(off)
+        medan = []
+        idx_medan = 0
         for _ in range(sf + inf):
-            _, off = uleb(off); _, off = uleb(off)
+            diff_m, off = uleb(off)
+            acc_m, off = uleb(off)
+            idx_medan += diff_m
+            medan.append((idx_medan, acc_m))
         hasil = []
         for jenis_daftar, n in (("langsung", dm),
                                 ("maya", vm)):
@@ -434,7 +453,7 @@ def periksa_dex_audit(dex):
                 diff, off = uleb(off); acc, off = uleb(off)
                 code, off = uleb(off); idx += diff
                 hasil.append((idx, acc, code, jenis_daftar))
-        return hasil, off
+        return hasil, medan, off
     def kategori(t):
         return ("V" if t == "V" else "W" if t in ("J", "D")
                 else "R" if t[0] in "L[" else "I")
@@ -451,13 +470,22 @@ def periksa_dex_audit(dex):
         for o in ops: panjang[o] = n
     panjang[0x18] = 5
     terdefinisi = {}
+    akses_metode = {}
+    akses_medan = {}
     for nama_kelas, induk, classdata in classes:
-        daftar, _ = anggota(classdata)
+        daftar, daftar_medan, _ = anggota(classdata)
         terdefinisi[nama_kelas] = {
             (methods[i][2], methods[i][1][0], tuple(methods[i][1][1]))
             for i, _a, _c, _j in daftar}
+        for i, acc_m in daftar_medan:
+            akses_medan[(fields[i][0], fields[i][2],
+                         fields[i][1])] = acc_m
+        for i, acc_mt, _c, _j in daftar:
+            akses_metode[(methods[i][0], methods[i][2],
+                          methods[i][1][0],
+                          tuple(methods[i][1][1]))] = acc_mt
     for nama_kelas, induk, classdata in classes:
-        daftar, _ = anggota(classdata)
+        daftar, _daftar_medan, _ = anggota(classdata)
         for idx, acc, code, jenis_daftar in daftar:
             # Daftar metode DEX sah: maya tidak boleh
             # privat/statis/konstruktor, langsung wajib
@@ -510,7 +538,37 @@ def periksa_dex_audit(dex):
                           2 + units[pc+1] * 4 if k == 2 else
                           4 + ((units[pc+2] | units[pc+3] << 16)
                                * units[pc+1] + 1) // 2)
-                if op in (0x0A, 0x0B, 0x0C):
+                if op in (0x0E, 0x0F, 0x10, 0x11):
+                    # Opcode kembali wajib sekategori hasil
+                    # proto: void 0x0E, kategori1 0x0F,
+                    # lebar J/D 0x10, objek/larik 0x11.
+                    # Salah kategori = VerifyError ART.
+                    mau_kembali = {0x0E: "V", 0x0F: "I",
+                                   0x10: "W", 0x11: "R"}[op]
+                    wajib(mau_kembali == kategori(
+                        methods[idx][1][0]),
+                        "return opcode %#x kategori %s "
+                        "tidak sama hasil proto %s di "
+                        "%s->%s pc=%d"
+                        % (op, mau_kembali,
+                           methods[idx][1][0], nama_kelas,
+                           methods[idx][2], pc))
+                    sebelum = None
+                elif 0x52 <= op <= 0x6D:
+                    medan_tuju = fields[units[pc + 1]]
+                    akses_tuju = akses_medan.get(
+                        (medan_tuju[0], medan_tuju[2],
+                         medan_tuju[1]))
+                    wajib(not (medan_tuju[0] != nama_kelas
+                               and akses_tuju is not None
+                               and akses_tuju & 0x0002),
+                          "akses medan private lintas "
+                          "kelas %s->%s:%s dari %s->%s pc=%d"
+                          % (medan_tuju[0], medan_tuju[2],
+                             medan_tuju[1], nama_kelas,
+                             methods[idx][2], pc))
+                    sebelum = None
+                elif op in (0x0A, 0x0B, 0x0C):
                     mau = {0x0A: "I", 0x0B: "W", 0x0C: "R"}[op]
                     wajib(sebelum == mau,
                           "move-result kategori %s untuk hasil %s "
@@ -519,6 +577,16 @@ def periksa_dex_audit(dex):
                     sebelum = None
                 elif 0x6E <= op <= 0x78:
                     mm = methods[units[pc + 1]]
+                    akses_tuju = akses_metode.get(
+                        (mm[0], mm[2], mm[1][0],
+                         tuple(mm[1][1])))
+                    wajib(not (mm[0] != nama_kelas
+                               and akses_tuju is not None
+                               and akses_tuju & 0x0002),
+                          "panggil metode private lintas "
+                          "kelas %s->%s dari %s->%s pc=%d"
+                          % (mm[0], mm[2], nama_kelas,
+                             methods[idx][2], pc))
                     sebelum = kategori(mm[1][0])
                     kata = ((0 if op in (0x71, 0x77) else 1)
                             + sum(2 if t in "JD" else 1

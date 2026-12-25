@@ -13927,7 +13927,7 @@ def _rf_daftarkan_kelas(penyusun):
         statis_umum))
     langsung.append(metode(
         kelas_rf, "umumkan", (KOSONG, [TEKS_JAVA]),
-        statis_pribadi))
+        statis_umum))
     langsung.append(metode(
         kelas_rf, "izinDiberikan",
         (BENAR_SALAH, [TEKS_JAVA]), statis_pribadi))
@@ -13937,7 +13937,7 @@ def _rf_daftarkan_kelas(penyusun):
     langsung.append(metode(
         kelas_rf, "tutupSemua", (KOSONG, []), statis_umum))
     medan_statis = [dex.Medan(
-        kelas_rf, "konteks", KONTEKS, statis_pribadi)]
+        kelas_rf, "konteks", KONTEKS, statis_umum)]
     if penyusun.ada_rf_kamera:
         for nama, jenis in (
                 ("keadaanKamera", BILANGAN),
@@ -14014,9 +14014,15 @@ def _rf_daftarkan_kelas(penyusun):
             langsung.append(metode(kelas_rf, nama, proto, akses))
     if penyusun.ada_rf_audio:
         for nama, jenis in [('uriLagu', 'Landroid/net/Uri;'), ('keadaanAudio', 'I'), ('mintaBerhenti', 'I'), ('modeAudio', 'I'), ('utasAudio', 'Ljava/lang/Thread;'), ('trekAudio', 'Landroid/media/AudioTrack;'), ('efekGlobal', 'Landroid/media/audiofx/DynamicsProcessing;'), ('pengaturanEq', '[F'), ('koefisienEq', '[F'), ('keadaanSaringan', '[F'), ('lajuSampel', 'I'), ('laguDipilih', 'I'), ('globalAktif', 'I'), ('dataPCM', '[B'), ('lajuPCM', 'I'), ('tulisPertama', 'I'), ('crashDiumumkan', 'I')]:
+            # keadaanAudio dan mintaBerhenti ditulis
+            # RfUtasAudio lintas kelas: wajib public,
+            # private melempar IllegalAccessError.
             medan_statis.append(dex.Medan(
-                kelas_rf, nama, jenis, statis_pribadi))
-        for nama, proto, akses in [('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), 10), ('bacaPengaturanEq', ('V', []), 10), ('hitungKoefisien', ('V', []), 10), ('saringBiquad', ('F', ['F', 'I', 'I']), 10), ('prosesSaluran', ('F', ['F', 'I']), 10), ('prosesPenampung', ('V', ['[S', 'I']), 10), ('pilihLagu', ('I', []), 9), ('saatHasilPilih', ('V', ['I', 'I', 'Landroid/content/Intent;']), 9), ('putarLagu', ('I', []), 9), ('putarNadaContoh', ('I', []), 9), ('jedaLagu', ('I', []), 9), ('lanjutLagu', ('I', []), 9), ('berhentiLagu', ('I', []), 9), ('buatTrek', ('Z', ['I']), 10), ('tutupTrek', ('V', []), 10), ('tungguJeda', ('I', []), 10), ('putarBerkas', ('V', []), 10), ('putarContoh', ('V', []), 10), ('jalankanAudio', ('V', []), 10), ('terapkanSuaraGlobal', ('I', []), 9), ('matikanSuaraGlobal', ('I', []), 9), ('putarPCM', ('I', ['[B', 'I']), 9), ('putarDataPCM', ('V', []), 10), ('tandaiTahap', ('V', ['Ljava/lang/String;']), 10), ('catatCrash', ('V', ['Ljava/lang/Throwable;']), 9), ('pasangPenangkapCrash', ('V', []), 10), ('umumkanCatatanCrash', ('V', []), 10), ('buatDecoder', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;']), 10)]:
+                kelas_rf, nama, jenis,
+                statis_umum if nama in (
+                    "keadaanAudio", "mintaBerhenti")
+                else statis_pribadi))
+        for nama, proto, akses in [('bacaGlobalFloat', ('F', ['Ljava/lang/String;', 'F']), 10), ('bacaPengaturanEq', ('V', []), 10), ('hitungKoefisien', ('V', []), 10), ('saringBiquad', ('F', ['F', 'I', 'I']), 10), ('prosesSaluran', ('F', ['F', 'I']), 10), ('prosesPenampung', ('V', ['[S', 'I']), 10), ('pilihLagu', ('I', []), 9), ('saatHasilPilih', ('V', ['I', 'I', 'Landroid/content/Intent;']), 9), ('putarLagu', ('I', []), 9), ('putarNadaContoh', ('I', []), 9), ('jedaLagu', ('I', []), 9), ('lanjutLagu', ('I', []), 9), ('berhentiLagu', ('I', []), 9), ('buatTrek', ('Z', ['I']), 10), ('tutupTrek', ('V', []), 10), ('tungguJeda', ('I', []), 10), ('putarBerkas', ('V', []), 10), ('putarContoh', ('V', []), 10), ('jalankanAudio', ('V', []), 9), ('terapkanSuaraGlobal', ('I', []), 9), ('matikanSuaraGlobal', ('I', []), 9), ('putarPCM', ('I', ['[B', 'I']), 9), ('putarDataPCM', ('V', []), 10), ('tandaiTahap', ('V', ['Ljava/lang/String;']), 10), ('catatCrash', ('V', ['Ljava/lang/Throwable;']), 9), ('pasangPenangkapCrash', ('V', []), 10), ('umumkanCatatanCrash', ('V', []), 10), ('buatDecoder', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;']), 10)]:
             langsung.append(metode(kelas_rf, nama, proto, akses))
     kelas_objek = dex.Kelas(
         kelas_rf, OBJEK_INDUK, AKSES_UMUM | AKSES_FINAL,
@@ -19999,7 +20005,7 @@ def _rf_audio_runtimefrasa_buatdecoder(e):
     e.lompat_nol(10, L6)
     e.statis('Landroid/media/MediaCodec;', 'createByCodecName', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;']), [5], hasil=0, objek=True)
     e.lompat_nol(0, L6)
-    e.kembali(0)
+    e.kembali(0, objek=True)
     e.tandai(L6)
     e.const(10, 1)
     e.hitung(144, 7, 7, 10)
@@ -20021,7 +20027,7 @@ def _rf_audio_runtimefrasa_buatdecoder(e):
     e.tangkap(10)
     e.const(0, 0)
     e.tandai(L11)
-    e.kembali(0)
+    e.kembali(0, objek=True)
     e.selesai()
 
 def _rf_audio_rfutasaudio_uncaughtexception(e):
@@ -21067,7 +21073,12 @@ def _isi_fungsi(penyusun, nama):
         bingkai.perakit.const_teks(
             register, penyusun.penulis.indeks_string_dari(""))
         bingkai.perakit.kembali(register, objek=True)
-    elif hasil.startswith("bentuk:"):
+    elif hasil == "byte" or hasil.startswith("bentuk:"):
+        # Hasil byte adalah larik [B: kembali jatuh-tembus
+        # wajib return-object, sama bkBangkitSatuFungsi
+        # penyusun (bkApakahObjekJenis byte = 1, opcode 17).
+        # Return kategori1 di sini membuat ART menolak
+        # seluruh kelas dengan VerifyError.
         register = bingkai.sementara(0)
         bingkai.perakit.const_bilangan(register, 0)
         bingkai.perakit.kembali(register, objek=True)

@@ -3674,7 +3674,16 @@ fungsi rfDaftarSendiri nama berjenis teks kembaliJenis berjenis teks masukan ber
     dxAturMetodeTerakhir aksesRf jenisRf
 selesai fungsi
 fungsi rfMedanSendiri nama berjenis teks jenisNilai berjenis teks
-    dxDaftarMedan (rfKelas) nama jenisNilai 10
+catatan konteks ditulis layar penerima hasil dan
+catatan keadaanAudio serta mintaBerhenti ditulis
+catatan RfUtasAudio, semuanya lintas kelas: wajib
+catatan public 9, private 10 melempar
+catatan IllegalAccessError di HP.
+    buat aksesMedanRf berjenis angka sama dengan 10
+    jika nama sama dengan "konteks" atau nama sama dengan "keadaanAudio" atau nama sama dengan "mintaBerhenti"
+        ubah aksesMedanRf sama dengan 9
+    selesai jika
+    dxDaftarMedan (rfKelas) nama jenisNilai aksesMedanRf
 selesai fungsi
 fungsi rfDaftarkanSiklusLayar kelas berjenis teks
     jika rfAdaRuntime sama dengan 0
@@ -3770,7 +3779,7 @@ fungsi rfDaftarkanRuntime
     dxDaftarMetode (rfKelas) "<init>" "V" ""
     dxAturMetodeTerakhir 65537 0
     dxDaftarMetode (rfKelas) "umumkan" "V" "Ljava/lang/String;"
-    dxAturMetodeTerakhir 10 0
+    dxAturMetodeTerakhir 9 0
     dxDaftarMetode (rfKelas) "izinDiberikan" "Z" "Ljava/lang/String;"
     dxAturMetodeTerakhir 10 0
     dxDaftarMetode (rfKelas) "ambilKonteks" "Z" ""
@@ -3873,7 +3882,7 @@ fungsi rfDaftarAudio4
     rfDaftarSendiri "tungguJeda" "I" "" 100
     rfDaftarSendiri "putarBerkas" "V" "" 100
     rfDaftarSendiri "putarContoh" "V" "" 100
-    rfDaftarSendiri "jalankanAudio" "V" "" 100
+    rfDaftarSendiri "jalankanAudio" "V" "" 90
     rfDaftarSendiri "terapkanSuaraGlobal" "I" "" 90
     rfDaftarSendiri "matikanSuaraGlobal" "I" "" 90
     rfDaftarSendiri "putarPCM" "I" "[B I" 90
@@ -9150,7 +9159,7 @@ fungsi rfBangkitAudio_runtimefrasa_buatdecoder
     ijPanggilStatis "Landroid/media/MediaCodec;" "createByCodecName" "Landroid/media/MediaCodec;" "Ljava/lang/String;"
     jnHasil 0 1
     rfLompatNol 0 6
-    jnKembali 0 0
+    jnKembali 0 1
     rfTandai 6
     jnConstAngka 10 1
     jnHitung 144 7 7 10
@@ -9174,7 +9183,7 @@ fungsi rfBangkitAudio_runtimefrasa_buatdecoder
     jnPindahPengecualian 10
     jnConstAngka 0 0
     rfTandai 11
-    jnKembali 0 0
+    jnKembali 0 1
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
     rfPasang "buatDecoder" "Landroid/media/MediaCodec;" "Ljava/lang/String;" 140102

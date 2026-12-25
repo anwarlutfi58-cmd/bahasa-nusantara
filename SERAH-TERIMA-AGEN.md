@@ -169,3 +169,37 @@ utamanya, bukan lagi XML dan Java.
   sudah terpisah penuh. Equalizer v1.0.18 uji /
   Nusantara v0.8.26 menunggu vonis Bos; belum
   terbukti di Galaxy A06 dan emulator.
+- Perbaikan akar Equalizer kelima, 25 Desember 2026:
+  reproduksi emulator resmi membuktikan akar crash
+  sejak v1.0.13 bukan intent/diagnostik: buatDecoder
+  mengembalikan MediaCodec tetapi emisi kembali
+  memakai return 0x0F di dua titik, seharusnya
+  return-object 0x11, ART menolak RuntimeFrasa
+  dengan VerifyError saat Pilih lagu/Nada
+  contoh/onPause pertama disentuh; v1.0.12 bisa
+  memilih karena decoder lunak belum ada.
+  Diperbaiki berpasangan penyusun umum5 dan cermin
+  susun_gabungan kedua repo. Audit seluruh DEX:
+  konteks, umumkan, jalankanAudio, keadaanAudio,
+  mintaBerhenti diakses private lintas kelas (pasti
+  IllegalAccessError), kelimanya kini public static
+  kedua sisi. Kembali jatuh-tembus hasil byte cermin
+  menjadi return-object sama penyusun (137 titik di
+  DEX penyusun). Gerbang periksa_apk kedua repo
+  menolak return kategori salah vs proto dan akses
+  private lintas kelas, terbukti menolak APK
+  v1.0.18 lama; audit DEX akhir 0 temuan, bootstrap
+  gen1 sama gen2 byte-identik. Bukti ketuk emulator
+  Android 14 x86_64 pada Equalizer v1.0.19 uji
+  akhir: Beranda terbuka, Pilih lagu membuka
+  pemilih tanpa FATAL, lagu contoh dipilih kembali
+  ke Beranda, Putar menjadi Berhenti status Lagu
+  diputar utas MediaCodec hidup, Berhenti
+  mengembalikan Putar, Nada contoh diputar, menu
+  Equalizer/Crossover/Preset/Pengaturan/Bantuan
+  terbuka dan kembali, pid sama, logcat tanpa
+  FATAL/VerifyError/IllegalAccessError. Emulator
+  tanpa audio, bunyi tidak didengar di sini.
+  Equalizer v1.0.19 uji / Nusantara v0.8.27
+  menunggu vonis Bos di Galaxy A06; jangan klaim
+  terbukti di HP Bos sebelum vonisnya.
