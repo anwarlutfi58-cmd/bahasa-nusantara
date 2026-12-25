@@ -203,3 +203,33 @@ utamanya, bukan lagi XML dan Java.
   Equalizer v1.0.19 uji / Nusantara v0.8.27
   menunggu vonis Bos di Galaxy A06; jangan klaim
   terbukti di HP Bos sebelum vonisnya.
+- Perbaikan akar Equalizer keenam, 25 Desember 2026:
+  Bos melaporkan v1.0.19 lagu mati sesudah keluar
+  menu Equalizer/Crossover/Preset, status tetap
+  membacakan sedang diputar. Akarnya model layar:
+  penyusun membuat tiap layar Activity sendiri dan
+  onDestroy semua layar memanggil berhentiLagu, jadi
+  menutup menu membunuh lagu Beranda, sedangkan
+  status dan label badan tidak disentuh runtime.
+  Cermin memakai satu Activity LayarUtama dengan
+  tumpukan internal, jadi onDestroy di sana memang
+  hanya saat aplikasi ditutup; jangan menyamakan
+  onDestroy dengan aplikasi ditutup di penyusun.
+  Kini berhentiLagu di onDestroy hanya layar utama
+  (layar pertama, jalur lama LayarUtama), layar menu
+  hanya tutupSemua, dan onResume tiap layar
+  menyegarkan konteks RuntimeFrasa lewat
+  pasangKonteks, kini ada di penyusun sama cermin,
+  serta konteks PustakaBerkas di penyusun, supaya
+  isFinishing di tungguJeda tidak membunuh utas dari
+  konteks menu yang sudah finish. Gerbang
+  periksa_apk kedua repo menolak onDestroy layar
+  bukan peluncur manifes yang memanggil berhentiLagu
+  dan mewajibkan onResume pasangKonteks tiap
+  Activity, terbukti menolak APK v1.0.19 lama.
+  Bootstrap gen1 sama gen2 byte-identik. Bukti ketuk
+  emulator urutan baru, Putar lalu buka dan kembali
+  tiap menu selagi berbunyi, menyusul. Equalizer
+  v1.0.20 uji / Nusantara v0.8.28 menunggu vonis Bos
+  di Galaxy A06; jangan klaim bunyi sesudah keluar
+  menu terbukti sebelum vonisnya.

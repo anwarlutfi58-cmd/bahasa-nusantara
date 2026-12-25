@@ -3689,10 +3689,13 @@ fungsi rfDaftarkanSiklusLayar kelas berjenis teks
     jika rfAdaRuntime sama dengan 0
         kembali
     selesai jika
+    dxDaftarMetode kelas "onResume" "V" ""
+    dxAturMetodeTerakhir 1 1
     dxDaftarMetode kelas "onPause" "V" ""
     dxAturMetodeTerakhir 1 1
     dxDaftarMetode kelas "onDestroy" "V" ""
     dxAturMetodeTerakhir 1 1
+    dxTambahMetodeRef "Landroid/app/Activity;" "onResume" "V" ""
     dxTambahMetodeRef "Landroid/app/Activity;" "onPause" "V" ""
     dxTambahMetodeRef "Landroid/app/Activity;" "onDestroy" "V" ""
     jika rfAdaPilihLagu sama dengan 1
@@ -3701,16 +3704,36 @@ fungsi rfDaftarkanSiklusLayar kelas berjenis teks
         dxTambahMetodeRef "Landroid/app/Activity;" "onActivityResult" "V" "I I Landroid/content/Intent;"
     selesai jika
 selesai fungsi
-fungsi rfKodeSiklusLayar namaSuper berjenis teks menghasilkan byte
-catatan v1 diri. Super dulu, lalu tutup semua runtime
+fungsi rfKodeSiklusLayar namaSuper berjenis teks layarUtama berjenis angka menghasilkan byte
+catatan v1 diri. Super dulu. onResume menyegarkan
+catatan konteks runtime dan pustaka berkas ke layar
+catatan yang di depan, supaya sesudah menu ditutup
+catatan konteks tidak menunjuk Activity menu yang
+catatan sudah finish dan pemeriksaan isFinishing di
+catatan tungguJeda tidak membunuh utas audio.
+catatan onPause dan onDestroy menutup semua runtime
 catatan frasa supaya kamera, rekaman, dan pencarian
 catatan bluetooth tidak bocor saat layar berhenti.
+catatan berhentiLagu hanya dari onDestroy layar
+catatan utama: tiap layar program adalah Activity
+catatan sendiri, jadi onDestroy layar menu tidak
+catatan boleh memutus lagu yang berbunyi di Beranda.
+catatan Akar lagu mati sesudah keluar menu Equalizer
+catatan v1.0.19, status badan tetap Lagu diputar.
     rfMulaiMetode 4
     svAtur1 1
     ijPanggilSuper "Landroid/app/Activity;" namaSuper "V" ""
+    jika namaSuper sama dengan "onResume"
+        svMedanStatis 105 1 (dxIndeksMedan u5KelasPustakaBerkas "konteks" "Landroid/content/Context;")
+        svAtur1 1
+        rfSendiri "pasangKonteks" "V" "Landroid/content/Context;"
+        jnKembaliKosong
+        jnSelesaiMetode
+        kembali jnKataJadiByte
+    selesai jika
     ubah svBanyakReg sama dengan 0
     rfSendiri "tutupSemua" "V" ""
-    jika namaSuper sama dengan "onDestroy" dan rfAdaAudio sama dengan 1
+    jika namaSuper sama dengan "onDestroy" dan layarUtama sama dengan 1 dan rfAdaAudio sama dengan 1
         ubah svBanyakReg sama dengan 0
         rfSendiri "berhentiLagu" "I" ""
     selesai jika
@@ -3718,14 +3741,16 @@ catatan bluetooth tidak bocor saat layar berhenti.
     jnSelesaiMetode
     kembali jnKataJadiByte
 selesai fungsi
-fungsi rfPasangSiklusLayar kelas berjenis teks
+fungsi rfPasangSiklusLayar kelas berjenis teks layarUtama berjenis angka
     jika rfAdaRuntime sama dengan 0
         kembali
     selesai jika
+    dxPilihMetodeDef kelas "onResume" "V" ""
+    dxTetapkanKode (rfKodeSiklusLayar "onResume" layarUtama) 2 1 1
     dxPilihMetodeDef kelas "onPause" "V" ""
-    dxTetapkanKode (rfKodeSiklusLayar "onPause") 2 1 1
+    dxTetapkanKode (rfKodeSiklusLayar "onPause" layarUtama) 2 1 1
     dxPilihMetodeDef kelas "onDestroy" "V" ""
-    dxTetapkanKode (rfKodeSiklusLayar "onDestroy") 2 1 1
+    dxTetapkanKode (rfKodeSiklusLayar "onDestroy" layarUtama) 2 1 1
     jika rfAdaPilihLagu sama dengan 1
         dxPilihMetodeDef kelas "onActivityResult" "V" "I I Landroid/content/Intent;"
         buat kodeHasilPilih sama dengan rfKodeHasilPilih
@@ -3778,6 +3803,8 @@ fungsi rfDaftarkanRuntime
     rfMedanSendiri "konteks" "Landroid/content/Context;"
     dxDaftarMetode (rfKelas) "<init>" "V" ""
     dxAturMetodeTerakhir 65537 0
+    dxDaftarMetode (rfKelas) "pasangKonteks" "V" "Landroid/content/Context;"
+    dxAturMetodeTerakhir 9 0
     dxDaftarMetode (rfKelas) "umumkan" "V" "Ljava/lang/String;"
     dxAturMetodeTerakhir 9 0
     dxDaftarMetode (rfKelas) "izinDiberikan" "Z" "Ljava/lang/String;"
@@ -4171,6 +4198,7 @@ fungsi rfPasangRuntime
         kembali
     selesai jika
     rfBangkitInit
+    rfBangkitPasangKonteks
     rfBangkitUmumkan
     rfBangkitIzinDiberikan
     rfBangkitAmbilKonteks
@@ -9543,6 +9571,18 @@ fungsi rfBangkitInit
     ubah rfIndukPasang sama dengan "Ljava/lang/Object;"
     rfBangkitInitKelas
 selesai fungsi
+fungsi rfBangkitPasangKonteks
+catatan v1 konteks masuk, sama cermin susun_gabungan:
+catatan konteks Activity layar yang di depan disimpan
+catatan supaya penanggap latar dan tungguJeda memakai
+catatan layar yang hidup, bukan menu yang sudah tutup.
+    rfMulaiMetode 4
+    rfSimpanStatis 1 "konteks" "Landroid/content/Context;"
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "pasangKonteks" "V" "Landroid/content/Context;" 20101
+selesai fungsi
 fungsi rfBangkitUmumkan
 catatan v2 teks masuk, v0 konteks dan Toast, v1 angka.
 catatan Toast gagal dari utas latar ditelan supaya
@@ -11591,7 +11631,7 @@ fungsi bangunDexUmum5 menghasilkan byte
         dxPilihMetodeDef u5KelasLayarUtama "onClick" "V" "Landroid/view/View;"
         dxTetapkanKode kodeOnClickLayar 10 2 3
         u5PasangIzinJalan u5KelasLayarUtama 0
-        rfPasangSiklusLayar u5KelasLayarUtama
+        rfPasangSiklusLayar u5KelasLayarUtama 1
     selesai jika
     dxPilihMetodeDef u5KelasPustakaBerkas "<init>" "V" ""
     dxTetapkanKode kodeInitPustakaUmum5 1 1 1
@@ -22963,7 +23003,11 @@ fungsi ly2PasangKelas layarIdx berjenis angka
         dxTetapkanKode (ly2KodeOnInit layarIdx) 10 2 3
     selesai jika
     u5PasangIzinJalan kelas layarIdx
-    rfPasangSiklusLayar kelas
+    buat layarUtamaRf sama dengan 0
+    jika layarIdx sama dengan 1
+        ubah layarUtamaRf sama dengan 1
+    selesai jika
+    rfPasangSiklusLayar kelas layarUtamaRf
     jika ly2AdaAksiLayar layarIdx sama dengan 1
         dxPilihMetodeDef kelas "aksiAkses" "Z" "I"
         dxTetapkanKode (ly2KodeAksiAkses layarIdx) 10 2 3

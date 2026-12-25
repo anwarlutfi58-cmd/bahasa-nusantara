@@ -333,7 +333,111 @@ def periksa_dexdump_resmi(dex, nama="classes.dex"):
     return "lulus exit 0 (%s)" % dexdump
 
 
-def periksa_dex_audit(dex):
+def _peluncur_manifes(manifes):
+    """Nama kelas Activity peluncur dari manifes biner:
+    activity yang intent-filter-nya memuat action MAIN
+    dan category LAUNCHER. Mengembalikan deskriptor DEX
+    atau None bila tidak ditemukan."""
+    if not manifes or len(manifes) < 8:
+        return None
+    def u16(o): return struct.unpack_from("<H", manifes, o)[0]
+    def u32(o): return struct.unpack_from("<I", manifes, o)[0]
+    strings = []
+    unsur = []
+    tumpukan = []
+    off = 8
+    while off + 8 <= len(manifes):
+        jenis, _kepala, ukuran = struct.unpack_from(
+            "<HHI", manifes, off)
+        if ukuran < 8 or off + ukuran > len(manifes):
+            break
+        if jenis == 0x0001:
+            # String pool: jumlah, gaya, bendera, awal
+            # string, awal gaya, lalu offset tiap string.
+            jumlah = u32(off + 8)
+            bendera = u32(off + 16)
+            awal = u32(off + 20)
+            utf8 = bool(bendera & 0x100)
+            for i in range(jumlah):
+                p = off + awal + u32(off + 28 + 4 * i)
+                if utf8:
+                    # Panjang UTF-16 lalu UTF-8, masing-masing
+                    # 1-2 byte, lalu byte UTF-8 dan nol.
+                    for _ in range(2):
+                        if manifes[p] & 0x80:
+                            p += 2
+                        else:
+                            p += 1
+                    akhir = manifes.index(b"\x00", p)
+                    strings.append(manifes[p:akhir].decode(
+                        "utf-8", "replace"))
+                else:
+                    n = u16(p); p += 2
+                    if n & 0x8000:
+                        n = ((n & 0x7FFF) << 16) | u16(p)
+                        p += 2
+                    strings.append(manifes[p:p + 2 * n].decode(
+                        "utf-16-le", "replace"))
+        elif jenis == 0x0102:
+            # Start element: namespace, nama, awal atribut,
+            # ukuran atribut, jumlah atribut, lalu atribut
+            # 20 byte: namespace, nama, nilai mentah,
+            # ukuran nilai, nol, jenis, data.
+            nama_idx = u32(off + 20)
+            nama = strings[nama_idx] \
+                if nama_idx < len(strings) else ""
+            awal_atribut = u16(off + 24)
+            ukuran_atribut = u16(off + 26)
+            jumlah_atribut = u16(off + 28)
+            atribut = {}
+            for i in range(jumlah_atribut):
+                a = off + 16 + awal_atribut + \
+                    i * ukuran_atribut
+                an_idx = u32(a + 4)
+                mentah = u32(a + 8)
+                jenis_nilai = manifes[a + 15]
+                data = u32(a + 16)
+                an = strings[an_idx] \
+                    if an_idx < len(strings) else ""
+                nilai = None
+                if mentah != 0xFFFFFFFF and \
+                        mentah < len(strings):
+                    nilai = strings[mentah]
+                elif jenis_nilai == 0x03 and \
+                        data < len(strings):
+                    nilai = strings[data]
+                atribut[an] = nilai
+            tumpukan.append((nama, atribut))
+            unsur.append((list(tumpukan), nama, atribut))
+        elif jenis == 0x0103:
+            if tumpukan:
+                tumpukan.pop()
+        off += ukuran
+    for jalur, nama, atribut in unsur:
+        if nama != "activity" or not atribut.get("name"):
+            continue
+        kelas = atribut["name"]
+        # Anak intent-filter activity ini: action MAIN
+        # dan category LAUNCHER di bawah jalur yang sama.
+        ada_main = ada_launcher = False
+        for jalur2, nama2, atribut2 in unsur:
+            if len(jalur2) != len(jalur) + 2 or \
+                    jalur2[:len(jalur)] != jalur or \
+                    jalur2[-2][0] != "intent-filter":
+                continue
+            nilai = atribut2.get("name") or ""
+            if nama2 == "action" and \
+                    nilai == "android.intent.action.MAIN":
+                ada_main = True
+            if nama2 == "category" and nilai == \
+                    "android.intent.category.LAUNCHER":
+                ada_launcher = True
+        if ada_main and ada_launcher:
+            return "L" + kelas.replace(".", "/") + ";"
+    return None
+
+
+def periksa_dex_audit(dex, manifes=None):
     """Gerbang crash 2026-12-25: return berkategori salah
     terhadap proto (buatDecoder return 0x0F untuk hasil
     MediaCodec, VerifyError saat kelas RuntimeFrasa
@@ -341,6 +445,16 @@ def periksa_dex_audit(dex):
     dan akses anggota private lintas kelas (konteks,
     umumkan, jalankanAudio, keadaanAudio, mintaBerhenti:
     IllegalAccessError) wajib ditolak sebelum rilis.
+    Gerbang lagu mati keluar menu 2026-12-25: penyusun
+    membuat tiap layar Activity sendiri, jadi onDestroy
+    layar menu yang memanggil RuntimeFrasa.berhentiLagu
+    memutus lagu Beranda sesudah keluar menu Equalizer/
+    Crossover/Preset v1.0.19 (status tetap Lagu diputar).
+    berhentiLagu hanya boleh dari onDestroy Activity
+    peluncur manifes, wajib ada di sana bila runtime
+    audio ada, dan tiap Activity wajib onResume yang
+    memanggil pasangKonteks supaya konteks tidak menunjuk
+    Activity menu yang sudah finish.
     Gerbang crash 2026-12-21: cacat yang lolos simulator
     tetapi ditolak ART saat aplikasi dibuka. Menolak
     deskriptor tipe rusak, move-result salah kategori,
@@ -472,6 +586,7 @@ def periksa_dex_audit(dex):
     terdefinisi = {}
     akses_metode = {}
     akses_medan = {}
+    panggilan = {}
     for nama_kelas, induk, classdata in classes:
         daftar, daftar_medan, _ = anggota(classdata)
         terdefinisi[nama_kelas] = {
@@ -577,6 +692,9 @@ def periksa_dex_audit(dex):
                     sebelum = None
                 elif 0x6E <= op <= 0x78:
                     mm = methods[units[pc + 1]]
+                    panggilan.setdefault(
+                        (nama_kelas, nama_m), set()).add(
+                        (mm[0], mm[2]))
                     akses_tuju = akses_metode.get(
                         (mm[0], mm[2], mm[1][0],
                          tuple(mm[1][1])))
@@ -611,6 +729,45 @@ def periksa_dex_audit(dex):
                 else:
                     sebelum = None
                 pc += ln
+    # Siklus layar: hanya bila runtime frasa ada di DEX.
+    kelas_runtime = [k for k, _i, _c in classes
+                     if k.endswith("/RuntimeFrasa;")]
+    if kelas_runtime:
+        runtime = kelas_runtime[0]
+        aktivitas = [k for k, induk, _c in classes
+                     if induk == "Landroid/app/Activity;"]
+        wajib(aktivitas,
+              "runtime frasa tanpa kelas Activity")
+        ada_audio = ("berhentiLagu", "I", ()) in \
+            terdefinisi.get(runtime, set())
+        if ada_audio:
+            peluncur = _peluncur_manifes(manifes)
+            wajib(peluncur in aktivitas,
+                  "Activity peluncur manifes %r tidak ada "
+                  "di DEX" % peluncur)
+            for kelas_a in aktivitas:
+                memanggil = (runtime, "berhentiLagu") in \
+                    panggilan.get((kelas_a, "onDestroy"),
+                                  set())
+                if kelas_a == peluncur:
+                    wajib(memanggil,
+                          "onDestroy peluncur %s wajib "
+                          "berhentiLagu" % kelas_a)
+                else:
+                    wajib(not memanggil,
+                          "onDestroy layar menu %s memanggil "
+                          "berhentiLagu, lagu mati sesudah "
+                          "keluar menu" % kelas_a)
+        for kelas_a in aktivitas:
+            wajib(("onResume", "V", ()) in
+                  terdefinisi.get(kelas_a, set()),
+                  "Activity %s tanpa onResume penyegar "
+                  "konteks" % kelas_a)
+            wajib((runtime, "pasangKonteks") in
+                  panggilan.get((kelas_a, "onResume"),
+                                set()),
+                  "onResume %s tidak memanggil "
+                  "pasangKonteks" % kelas_a)
     return {"audit_dex": "lulus"}
 
 
@@ -649,7 +806,7 @@ def periksa(apk, paket="id.pla.bahasa", label="Nusantara",
             if n.startswith("classes") and n.endswith(".dex")):
         hasil["dexdump_resmi_" + nama_dex] = \
             periksa_dexdump_resmi(arsip.read(nama_dex), nama_dex)
-    hasil.update(periksa_dex_audit(dex))
+    hasil.update(periksa_dex_audit(dex, manifes))
     wajib(a_paket_ada(manifes, dex, paket),
           "paket %s tidak ada di manifes/DEX" % paket)
     hasil["label_dex_tepat"] = hitung_label_dex_tepat(dex, label)

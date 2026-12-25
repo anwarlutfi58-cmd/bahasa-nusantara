@@ -5375,6 +5375,8 @@ class Penyusun:
                            (KOSONG, [BUNDEL]), AKSES_TERLINDUNG)]
         if self.ada_runtime:
             maya += [
+                dex.Metode(self.nama_kelas, "onResume",
+                           (KOSONG, []), AKSES_TERLINDUNG),
                 dex.Metode(self.nama_kelas, "onPause",
                            (KOSONG, []), AKSES_TERLINDUNG),
                 dex.Metode(self.nama_kelas, "onDestroy",
@@ -13601,6 +13603,7 @@ def _rf_ref_luar(penyusun):
         (TOAST, "makeText",
          (TOAST, [KONTEKS, RANGKAIAN, BILANGAN])),
         (TOAST, "show", (KOSONG, [])),
+        (AKTIVITAS, "onResume", (KOSONG, [])),
         (AKTIVITAS, "onPause", (KOSONG, [])),
         (AKTIVITAS, "onDestroy", (KOSONG, [])),
     ]
@@ -14312,10 +14315,32 @@ def _isi_hasil_pilih(penyusun):
 
 
 def _isi_siklus_runtime(penyusun):
+    # onResume LayarUtama: super dulu, lalu pasang konteks
+    # layar yang di depan. Di penyusun tiap layar adalah
+    # Activity sendiri dan onResume tiap layar menyegarkan
+    # konteks RuntimeFrasa dan PustakaBerkas; tanpa itu
+    # konteks menunjuk Activity menu yang sudah finish dan
+    # pemeriksaan isFinishing di tungguJeda membunuh utas
+    # audio. Model cermin satu Activity, jadi di sini cukup
+    # pasangKonteks(this).
     # onPause/onDestroy LayarUtama: super dulu, lalu
     # RuntimeFrasa.tutupSemua() supaya kamera, rekaman, dan
     # pencarian bluetooth tidak bocor saat layar berhenti.
+    # berhentiLagu hanya onDestroy layar utama ini. Di
+    # penyusun onDestroy layar menu TIDAK boleh
+    # berhentiLagu: itulah akar lagu mati sesudah keluar
+    # menu Equalizer/Crossover/Preset v1.0.19, status badan
+    # tetap Lagu diputar tetapi audio mati.
     p = penyusun.penulis
+    r = Perakit()
+    r.panggil(0x6F, p.indeks_metode_dari(
+        AKTIVITAS, "onResume", (KOSONG, [])), [1])
+    r.panggil(0x71, p.indeks_metode_dari(
+        penyusun.kelas_runtime, "pasangKonteks",
+        (KOSONG, [KONTEKS])), [1])
+    r.kembali()
+    penyusun.metode["onResume"].kode = dex.Kode(
+        2, 1, 1, r.selesai())
     for nama in ("onPause", "onDestroy"):
         r = Perakit()
         r.panggil(0x6F, p.indeks_metode_dari(

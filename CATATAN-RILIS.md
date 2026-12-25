@@ -1,5 +1,32 @@
 # Nusantara
 
+Versi 0.8.28 (25 Desember 2026, sekelas PLA Equalizer
+v1.0.20): akar lagu mati sesudah keluar menu
+Equalizer/Crossover/Preset v1.0.19, status badan
+tetap Lagu diputar. Penyusun membuat tiap layar
+Activity sendiri dan onDestroy semua layar memanggil
+berhentiLagu, jadi menutup menu membunuh lagu
+Beranda. Kini berhentiLagu di onDestroy hanya dari
+layar utama, layar menu hanya tutupSemua, dan tiap
+layar mendapat onResume yang menyegarkan konteks
+RuntimeFrasa lewat pasangKonteks, metode yang kini
+ada juga di penyusun sama cermin, serta konteks
+PustakaBerkas ke layar yang di depan. Diperbaiki
+berpasangan penyusun umum5 dan cermin
+susun_gabungan kedua repo; model layar cermin satu
+Activity mendapat onResume setara. Gerbang
+periksa_apk kedua repo menolak onDestroy layar bukan
+peluncur manifes yang memanggil berhentiLagu,
+mewajibkan berhentiLagu di onDestroy peluncur bila
+runtime audio ada, dan mewajibkan onResume
+pasangKonteks tiap Activity, terbukti menolak APK
+Equalizer v1.0.19 lama. Bootstrap gen1 sama gen2
+byte-identik. Aturan bahasa 0.9 tidak berubah.
+Ditandatangani kunci bersama PLA di CI. Bukti ketuk
+emulator urutan baru menyusul; belum terbukti bunyi
+sesudah keluar menu di Galaxy A06, menunggu vonis
+Bos.
+
 Versi 0.8.27 (25 Desember 2026, sekelas PLA Equalizer
 v1.0.19): akar crash Pilih lagu sejak Equalizer
 v1.0.13 terbukti di emulator resmi, bukan intent dan
