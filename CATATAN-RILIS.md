@@ -1,5 +1,22 @@
 # Nusantara
 
+Versi 0.8.25 (25 Desember 2026, sekelas PLA Equalizer
+v1.0.16): penyusun dan cermin berpasangan mendapat
+perbaikan hasil pemilih berkas. Konteks disegarkan
+dari layar penerima hasil, galat hasil pilihan
+diumumkan dengan nama galat persisnya, catatan crash
+palsu cadangan pemilih dihapus, penanda tahap selesai
+hanya sesudah lagu tersimpan atau dibatalkan, outs
+onActivityResult disamakan. Aturan bahasa 0.9 tidak
+berubah. Ditandatangani kunci bersama PLA di CI.
+Belum terbukti pemilih Equalizer di Galaxy A06,
+menunggu uji Bos.
+
+Versi 0.8.24 (25 Desember 2026, sekelas PLA Equalizer
+v1.0.15): intent pemilih bentuk v1.0.12 tanpa
+addFlags, izin menetap dimasker, galat diumumkan
+persis. Digantikan v0.8.25.
+
 Versi 0.8.23 (24 Desember 2026, sekelas PLA Equalizer
 v1.0.14): penyusun dan cermin berpasangan mendapat
 perbaikan pemilih berkas Equalizer. Seluruh jalur pilih

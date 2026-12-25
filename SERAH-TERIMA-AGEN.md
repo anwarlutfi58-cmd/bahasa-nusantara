@@ -127,3 +127,11 @@ utamanya, bukan lagi XML dan Java.
   addFlags izin URI, izin persisten dimasker dari hasil,
   galat pemilih/hasil diumumkan persis namanya.
   Equalizer v1.0.15 uji menunggu vonis Bos.
+- Perbaikan pemilih berkas Equalizer ketiga, 25 Desember
+  2026: audit DEX menemukan hasil pilihan bisa gagal
+  diam-diam (konteks tidak disegarkan, galat ditelan,
+  catatan crash palsu, tahap selesai sebelum tersimpan).
+  Konteks kini dipasang dari layar penerima hasil, galat
+  diumumkan persis, catatan palsu dihapus. Equalizer
+  v1.0.16 uji / Nusantara v0.8.25 menunggu vonis Bos;
+  belum terbukti di Galaxy A06.

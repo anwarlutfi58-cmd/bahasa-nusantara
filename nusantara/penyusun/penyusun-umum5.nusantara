@@ -3722,7 +3722,7 @@ fungsi rfPasangSiklusLayar kelas berjenis teks
         buat kodeHasilPilih sama dengan rfKodeHasilPilih
         ubah dxJumlahCobaBerikut sama dengan panjang jnCobaAwal
         ubah dxEkorBerikut sama dengan jnEkorCoba
-        dxTetapkanKodeCoba kodeHasilPilih 7 4 3
+        dxTetapkanKodeCoba kodeHasilPilih 7 4 4
     selesai jika
 selesai fungsi
 fungsi rfKodeHasilPilih menghasilkan byte
@@ -6228,8 +6228,6 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     jnKembali 0 0
     rfTandai 3
     jnPindahPengecualian 3
-    svAtur1 3
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     svBaru 1 "Landroid/content/Intent;"
     svTeks 2 "android.intent.action.GET_CONTENT"
     svAtur2 1 2
@@ -6267,6 +6265,9 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     jnHasil 9 1
     svAtur1 9
     rfSendiri "umumkan" "V" "Ljava/lang/String;"
+    svTeks 9 "selesai"
+    svAtur1 9
+    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     jnConstAngka 0 0
     jnKembali 0 0
     jnSelesaiMetode
@@ -6274,14 +6275,15 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     rfPasang "pilihLagu" "I" "" 100005
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
-    rfMulaiMetode 7
+    rfMulaiMetode 9
     jnConstAngka 0 7102
     rfLompatJika 50 7 0 1
     jnKembaliKosong
     rfTandai 1
-    svTeks 3 "selesai"
-    svAtur1 3
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
+    rfMulaiCoba 6 7
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "ambilKonteks" "Z" ""
+    jnHasil 0 0
     jnConstAngka 0 (0 kurang 1)
     rfLompatJika 51 8 0 2
     rfLompatNol 9 2
@@ -6292,6 +6294,9 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfSimpanStatis 1 "uriLagu" "Landroid/net/Uri;"
     jnConstAngka 0 1
     rfSimpanStatis 0 "laguDipilih" "I"
+    svTeks 3 "selesai"
+    svAtur1 3
+    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfMulaiCoba 3 4
     svAtur1 9
     ijPanggilVirtual "Landroid/content/Intent;" "getFlags" "I" ""
@@ -6316,10 +6321,32 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     rfTandai 5
     rfUmumkan "Lagu dipilih. Ketuk Putar untuk memutar."
+    rfTandai 6
+    rfLompat 8
+    rfTandai 7
+    jnPindahPengecualian 0
+    svAtur1 0
+    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
+    svAtur1 0
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 9 "Hasil pilihan lagu gagal. Galat "
+    svAtur2 9 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 9 1
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
+    rfTandai 8
     jnKembaliKosong
     rfTandai 2
+    svTeks 3 "selesai"
+    svAtur1 3
+    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfUmumkan "Pemilihan lagu dibatalkan."
-    jnKembaliKosong
+    rfLompat 6
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
     rfPasang "saatHasilPilih" "V" "I I Landroid/content/Intent;" 100304
