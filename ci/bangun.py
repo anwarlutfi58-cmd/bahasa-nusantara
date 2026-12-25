@@ -90,7 +90,26 @@ def pasang_modul():
     sys.path.insert(0, DASAR)
 
 def siapkan_kode(a):
-    kode = open(a.sumber, encoding="utf-8").read()
+    # Sumber boleh satu berkas, atau folder bagian:
+    # berkas .nusantara di folder itu digabung urut
+    # nama berkas sebelum penyusun bekerja. Begini
+    # badan aplikasi terpisah per bagian (pemilih
+    # lagu, pemutar, equalizer/crossover) tanpa
+    # mengubah aturan bahasa; penyusun sendiri belum
+    # mendukung impor antar berkas.
+    if os.path.isdir(a.sumber):
+        bagian = sorted(
+            nama for nama in os.listdir(a.sumber)
+            if nama.endswith(".nusantara"))
+        assert bagian, "folder sumber tanpa berkas .nusantara"
+        kode = "".join(
+            open(os.path.join(a.sumber, nama),
+                 encoding="utf-8").read()
+            for nama in bagian)
+        print("sumber bagian digabung urut: %s"
+              % ", ".join(bagian), flush=True)
+    else:
+        kode = open(a.sumber, encoding="utf-8").read()
     kode, n = re.subn(r'^versi aplikasi "[^"]*"$',
                       'versi aplikasi "%s"' % a.nama_versi,
                       kode, count=1, flags=re.M)

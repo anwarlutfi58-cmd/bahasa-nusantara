@@ -13792,7 +13792,7 @@ def _rf_ref_luar(penyusun):
             (PEMBANGUN_TEKS, "toString", (TEKS_JAVA, [])),
         ]
     if penyusun.ada_rf_audio:
-        luar += [('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', [])), ('Ljava/lang/Class;', 'getDeclaredField', ('Ljava/lang/reflect/Field;', ['Ljava/lang/String;'])), ('Ljava/lang/reflect/Field;', 'setAccessible', ('V', ['Z'])), ('Ljava/lang/reflect/Field;', 'get', ('Ljava/lang/Object;', ['Ljava/lang/Object;'])), ('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', [])), ('Ljava/lang/String;', 'lastIndexOf', ('I', ['I'])), ('Ljava/lang/String;', 'substring', ('Ljava/lang/String;', ['I', 'I'])), ('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;'])), ('Ljava/lang/Class;', 'forName', ('Ljava/lang/Class;', ['Ljava/lang/String;'])), ('Ljava/lang/Number;', 'floatValue', ('F', [])), ('Ljava/lang/Boolean;', 'booleanValue', ('Z', [])), ('Ljava/lang/Math;', 'tan', ('D', ['D'])), ('Ljava/lang/Math;', 'pow', ('D', ['D', 'D'])), ('Ljava/lang/Math;', 'sin', ('D', ['D'])), ('Ljava/lang/Math;', 'cos', ('D', ['D'])), ('Landroid/content/Intent;', '<init>', ('V', ['Ljava/lang/String;'])), ('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;'])), ('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;'])), ('Landroid/app/Activity;', 'startActivityForResult', ('V', ['Landroid/content/Intent;', 'I'])), ('Landroid/content/Intent;', 'getData', ('Landroid/net/Uri;', [])), ('Landroid/content/Intent;', 'addFlags', ('Landroid/content/Intent;', ['I'])), ('Landroid/content/Intent;', 'getFlags', ('I', [])), ('Landroid/content/Context;', 'getContentResolver', ('Landroid/content/ContentResolver;', [])), ('Landroid/content/ContentResolver;', 'takePersistableUriPermission', ('V', ['Landroid/net/Uri;', 'I'])), ('Ljava/lang/Thread;', '<init>', ('V', ['Ljava/lang/Runnable;', 'Ljava/lang/String;'])), ('Ljava/lang/Thread;', 'start', ('V', [])), ('Landroid/media/AudioTrack;', 'pause', ('V', [])), ('Landroid/media/AudioTrack;', 'play', ('V', [])), ('Landroid/media/AudioTrack;', 'flush', ('V', [])), ('Landroid/media/AudioTrack;', 'getMinBufferSize', ('I', ['I', 'I', 'I'])), ('Landroid/media/AudioTrack;', '<init>', ('V', ['I', 'I', 'I', 'I', 'I', 'I'])), ('Landroid/media/AudioTrack;', 'stop', ('V', [])), ('Landroid/media/AudioTrack;', 'release', ('V', [])), ('Landroid/app/Activity;', 'isFinishing', ('Z', [])), ('Ljava/lang/Thread;', 'sleep', ('V', ['J'])), ('Landroid/media/MediaExtractor;', '<init>', ('V', [])), ('Landroid/media/MediaExtractor;', 'setDataSource', ('V', ['Landroid/content/Context;', 'Landroid/net/Uri;', 'Ljava/util/Map;'])), ('Landroid/media/MediaExtractor;', 'getTrackCount', ('I', [])), ('Landroid/media/MediaExtractor;', 'getTrackFormat', ('Landroid/media/MediaFormat;', ['I'])), ('Landroid/media/MediaFormat;', 'getString', ('Ljava/lang/String;', ['Ljava/lang/String;'])), ('Ljava/lang/String;', 'startsWith', ('Z', ['Ljava/lang/String;'])), ('Landroid/media/MediaExtractor;', 'release', ('V', [])), ('Landroid/media/MediaExtractor;', 'selectTrack', ('V', ['I'])), ('Landroid/media/MediaFormat;', 'getInteger', ('I', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'createDecoderByType', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'configure', ('V', ['Landroid/media/MediaFormat;', 'Landroid/view/Surface;', 'Landroid/media/MediaCrypto;', 'I'])), ('Landroid/media/MediaCodec;', 'start', ('V', [])), ('Landroid/media/MediaCodec$BufferInfo;', '<init>', ('V', [])), ('Landroid/media/MediaCodec;', 'dequeueInputBuffer', ('I', ['J'])), ('Landroid/media/MediaCodec;', 'getInputBuffer', ('Ljava/nio/ByteBuffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'clear', ('Ljava/nio/Buffer;', [])), ('Landroid/media/MediaExtractor;', 'readSampleData', ('I', ['Ljava/nio/ByteBuffer;', 'I'])), ('Landroid/media/MediaCodec;', 'queueInputBuffer', ('V', ['I', 'I', 'I', 'J', 'I'])), ('Landroid/media/MediaExtractor;', 'getSampleTime', ('J', [])), ('Landroid/media/MediaExtractor;', 'advance', ('Z', [])), ('Landroid/media/MediaCodec;', 'dequeueOutputBuffer', ('I', ['Landroid/media/MediaCodec$BufferInfo;', 'J'])), ('Landroid/media/MediaCodec;', 'getOutputBuffer', ('Ljava/nio/ByteBuffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'position', ('Ljava/nio/Buffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'limit', ('Ljava/nio/Buffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'asShortBuffer', ('Ljava/nio/ShortBuffer;', [])), ('Ljava/nio/ShortBuffer;', 'get', ('Ljava/nio/ShortBuffer;', ['[S', 'I', 'I'])), ('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I'])), ('Landroid/media/MediaCodec;', 'releaseOutputBuffer', ('V', ['I', 'Z'])), ('Landroid/media/MediaCodec;', 'stop', ('V', [])), ('Landroid/media/MediaCodec;', 'release', ('V', [])), ('Landroid/media/audiofx/DynamicsProcessing;', 'release', ('V', [])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', '<init>', ('V', ['I', 'I', 'Z', 'I', 'Z', 'I', 'Z', 'I', 'Z'])), ('Landroid/media/audiofx/DynamicsProcessing$Eq;', '<init>', ('V', ['Z', 'Z', 'I'])), ('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setPreEqAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Eq;'])), ('Ljava/lang/Math;', 'log10', ('D', ['D'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setInputGainByChannelIndex', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['I', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Limiter;', '<init>', ('V', ['Z', 'Z', 'I', 'F', 'F', 'F', 'F', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setLimiterAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Limiter;'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'build', ('Landroid/media/audiofx/DynamicsProcessing$Config;', [])), ('Landroid/media/audiofx/DynamicsProcessing;', '<init>', ('V', ['I', 'I', 'Landroid/media/audiofx/DynamicsProcessing$Config;'])), ('Landroid/media/audiofx/DynamicsProcessing;', 'setEnabled', ('I', ['Z'])), ('Ljava/lang/Object;', '<init>', ('V', [])), ('Landroid/content/Context;', 'getFilesDir', ('Ljava/io/File;', [])), ('Ljava/io/File;', '<init>', ('V', ['Ljava/io/File;', 'Ljava/lang/String;'])), ('Ljava/io/File;', 'exists', ('Z', [])), ('Ljava/io/File;', 'delete', ('Z', [])), ('Ljava/io/FileOutputStream;', '<init>', ('V', ['Ljava/io/File;'])), ('Ljava/io/FileOutputStream;', 'write', ('V', ['[B'])), ('Ljava/io/FileOutputStream;', 'flush', ('V', [])), ('Ljava/io/FileOutputStream;', 'getFD', ('Ljava/io/FileDescriptor;', [])), ('Ljava/io/FileOutputStream;', 'close', ('V', [])), ('Ljava/io/FileDescriptor;', 'sync', ('V', [])), ('Ljava/io/FileInputStream;', '<init>', ('V', ['Ljava/io/File;'])), ('Ljava/io/FileInputStream;', 'read', ('I', ['[B', 'I', 'I'])), ('Ljava/io/FileInputStream;', 'close', ('V', [])), ('Ljava/lang/String;', 'getBytes', ('[B', [])), ('Ljava/lang/String;', 'equals', ('Z', ['Ljava/lang/Object;'])), ('Ljava/lang/String;', '<init>', ('V', ['[B', 'I', 'I'])), ('Ljava/lang/String;', 'equalsIgnoreCase', ('Z', ['Ljava/lang/String;'])), ('Ljava/lang/Throwable;', 'printStackTrace', ('V', ['Ljava/io/PrintWriter;'])), ('Ljava/io/StringWriter;', '<init>', ('V', [])), ('Ljava/io/StringWriter;', 'toString', ('Ljava/lang/String;', [])), ('Ljava/io/PrintWriter;', '<init>', ('V', ['Ljava/io/Writer;'])), ('Ljava/io/PrintWriter;', 'flush', ('V', [])), ('Ljava/lang/Thread;', 'setDefaultUncaughtExceptionHandler', ('V', ['Ljava/lang/Thread$UncaughtExceptionHandler;'])), ('Landroid/os/Process;', 'myPid', ('I', [])), ('Landroid/os/Process;', 'killProcess', ('V', ['I'])), ('Landroid/media/MediaCodecList;', '<init>', ('V', ['I'])), ('Landroid/media/MediaCodecList;', 'getCodecInfos', ('[Landroid/media/MediaCodecInfo;', [])), ('Landroid/media/MediaCodecInfo;', 'isEncoder', ('Z', [])), ('Landroid/media/MediaCodecInfo;', 'getName', ('Ljava/lang/String;', [])), ('Landroid/media/MediaCodecInfo;', 'getSupportedTypes', ('[Ljava/lang/String;', [])), ('Landroid/media/MediaCodec;', 'createByCodecName', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'getOutputFormat', ('Landroid/media/MediaFormat;', [])), ('Landroid/media/AudioTrack;', 'getState', ('I', [])), ('Ljava/nio/ByteBuffer;', 'capacity', ('I', []))]
+        luar += [('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', [])), ('Ljava/lang/Class;', 'getDeclaredField', ('Ljava/lang/reflect/Field;', ['Ljava/lang/String;'])), ('Ljava/lang/reflect/Field;', 'setAccessible', ('V', ['Z'])), ('Ljava/lang/reflect/Field;', 'get', ('Ljava/lang/Object;', ['Ljava/lang/Object;'])), ('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', [])), ('Ljava/lang/String;', 'lastIndexOf', ('I', ['I'])), ('Ljava/lang/String;', 'substring', ('Ljava/lang/String;', ['I', 'I'])), ('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;'])), ('Ljava/lang/Class;', 'forName', ('Ljava/lang/Class;', ['Ljava/lang/String;'])), ('Ljava/lang/Number;', 'floatValue', ('F', [])), ('Ljava/lang/Boolean;', 'booleanValue', ('Z', [])), ('Ljava/lang/Math;', 'tan', ('D', ['D'])), ('Ljava/lang/Math;', 'pow', ('D', ['D', 'D'])), ('Ljava/lang/Math;', 'sin', ('D', ['D'])), ('Ljava/lang/Math;', 'cos', ('D', ['D'])), ('Landroid/content/Intent;', '<init>', ('V', ['Ljava/lang/String;'])), ('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;'])), ('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;'])), ('Landroid/app/Activity;', 'startActivityForResult', ('V', ['Landroid/content/Intent;', 'I'])), ('Landroid/content/Intent;', 'getData', ('Landroid/net/Uri;', [])), ('Landroid/content/Intent;', 'getFlags', ('I', [])), ('Landroid/content/Context;', 'getContentResolver', ('Landroid/content/ContentResolver;', [])), ('Landroid/content/ContentResolver;', 'takePersistableUriPermission', ('V', ['Landroid/net/Uri;', 'I'])), ('Ljava/lang/Thread;', '<init>', ('V', ['Ljava/lang/Runnable;', 'Ljava/lang/String;'])), ('Ljava/lang/Thread;', 'start', ('V', [])), ('Landroid/media/AudioTrack;', 'pause', ('V', [])), ('Landroid/media/AudioTrack;', 'play', ('V', [])), ('Landroid/media/AudioTrack;', 'flush', ('V', [])), ('Landroid/media/AudioTrack;', 'getMinBufferSize', ('I', ['I', 'I', 'I'])), ('Landroid/media/AudioTrack;', '<init>', ('V', ['I', 'I', 'I', 'I', 'I', 'I'])), ('Landroid/media/AudioTrack;', 'stop', ('V', [])), ('Landroid/media/AudioTrack;', 'release', ('V', [])), ('Landroid/app/Activity;', 'isFinishing', ('Z', [])), ('Ljava/lang/Thread;', 'sleep', ('V', ['J'])), ('Landroid/media/MediaExtractor;', '<init>', ('V', [])), ('Landroid/media/MediaExtractor;', 'setDataSource', ('V', ['Landroid/content/Context;', 'Landroid/net/Uri;', 'Ljava/util/Map;'])), ('Landroid/media/MediaExtractor;', 'getTrackCount', ('I', [])), ('Landroid/media/MediaExtractor;', 'getTrackFormat', ('Landroid/media/MediaFormat;', ['I'])), ('Landroid/media/MediaFormat;', 'getString', ('Ljava/lang/String;', ['Ljava/lang/String;'])), ('Ljava/lang/String;', 'startsWith', ('Z', ['Ljava/lang/String;'])), ('Landroid/media/MediaExtractor;', 'release', ('V', [])), ('Landroid/media/MediaExtractor;', 'selectTrack', ('V', ['I'])), ('Landroid/media/MediaFormat;', 'getInteger', ('I', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'createDecoderByType', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'configure', ('V', ['Landroid/media/MediaFormat;', 'Landroid/view/Surface;', 'Landroid/media/MediaCrypto;', 'I'])), ('Landroid/media/MediaCodec;', 'start', ('V', [])), ('Landroid/media/MediaCodec$BufferInfo;', '<init>', ('V', [])), ('Landroid/media/MediaCodec;', 'dequeueInputBuffer', ('I', ['J'])), ('Landroid/media/MediaCodec;', 'getInputBuffer', ('Ljava/nio/ByteBuffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'clear', ('Ljava/nio/Buffer;', [])), ('Landroid/media/MediaExtractor;', 'readSampleData', ('I', ['Ljava/nio/ByteBuffer;', 'I'])), ('Landroid/media/MediaCodec;', 'queueInputBuffer', ('V', ['I', 'I', 'I', 'J', 'I'])), ('Landroid/media/MediaExtractor;', 'getSampleTime', ('J', [])), ('Landroid/media/MediaExtractor;', 'advance', ('Z', [])), ('Landroid/media/MediaCodec;', 'dequeueOutputBuffer', ('I', ['Landroid/media/MediaCodec$BufferInfo;', 'J'])), ('Landroid/media/MediaCodec;', 'getOutputBuffer', ('Ljava/nio/ByteBuffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'position', ('Ljava/nio/Buffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'limit', ('Ljava/nio/Buffer;', ['I'])), ('Ljava/nio/ByteBuffer;', 'asShortBuffer', ('Ljava/nio/ShortBuffer;', [])), ('Ljava/nio/ShortBuffer;', 'get', ('Ljava/nio/ShortBuffer;', ['[S', 'I', 'I'])), ('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I'])), ('Landroid/media/MediaCodec;', 'releaseOutputBuffer', ('V', ['I', 'Z'])), ('Landroid/media/MediaCodec;', 'stop', ('V', [])), ('Landroid/media/MediaCodec;', 'release', ('V', [])), ('Landroid/media/audiofx/DynamicsProcessing;', 'release', ('V', [])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', '<init>', ('V', ['I', 'I', 'Z', 'I', 'Z', 'I', 'Z', 'I', 'Z'])), ('Landroid/media/audiofx/DynamicsProcessing$Eq;', '<init>', ('V', ['Z', 'Z', 'I'])), ('Landroid/media/audiofx/DynamicsProcessing$EqBand;', '<init>', ('V', ['Z', 'F', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Eq;', 'setBand', ('V', ['I', 'Landroid/media/audiofx/DynamicsProcessing$EqBand;'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setPreEqAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Eq;'])), ('Ljava/lang/Math;', 'log10', ('D', ['D'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setInputGainByChannelIndex', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['I', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Limiter;', '<init>', ('V', ['Z', 'Z', 'I', 'F', 'F', 'F', 'F', 'F'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'setLimiterAllChannelsTo', ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', ['Landroid/media/audiofx/DynamicsProcessing$Limiter;'])), ('Landroid/media/audiofx/DynamicsProcessing$Config$Builder;', 'build', ('Landroid/media/audiofx/DynamicsProcessing$Config;', [])), ('Landroid/media/audiofx/DynamicsProcessing;', '<init>', ('V', ['I', 'I', 'Landroid/media/audiofx/DynamicsProcessing$Config;'])), ('Landroid/media/audiofx/DynamicsProcessing;', 'setEnabled', ('I', ['Z'])), ('Ljava/lang/Object;', '<init>', ('V', [])), ('Landroid/content/Context;', 'getFilesDir', ('Ljava/io/File;', [])), ('Ljava/io/File;', '<init>', ('V', ['Ljava/io/File;', 'Ljava/lang/String;'])), ('Ljava/io/File;', 'exists', ('Z', [])), ('Ljava/io/File;', 'delete', ('Z', [])), ('Ljava/io/FileOutputStream;', '<init>', ('V', ['Ljava/io/File;'])), ('Ljava/io/FileOutputStream;', 'write', ('V', ['[B'])), ('Ljava/io/FileOutputStream;', 'flush', ('V', [])), ('Ljava/io/FileOutputStream;', 'getFD', ('Ljava/io/FileDescriptor;', [])), ('Ljava/io/FileOutputStream;', 'close', ('V', [])), ('Ljava/io/FileDescriptor;', 'sync', ('V', [])), ('Ljava/io/FileInputStream;', '<init>', ('V', ['Ljava/io/File;'])), ('Ljava/io/FileInputStream;', 'read', ('I', ['[B', 'I', 'I'])), ('Ljava/io/FileInputStream;', 'close', ('V', [])), ('Ljava/lang/String;', 'getBytes', ('[B', [])), ('Ljava/lang/String;', 'equals', ('Z', ['Ljava/lang/Object;'])), ('Ljava/lang/String;', '<init>', ('V', ['[B', 'I', 'I'])), ('Ljava/lang/String;', 'equalsIgnoreCase', ('Z', ['Ljava/lang/String;'])), ('Ljava/lang/Throwable;', 'printStackTrace', ('V', ['Ljava/io/PrintWriter;'])), ('Ljava/io/StringWriter;', '<init>', ('V', [])), ('Ljava/io/StringWriter;', 'toString', ('Ljava/lang/String;', [])), ('Ljava/io/PrintWriter;', '<init>', ('V', ['Ljava/io/Writer;'])), ('Ljava/io/PrintWriter;', 'flush', ('V', [])), ('Ljava/lang/Thread;', 'setDefaultUncaughtExceptionHandler', ('V', ['Ljava/lang/Thread$UncaughtExceptionHandler;'])), ('Landroid/media/MediaCodecList;', '<init>', ('V', ['I'])), ('Landroid/media/MediaCodecList;', 'getCodecInfos', ('[Landroid/media/MediaCodecInfo;', [])), ('Landroid/media/MediaCodecInfo;', 'isEncoder', ('Z', [])), ('Landroid/media/MediaCodecInfo;', 'getName', ('Ljava/lang/String;', [])), ('Landroid/media/MediaCodecInfo;', 'getSupportedTypes', ('[Ljava/lang/String;', [])), ('Landroid/media/MediaCodec;', 'createByCodecName', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;'])), ('Landroid/media/MediaCodec;', 'getOutputFormat', ('Landroid/media/MediaFormat;', [])), ('Landroid/media/AudioTrack;', 'getState', ('I', [])), ('Ljava/nio/ByteBuffer;', 'capacity', ('I', []))]
     return luar
 
 
@@ -13874,7 +13874,7 @@ def _rf_teks(penyusun):
             "Pencarian bluetooth selesai.",
         ]
     if penyusun.ada_rf_audio:
-        teks += ['Hitung', 'karakter31', 'karakter44', 'karakter60', 'karakter100', 'karakter160', 'karakter250', 'karakter400', 'karakter630', 'karakter1000', 'karakter1600', 'karakter2500', 'karakter4000', 'karakter6300', 'karakter10000', 'karakter16000', 'volumeKiri', 'volumeKanan', 'perSaluran', 'jalurRendah', 'jalurTengah', 'jalurTinggi', 'kehangatan', 'Layar belum siap. Coba lagi sebentar.', 'android.intent.action.OPEN_DOCUMENT', 'android.intent.category.OPENABLE', 'audio/*', 'Pilih berkas lagu.', 'android.intent.action.GET_CONTENT', 'memilih lagu', 'Pemilih lagu tidak bisa dibuka di HP ini.', 'Pemilih lagu gagal dibuka. Galat ', 'Hasil pilihan lagu gagal. Galat ', 'Lagu dipilih. Ketuk Putar untuk memutar.', 'Pemilihan lagu dibatalkan.', 'Lagu sudah diputar.', 'Belum ada lagu dipilih. Ketuk Pilih lagu dulu.', 'Sebentar, putaran lama sedang ditutup. Ketuk Putar lagi.', 'PLA Equalizer', 'Memutar lagu dengan equalizer PLA.', 'Putaran masih berjalan. Berhenti dulu.', 'Memutar nada contoh lewat equalizer PLA.', 'Tidak ada lagu yang sedang diputar.', 'Lagu dijeda.', 'Tidak ada lagu yang dijeda.', 'Lagu dilanjutkan.', 'Tidak ada putaran yang berjalan.', 'Putaran dihentikan.', 'mime', 'audio/', 'Berkas ini tidak berisi lagu yang bisa diputar.', 'sample-rate', 'channel-count', 'Keluaran suara tidak bisa dibuka di HP ini.', 'Lagu selesai.', 'Nada contoh selesai.', 'Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.', 'Suara global perlu Android 9 ke atas. Pemutar PLA tetap bekerja penuh.', 'Suara global PLA aktif lewat efek sistem Android. Sebagian aplikasi bisa membatasinya.', 'Suara global ditolak HP ini. Pemutar PLA tetap bekerja penuh.', 'Suara global belum aktif.', 'Suara global PLA dimatikan.', 'Data suara PCM tidak sah.', 'Suara Nusantara', 'Memutar suara sintesis Nusantara.', 'Suara sintesis selesai.', 'pla-tahap-putar.txt', 'pla-crash-putar.txt', 'memulai putaran', 'membuka berkas lagu', 'membuat pembaca lagu', 'Pembaca lagu tidak tersedia di HP ini.', 'menyiapkan pembaca lagu', 'memulai pembaca lagu', 'membuka keluaran suara', 'membuat keluaran suara', 'memulai keluaran suara', 'menulis suara pertama', 'utas suara mulai', 'selesai', 'c2.android.', 'OMX.google.', 'Putaran sebelumnya berhenti saat ', '. Catatan tahap tersimpan di berkas pla-tahap-putar.txt.', 'Putaran sebelumnya berhenti karena galat. Catatan galat tersimpan di berkas pla-crash-putar.txt.']
+        teks += ['Hitung', 'karakter31', 'karakter44', 'karakter60', 'karakter100', 'karakter160', 'karakter250', 'karakter400', 'karakter630', 'karakter1000', 'karakter1600', 'karakter2500', 'karakter4000', 'karakter6300', 'karakter10000', 'karakter16000', 'volumeKiri', 'volumeKanan', 'perSaluran', 'jalurRendah', 'jalurTengah', 'jalurTinggi', 'kehangatan', 'Layar belum siap. Coba lagi sebentar.', 'android.intent.action.OPEN_DOCUMENT', 'android.intent.category.OPENABLE', 'audio/*', 'Pilih berkas lagu.', 'android.intent.action.GET_CONTENT', 'memilih lagu', 'Pemilih lagu tidak bisa dibuka di HP ini.', 'Pemilih lagu gagal dibuka. Galat ', 'Hasil pilihan lagu gagal. Galat ', 'Lagu dipilih. Ketuk Putar untuk memutar.', 'Pemilihan lagu dibatalkan.', 'Lagu sudah diputar.', 'Belum ada lagu dipilih. Ketuk Pilih lagu dulu.', 'Sebentar, putaran lama sedang ditutup. Ketuk Putar lagi.', 'PLA Equalizer', 'Memutar lagu dengan equalizer PLA.', 'Putaran masih berjalan. Berhenti dulu.', 'Memutar nada contoh lewat equalizer PLA.', 'Tidak ada lagu yang sedang diputar.', 'Lagu dijeda.', 'Tidak ada lagu yang dijeda.', 'Lagu dilanjutkan.', 'Tidak ada putaran yang berjalan.', 'Putaran dihentikan.', 'mime', 'audio/', 'Berkas ini tidak berisi lagu yang bisa diputar.', 'sample-rate', 'channel-count', 'Keluaran suara tidak bisa dibuka di HP ini.', 'Lagu selesai.', 'Nada contoh selesai.', 'Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.', 'Suara global perlu Android 9 ke atas. Pemutar PLA tetap bekerja penuh.', 'Suara global PLA aktif lewat efek sistem Android. Sebagian aplikasi bisa membatasinya.', 'Suara global ditolak HP ini. Pemutar PLA tetap bekerja penuh.', 'Suara global belum aktif.', 'Suara global PLA dimatikan.', 'Data suara PCM tidak sah.', 'Suara Nusantara', 'Memutar suara sintesis Nusantara.', 'Suara sintesis selesai.', 'pla-tahap-putar.txt', 'pla-crash-putar.txt', 'memulai putaran', 'membuka berkas lagu', 'membuat pembaca lagu', 'Pembaca lagu tidak tersedia di HP ini.', 'menyiapkan pembaca lagu', 'memulai pembaca lagu', 'membuka keluaran suara', 'membuat keluaran suara', 'memulai keluaran suara', 'menulis suara pertama', 'utas suara mulai', 'selesai', 'c2.android.', 'OMX.google.', 'Putaran sebelumnya berhenti saat ', '. Catatan tahap tersimpan di berkas pla-tahap-putar.txt.', 'Putaran sebelumnya berhenti karena galat. Catatan galat tersimpan di berkas pla-crash-putar.txt.', 'Nada contoh gagal diputar. Galat ', 'Lagu gagal diputar. Galat ', 'Putaran gagal. Galat ']
     return teks
 
 
@@ -14281,9 +14281,8 @@ def _isi_hasil_pilih(penyusun):
     r.lompat(selesai)
     r.tandai(tangkap)
     r.pindah_pengecualian(0)
-    r.panggil(0x71, p.indeks_metode_dari(
-        penyusun.kelas_runtime, "catatCrash",
-        (KOSONG, ['Ljava/lang/Throwable;'])), [0])
+    # Tanpa catatCrash: penangkap galat tidak boleh
+    # memanggil diagnostik yang bisa gagal lagi.
     r.panggil(0x6E, p.indeks_metode_dari(
         'Ljava/lang/Object;', "getClass",
         ('Ljava/lang/Class;', [])), [0])
@@ -14292,7 +14291,8 @@ def _isi_hasil_pilih(penyusun):
         'Ljava/lang/Class;', "getName",
         (TEKS_JAVA, [])), [1])
     r.hasil_panggilan(1, objek=True)
-    r.teks(2, 'Hasil pilihan lagu gagal. Galat ')
+    r.const_teks(2, p.indeks_string_dari(
+        'Hasil pilihan lagu gagal. Galat '))
     r.panggil(0x6E, p.indeks_metode_dari(
         TEKS_JAVA, "concat", (TEKS_JAVA, [TEKS_JAVA])), [2, 1])
     r.hasil_panggilan(2, objek=True)
@@ -15755,6 +15755,10 @@ def _rf_isi_audio(e):
     _rf_audio_rfutasaudio_uncaughtexception(e)
 
 
+# BAGIAN EQUALIZER/CROSSOVER: pengaturan, koefisien,
+# saringan karakter, proses saluran/penampung, trek
+# keluaran, dan suara global. Terpisah dari pemilih
+# lagu dan pemutar di bawah.
 def _rf_audio_runtimefrasa_bacaglobalfloat(e):
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'bacaGlobalFloat', 10, 2, 4)
@@ -17231,19 +17235,24 @@ def _rf_audio_runtimefrasa_prosespenampung(e):
     e.selesai()
 
 def _rf_audio_runtimefrasa_pilihlagu(e):
+    # BAGIAN PEMILIH LAGU (terpisah dari pemutar dan
+    # equalizer/crossover). Perilaku pemilih kembali
+    # persis v1.0.12 yang terbukti bisa memilih di HP
+    # Bos: satu intent OPEN_DOCUMENT tanpa addFlags,
+    # tanpa cadangan GET_CONTENT, umumkan Pilih berkas
+    # lagu, galat intent diumumkan tidak bisa dibuka.
+    # Diagnostik v1.0.13 (pasangPenangkapCrash,
+    # umumkanCatatanCrash, tandaiTahap, catatCrash)
+    # dicabut dari jalur ini. Catch-all luar hanya
+    # mengumumkan nama galat persis bila ambilKonteks
+    # atau pengumuman sendiri gagal, tanpa keluar.
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'pilihLagu', 10, 0, 5)
     L1 = e.label()
     L2 = e.label()
     L3 = e.label()
-    L4 = e.label()
     L5 = e.label()
     L6 = e.label()
-    # Seluruh badan dalam catch-all: panggilan baru v1.0.13
-    # (pasangPenangkapCrash, umumkanCatatanCrash) dulu di luar
-    # coba, jadi galat apa pun di sana membunuh proses saat
-    # tombol Pilih lagu diketuk. Sekarang tidak ada jalur
-    # galat Java yang keluar dari metode ini.
     e.coba(L5, L6)
     e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
     e.lompat_tidak_nol(0, L1)
@@ -17251,10 +17260,6 @@ def _rf_audio_runtimefrasa_pilihlagu(e):
     e.const(0, 0)
     e.kembali(0)
     e.tandai(L1)
-    e.sendiri('pasangPenangkapCrash', ('V', []), [])
-    e.sendiri('umumkanCatatanCrash', ('V', []), [])
-    e.teks(9, 'memilih lagu')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.coba(L2, L3)
     e.buat(1, 'Landroid/content/Intent;')
     e.teks(2, 'android.intent.action.OPEN_DOCUMENT')
@@ -17268,36 +17273,24 @@ def _rf_audio_runtimefrasa_pilihlagu(e):
     e.const(2, 7102)
     e.virtual('Landroid/app/Activity;', 'startActivityForResult', ('V', ['Landroid/content/Intent;', 'I']), [0, 1, 2])
     e.tandai(L2)
+    e.umumkan('Pilih berkas lagu.')
     e.const(0, 1)
     e.kembali(0)
     e.tandai(L3)
-    e.tangkap(3)
-    # Cadangan GET_CONTENT bila OPEN_DOCUMENT tidak tersedia
-    # atau ditolak HP ini; kegagalannya ditangkap coba luar.
-    e.buat(1, 'Landroid/content/Intent;')
-    e.teks(2, 'android.intent.action.GET_CONTENT')
-    e.langsung('Landroid/content/Intent;', '<init>', ('V', ['Ljava/lang/String;']), [1, 2])
-    e.teks(2, 'android.intent.category.OPENABLE')
-    e.virtual('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
-    e.teks(2, 'audio/*')
-    e.virtual('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
-    e.ambil(0, 'konteks', 'Landroid/content/Context;')
-    e.cek(0, 'Landroid/app/Activity;')
-    e.const(2, 7102)
-    e.virtual('Landroid/app/Activity;', 'startActivityForResult', ('V', ['Landroid/content/Intent;', 'I']), [0, 1, 2])
+    e.tangkap(0)
+    e.umumkan('Pemilih lagu tidak bisa dibuka di HP ini.')
+    e.const(0, 0)
+    e.kembali(0)
     e.tandai(L5)
-    e.const(0, 1)
+    e.const(0, 0)
     e.kembali(0)
     e.tandai(L6)
     e.tangkap(0)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
     e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
     e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
     e.teks(9, 'Pemilih lagu gagal dibuka. Galat ')
     e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [9, 1], hasil=9, objek=True)
     e.umumkan_reg(9)
-    e.teks(9, 'selesai')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.const(0, 0)
     e.kembali(0)
     e.selesai()
@@ -17323,8 +17316,11 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
     e.lompat_jika(50, 7, 0, L1)
     e.kembali()
     e.tandai(L1)
+    # Konteks sudah dipasang sungguhan dari this oleh
+    # onActivityResult; ambilKonteks tidak dipanggil
+    # supaya konteks segar itu tidak ditimpa salinan
+    # lama. Lagu disimpan dulu, baru diumumkan.
     e.coba(L6, L7)
-    e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
     e.const(0, -1)
     e.lompat_jika(51, 8, 0, L2)
     e.lompat_nol(9, L2)
@@ -17333,8 +17329,6 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
     e.simpan(1, 'uriLagu', 'Landroid/net/Uri;')
     e.const(0, 1)
     e.simpan(0, 'laguDipilih', 'I')
-    e.teks(3, 'selesai')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [3])
     e.coba(L3, L4)
     e.virtual('Landroid/content/Intent;', 'getFlags', ('I', []), [9], hasil=2, objek=False)
     e.const(3, 64)
@@ -17350,14 +17344,12 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
     e.lompat(L5)
     e.tandai(L4)
     e.tangkap(0)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
     e.tandai(L5)
     e.umumkan('Lagu dipilih. Ketuk Putar untuk memutar.')
     e.tandai(L6)
     e.lompat(L8)
     e.tandai(L7)
     e.tangkap(0)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
     e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
     e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
     e.teks(9, 'Hasil pilihan lagu gagal. Galat ')
@@ -17366,8 +17358,6 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
     e.tandai(L8)
     e.kembali()
     e.tandai(L2)
-    e.teks(3, 'selesai')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [3])
     e.umumkan('Pemilihan lagu dibatalkan.')
     e.lompat(L6)
     e.selesai()
@@ -17375,9 +17365,10 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
 def _rf_audio_runtimefrasa_putarlagu(e):
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'putarLagu', 10, 0, 6)
+    # BAGIAN PEMUTAR: diagnostik dicabut, perkerasan
+    # Putar v1.0.13 (keadaan menutup, catch-all utas
+    # UI) tetap utuh.
     e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
-    e.sendiri('pasangPenangkapCrash', ('V', []), [])
-    e.sendiri('umumkanCatatanCrash', ('V', []), [])
     L0 = e.label()
     L1 = e.label()
     L2 = e.label()
@@ -17411,8 +17402,6 @@ def _rf_audio_runtimefrasa_putarlagu(e):
     e.kembali(0)
     e.tandai(L3)
     e.coba(L5, L6)
-    e.teks(9, 'memulai putaran')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.const(0, 0)
     e.simpan(0, 'modeAudio', 'I')
     e.const(0, 0)
@@ -17432,20 +17421,29 @@ def _rf_audio_runtimefrasa_putarlagu(e):
     e.kembali(0)
     e.tandai(L6)
     e.tangkap(0)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
-    e.const(0, 0)
-    e.simpan(0, 'keadaanAudio', 'I')
-    e.umumkan('Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.')
+    e.const(1, 0)
+    e.simpan(1, 'keadaanAudio', 'I')
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
+    e.teks(9, 'Lagu gagal diputar. Galat ')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [9, 1], hasil=9, objek=True)
+    e.umumkan_reg(9)
     e.const(0, 0)
     e.kembali(0)
     e.selesai()
 
 def _rf_audio_runtimefrasa_putarnadacontoh(e):
+    # BAGIAN PEMUTAR nada uji: bentuk v1.0.12 ditambah
+    # catch-all UI; galat diumumkan nama persisnya,
+    # keadaan dipulihkan, aplikasi tidak keluar.
+    # Tanpa diagnostik apa pun di jalur ini.
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'putarNadaContoh', 10, 0, 5)
-    e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
-    L0 = e.label()
     L1 = e.label()
+    L2 = e.label()
+    L3 = e.label()
+    e.coba(L2, L3)
+    e.sendiri('ambilKonteks', ('Z', []), [], hasil=0)
     e.ambil(0, 'keadaanAudio', 'I')
     e.lompat_nol(0, L1)
     e.umumkan('Putaran masih berjalan. Berhenti dulu.')
@@ -17465,8 +17463,21 @@ def _rf_audio_runtimefrasa_putarnadacontoh(e):
     e.const(0, 1)
     e.simpan(0, 'keadaanAudio', 'I')
     e.virtual('Ljava/lang/Thread;', 'start', ('V', []), [2])
+    e.tandai(L2)
     e.umumkan('Memutar nada contoh lewat equalizer PLA.')
     e.const(0, 1)
+    e.kembali(0)
+    e.tandai(L3)
+    e.tangkap(0)
+    e.const(1, 0)
+    e.simpan(1, 'keadaanAudio', 'I')
+    e.simpan(1, 'mintaBerhenti', 'I')
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
+    e.teks(9, 'Nada contoh gagal diputar. Galat ')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [9, 1], hasil=9, objek=True)
+    e.umumkan_reg(9)
+    e.const(0, 0)
     e.kembali(0)
     e.selesai()
 
@@ -17622,8 +17633,6 @@ def _rf_audio_runtimefrasa_buattrek(e):
     e.lompat_jika(55, 5, 6, L12)
     e.pindah(5, 6)
     e.tandai(L12)
-    e.teks(8, 'membuat keluaran suara')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [8])
     e.const(6, 1)
     e.buat(0, 'Landroid/media/AudioTrack;')
     e.r.panggil_rentang(118, e.p.indeks_metode_dari('Landroid/media/AudioTrack;', '<init>', ('V', ['I', 'I', 'I', 'I', 'I', 'I'])), 0, 7)
@@ -17633,8 +17642,6 @@ def _rf_audio_runtimefrasa_buattrek(e):
     e.lompat_jika(50, 7, 8, L13)
     e.lompat(L14)
     e.tandai(L13)
-    e.teks(8, 'memulai keluaran suara')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [8])
     e.virtual('Landroid/media/AudioTrack;', 'play', ('V', []), [0])
     e.tandai(L1)
     e.sendiri('hitungKoefisien', ('V', []), [])
@@ -17744,6 +17751,8 @@ def _rf_audio_runtimefrasa_tunggujeda(e):
     e.kembali(0)
     e.selesai()
 
+# BAGIAN PEMUTAR: pembaca berkas lagu (decoder lunak
+# dijaga), nada contoh, PCM, dan utas audio.
 def _rf_audio_runtimefrasa_putarberkas(e):
     kelas = e.kelas_rf if 'RuntimeFrasa' == 'RuntimeFrasa' else _rf_kelas(e.penyusun, 'RuntimeFrasa')
     e.mulai(kelas, 'putarBerkas', 16, 0, 8)
@@ -17805,8 +17814,6 @@ def _rf_audio_runtimefrasa_putarberkas(e):
     e.ambil(13, 'konteks', 'Landroid/content/Context;')
     e.ambil(14, 'uriLagu', 'Landroid/net/Uri;')
     e.const(15, 0)
-    e.teks(9, 'membuka berkas lagu')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.virtual('Landroid/media/MediaExtractor;', 'setDataSource', ('V', ['Landroid/content/Context;', 'Landroid/net/Uri;', 'Ljava/util/Map;']), [0, 13, 14, 15])
     e.virtual('Landroid/media/MediaExtractor;', 'getTrackCount', ('I', []), [0], hasil=14)
     e.const(13, 0)
@@ -17861,8 +17868,6 @@ def _rf_audio_runtimefrasa_putarberkas(e):
     e.lompat_jika(50, 5, 13, L33)
     e.const(5, 2)
     e.tandai(L33)
-    e.teks(9, 'membuat pembaca lagu')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.sendiri('buatDecoder', ('Landroid/media/MediaCodec;', ['Ljava/lang/String;']), [3], hasil=1, objek=True)
     e.lompat_tidak_nol(1, L34)
     e.umumkan('Pembaca lagu tidak tersedia di HP ini.')
@@ -17871,14 +17876,8 @@ def _rf_audio_runtimefrasa_putarberkas(e):
     e.const(13, 0)
     e.const(14, 0)
     e.const(15, 0)
-    e.teks(9, 'menyiapkan pembaca lagu')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.virtual('Landroid/media/MediaCodec;', 'configure', ('V', ['Landroid/media/MediaFormat;', 'Landroid/view/Surface;', 'Landroid/media/MediaCrypto;', 'I']), [1, 2, 13, 14, 15])
-    e.teks(9, 'memulai pembaca lagu')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.virtual('Landroid/media/MediaCodec;', 'start', ('V', []), [1])
-    e.teks(9, 'membuka keluaran suara')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.sendiri('buatTrek', ('Z', ['I']), [4], hasil=13)
     e.lompat_tidak_nol(13, L7)
     e.umumkan('Keluaran suara tidak bisa dibuka di HP ini.')
@@ -17967,8 +17966,6 @@ def _rf_audio_runtimefrasa_putarberkas(e):
     e.ambil(8, 'lajuSampel', 'I')
     e.lompat_jika(50, 13, 8, L9)
     e.sendiri('tutupTrek', ('V', []), [])
-    e.teks(9, 'membuka keluaran suara')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.sendiri('buatTrek', ('Z', ['I']), [13], hasil=8)
     e.lompat_tidak_nol(8, L9)
     e.umumkan('Keluaran suara tidak bisa dibuka di HP ini.')
@@ -18034,8 +18031,6 @@ def _rf_audio_runtimefrasa_putarberkas(e):
     e.lompat_tidak_nol(14, L46)
     e.const(14, 1)
     e.simpan(14, 'tulisPertama', 'I')
-    e.teks(14, 'menulis suara pertama')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [14])
     e.tandai(L46)
     e.const(14, 0)
     e.virtual('Landroid/media/AudioTrack;', 'write', ('I', ['[S', 'I', 'I']), [13, 6, 14, 11], hasil=14)
@@ -19058,8 +19053,6 @@ def _rf_audio_runtimefrasa_jalankanaudio(e):
     # regs 10 wajib: umumkan memakai register gores
     # v9, regs 6 membuat v9 di luar regs.
     e.mulai(kelas, 'jalankanAudio', 10, 0, 2)
-    e.teks(9, 'utas suara mulai')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     L0 = e.label()
     L1 = e.label()
     L2 = e.label()
@@ -19084,19 +19077,20 @@ def _rf_audio_runtimefrasa_jalankanaudio(e):
     e.tandai(L1)
     e.lompat(L5)
     e.tandai(L2)
-    e.tangkap(0)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
+    e.tangkap(1)
     e.ambil(0, 'mintaBerhenti', 'I')
     e.lompat_tidak_nol(0, L6)
-    e.umumkan('Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.')
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [1], hasil=2, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [2], hasil=2, objek=True)
+    e.teks(9, 'Putaran gagal. Galat ')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [9, 2], hasil=9, objek=True)
+    e.umumkan_reg(9)
     e.tandai(L6)
     e.tandai(L5)
     e.sendiri('tutupTrek', ('V', []), [])
     e.const(0, 0)
     e.simpan(0, 'keadaanAudio', 'I')
     e.simpan(0, 'mintaBerhenti', 'I')
-    e.teks(9, 'selesai')
-    e.sendiri('tandaiTahap', ('V', ['Ljava/lang/String;']), [9])
     e.kembali()
     e.selesai()
 
@@ -20031,20 +20025,30 @@ def _rf_audio_runtimefrasa_buatdecoder(e):
     e.selesai()
 
 def _rf_audio_rfutasaudio_uncaughtexception(e):
+    # Penangkap global tidak lagi dipasang dari jalur
+    # mana pun. Bila tetap terpanggil, ia hanya
+    # mengumumkan nama galat persis dan memulihkan
+    # keadaan; tanpa catatCrash dan tanpa killProcess.
     kelas = _rf_kelas(e.penyusun, 'RfUtasAudio')
-    e.mulai(kelas, 'uncaughtException', 6, 3, 2)
+    e.mulai(kelas, 'uncaughtException', 10, 3, 2)
     L1 = e.label()
     L2 = e.label()
     L3 = e.label()
     e.coba(L1, L2)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [5])
+    e.pindah(0, 9, objek=True)
+    e.const(1, 0)
+    e.simpan(1, 'keadaanAudio', 'I')
+    e.simpan(1, 'mintaBerhenti', 'I')
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
+    e.teks(2, 'Putaran gagal. Galat ')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [2, 1], hasil=2, objek=True)
+    e.umumkan_reg(2)
     e.tandai(L1)
     e.lompat(L3)
     e.tandai(L2)
     e.tangkap(0)
     e.tandai(L3)
-    e.statis('Landroid/os/Process;', 'myPid', ('I', []), [], hasil=0, objek=False)
-    e.statis('Landroid/os/Process;', 'killProcess', ('V', ['I']), [0])
     e.kembali()
     e.selesai()
 
@@ -20066,11 +20070,14 @@ def _rf_audio_rfutasaudio_run(e):
     e.kembali()
     e.tandai(L2)
     e.tangkap(0)
-    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
-    e.const(0, 0)
-    e.simpan(0, 'keadaanAudio', 'I')
-    e.simpan(0, 'mintaBerhenti', 'I')
-    e.umumkan('Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.')
+    e.const(1, 0)
+    e.simpan(1, 'keadaanAudio', 'I')
+    e.simpan(1, 'mintaBerhenti', 'I')
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
+    e.teks(9, 'Putaran gagal. Galat ')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [9, 1], hasil=9, objek=True)
+    e.umumkan_reg(9)
     e.kembali()
     e.selesai()
 

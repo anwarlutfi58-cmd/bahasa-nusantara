@@ -1,5 +1,27 @@
 # Nusantara
 
+Versi 0.8.26 (25 Desember 2026, sekelas PLA Equalizer
+v1.0.18): penyusun dan cermin berpasangan mencabut
+semua panggilan diagnostik v1.0.13
+(tandaiTahap/catatCrash/pasangPenangkapCrash/
+umumkanCatatanCrash) dari jalur pilih lagu, hasil
+pilihan, Putar, nada contoh, utas audio, buatTrek,
+dan pembaca berkas, sesudah Bos melaporkan regresi
+memilih lagu dan nada contoh langsung keluar
+sedangkan v1.0.12 bisa memilih. Perilaku pemilih
+kembali persis v1.0.12, handler global tidak lagi
+dipasang dan tidak ada killProcess, catch-all
+mengumumkan nama galat persisnya tanpa keluar,
+konteks hasil pilihan dipasang sungguhan dari layar
+penerima di penyusun dan cermin. Perkerasan Putar
+dan decoder lunak v1.0.13 dijaga. Badan Equalizer
+terpisah per bagian dan digabung ci/bangun.py;
+penyusun belum mendukung impor antar berkas, batas
+itu dicatat jujur di SERAH-TERIMA-AGEN.md. Aturan
+bahasa 0.9 tidak berubah. Ditandatangani kunci
+bersama PLA di CI. Belum terbukti pemilih dan nada
+contoh Equalizer di Galaxy A06, menunggu uji Bos.
+
 Versi 0.8.25 (25 Desember 2026, sekelas PLA Equalizer
 v1.0.16): penyusun dan cermin berpasangan mendapat
 perbaikan hasil pemilih berkas. Konteks disegarkan

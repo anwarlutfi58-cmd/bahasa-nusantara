@@ -3727,18 +3727,23 @@ fungsi rfPasangSiklusLayar kelas berjenis teks
 selesai fungsi
 fungsi rfKodeHasilPilih menghasilkan byte
 catatan v3 diri v4 kode minta v5 kode hasil v6 data.
+catatan Konteks dipasang sungguhan dari diri penerima
+catatan hasil ke RuntimeFrasa dan PustakaBerkas supaya
+catatan hasil pilihan dan Putar sesudahnya memakai
+catatan layar yang hidup, bukan salinan lama. Penangkap
+catatan galat tidak memanggil diagnostik apa pun.
     rfMulaiMetode 4
     svAtur4 3 4 5 6
     ijPanggilSuper "Landroid/app/Activity;" "onActivityResult" "V" "I I Landroid/content/Intent;"
     rfMulaiCoba 1 2
+    rfSimpanStatis 3 "konteks" "Landroid/content/Context;"
+    svMedanStatis 105 3 (dxIndeksMedan u5KelasPustakaBerkas "konteks" "Landroid/content/Context;")
     svAtur3 4 5 6
     rfSendiri "saatHasilPilih" "V" "I I Landroid/content/Intent;"
     rfTandai 1
     rfLompat 3
     rfTandai 2
     jnPindahPengecualian 0
-    svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     svAtur1 0
     ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
     jnHasil 1 1
@@ -3899,7 +3904,6 @@ fungsi rfDaftarAudio6
     dxTambahMetodeRef "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
     dxTambahMetodeRef "Landroid/app/Activity;" "startActivityForResult" "V" "Landroid/content/Intent; I"
     dxTambahMetodeRef "Landroid/content/Intent;" "getData" "Landroid/net/Uri;" ""
-    dxTambahMetodeRef "Landroid/content/Intent;" "addFlags" "Landroid/content/Intent;" "I"
     dxTambahMetodeRef "Landroid/content/Intent;" "getFlags" "I" ""
     dxTambahMetodeRef "Landroid/content/Context;" "getContentResolver" "Landroid/content/ContentResolver;" ""
     dxTambahMetodeRef "Landroid/content/ContentResolver;" "takePersistableUriPermission" "V" "Landroid/net/Uri; I"
@@ -4112,8 +4116,6 @@ selesai fungsi
 fungsi rfDaftarAudio24
     dxTambahMetodeRef "Ljava/io/PrintWriter;" "flush" "V" ""
     dxTambahMetodeRef "Ljava/lang/Thread;" "setDefaultUncaughtExceptionHandler" "V" "Ljava/lang/Thread$UncaughtExceptionHandler;"
-    dxTambahMetodeRef "Landroid/os/Process;" "myPid" "I" ""
-    dxTambahMetodeRef "Landroid/os/Process;" "killProcess" "V" "I"
     dxTambahMetodeRef "Landroid/media/MediaCodecList;" "<init>" "V" "I"
     dxTambahMetodeRef "Landroid/media/MediaCodecList;" "getCodecInfos" "[Landroid/media/MediaCodecInfo;" ""
     dxTambahMetodeRef "Landroid/media/MediaCodecInfo;" "isEncoder" "Z" ""
@@ -4151,6 +4153,9 @@ fungsi rfDaftarAudio25
     dxTambahString "Putaran sebelumnya berhenti saat "
     dxTambahString ". Catatan tahap tersimpan di berkas pla-tahap-putar.txt."
     dxTambahString "Putaran sebelumnya berhenti karena galat. Catatan galat tersimpan di berkas pla-crash-putar.txt."
+    dxTambahString "Nada contoh gagal diputar. Galat "
+    dxTambahString "Lagu gagal diputar. Galat "
+    dxTambahString "Putaran gagal. Galat "
 selesai fungsi
 fungsi rfPasangRuntime
     jika rfAdaRuntime sama dengan 0
@@ -4207,6 +4212,10 @@ fungsi rfPasangAudio
     rfBangkitAudio_rfutasaudio_run
     rfBangkitAudio_rfutasaudio_uncaughtexception
 selesai fungsi
+catatan BAGIAN EQUALIZER CROSSOVER pengaturan
+catatan koefisien saringan karakter proses saluran
+catatan trek keluaran suara global terpisah dari
+catatan pemilih lagu dan pemutar.
 fungsi rfBangkitAudio_runtimefrasa_bacaglobalfloat
     rfMulaiMetode 9
 catatan Soft-fail ART: hasil v3 diinisialisasi nol supaya
@@ -6187,6 +6196,14 @@ fungsi rfBangkitAudio_runtimefrasa_prosespenampung
     rfPasang "prosesPenampung" "V" "[S I" 80203
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_pilihlagu
+catatan BAGIAN PEMILIH LAGU terpisah dari pemutar dan
+catatan equalizer crossover. Perilaku pemilih kembali
+catatan persis v1.0.12 yang terbukti bisa memilih:
+catatan satu intent OPEN_DOCUMENT tanpa addFlags,
+catatan tanpa cadangan GET_CONTENT, umumkan Pilih
+catatan berkas lagu. Diagnostik v1.0.13 dicabut dari
+catatan jalur ini. Catch-all luar mengumumkan nama
+catatan galat persis tanpa aplikasi keluar.
     rfMulaiMetode 7
     rfMulaiCoba 5 6
     ubah svBanyakReg sama dengan 0
@@ -6197,13 +6214,6 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     jnConstAngka 0 0
     jnKembali 0 0
     rfTandai 1
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "pasangPenangkapCrash" "V" ""
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "umumkanCatatanCrash" "V" ""
-    svTeks 9 "memilih lagu"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfMulaiCoba 2 3
     svBaru 1 "Landroid/content/Intent;"
     svTeks 2 "android.intent.action.OPEN_DOCUMENT"
@@ -6224,35 +6234,19 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     svAtur3 0 1 2
     ijPanggilVirtual "Landroid/app/Activity;" "startActivityForResult" "V" "Landroid/content/Intent; I"
     rfTandai 2
+    rfUmumkan "Pilih berkas lagu."
     jnConstAngka 0 1
     jnKembali 0 0
     rfTandai 3
-    jnPindahPengecualian 3
-    svBaru 1 "Landroid/content/Intent;"
-    svTeks 2 "android.intent.action.GET_CONTENT"
-    svAtur2 1 2
-    ijPanggilDirect "Landroid/content/Intent;" "<init>" "V" "Ljava/lang/String;"
-    svTeks 2 "android.intent.category.OPENABLE"
-    svAtur2 1 2
-    ijPanggilVirtual "Landroid/content/Intent;" "addCategory" "Landroid/content/Intent;" "Ljava/lang/String;"
-    jnHasil 1 1
-    svTeks 2 "audio/*"
-    svAtur2 1 2
-    ijPanggilVirtual "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
-    jnHasil 1 1
-    rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
-    jnEmit 31
-    jnEmit (dxIndeksTipeDari "Landroid/app/Activity;")
-    jnConstAngka 2 7102
-    svAtur3 0 1 2
-    ijPanggilVirtual "Landroid/app/Activity;" "startActivityForResult" "V" "Landroid/content/Intent; I"
+    jnPindahPengecualian 0
+    rfUmumkan "Pemilih lagu tidak bisa dibuka di HP ini."
+    jnConstAngka 0 0
+    jnKembali 0 0
     rfTandai 5
-    jnConstAngka 0 1
+    jnConstAngka 0 0
     jnKembali 0 0
     rfTandai 6
     jnPindahPengecualian 0
-    svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     svAtur1 0
     ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
     jnHasil 1 1
@@ -6265,9 +6259,6 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     jnHasil 9 1
     svAtur1 9
     rfSendiri "umumkan" "V" "Ljava/lang/String;"
-    svTeks 9 "selesai"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     jnConstAngka 0 0
     jnKembali 0 0
     jnSelesaiMetode
@@ -6280,10 +6271,10 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfLompatJika 50 7 0 1
     jnKembaliKosong
     rfTandai 1
+catatan Konteks segar dari diri onActivityResult tidak
+catatan ditimpa ambilKonteks. Lagu disimpan dulu,
+catatan baru diumumkan. Tanpa diagnostik.
     rfMulaiCoba 6 7
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "ambilKonteks" "Z" ""
-    jnHasil 0 0
     jnConstAngka 0 (0 kurang 1)
     rfLompatJika 51 8 0 2
     rfLompatNol 9 2
@@ -6294,9 +6285,6 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfSimpanStatis 1 "uriLagu" "Landroid/net/Uri;"
     jnConstAngka 0 1
     rfSimpanStatis 0 "laguDipilih" "I"
-    svTeks 3 "selesai"
-    svAtur1 3
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfMulaiCoba 3 4
     svAtur1 9
     ijPanggilVirtual "Landroid/content/Intent;" "getFlags" "I" ""
@@ -6317,16 +6305,12 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfLompat 5
     rfTandai 4
     jnPindahPengecualian 0
-    svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     rfTandai 5
     rfUmumkan "Lagu dipilih. Ketuk Putar untuk memutar."
     rfTandai 6
     rfLompat 8
     rfTandai 7
     jnPindahPengecualian 0
-    svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     svAtur1 0
     ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
     jnHasil 1 1
@@ -6342,9 +6326,6 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     rfTandai 8
     jnKembaliKosong
     rfTandai 2
-    svTeks 3 "selesai"
-    svAtur1 3
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfUmumkan "Pemilihan lagu dibatalkan."
     rfLompat 6
     jnSelesaiMetode
@@ -6356,10 +6337,8 @@ fungsi rfBangkitAudio_runtimefrasa_putarlagu
     ubah svBanyakReg sama dengan 0
     rfSendiri "ambilKonteks" "Z" ""
     jnHasil 0 0
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "pasangPenangkapCrash" "V" ""
-    ubah svBanyakReg sama dengan 0
-    rfSendiri "umumkanCatatanCrash" "V" ""
+catatan BAGIAN PEMUTAR diagnostik dicabut perkerasan
+catatan Putar v1.0.13 tetap utuh.
     rfAmbilStatis 0 "keadaanAudio" "I"
     jnConstAngka 1 1
     rfLompatJika 51 0 1 1
@@ -6387,9 +6366,6 @@ fungsi rfBangkitAudio_runtimefrasa_putarlagu
     jnKembali 0 0
     rfTandai 3
     rfMulaiCoba 5 6
-    svTeks 9 "memulai putaran"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     jnConstAngka 0 0
     rfSimpanStatis 0 "modeAudio" "I"
     jnConstAngka 0 0
@@ -6412,11 +6388,20 @@ fungsi rfBangkitAudio_runtimefrasa_putarlagu
     jnKembali 0 0
     rfTandai 6
     jnPindahPengecualian 0
+    jnConstAngka 1 0
+    rfSimpanStatis 1 "keadaanAudio" "I"
     svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
-    jnConstAngka 0 0
-    rfSimpanStatis 0 "keadaanAudio" "I"
-    rfUmumkan "Lagu gagal diputar. Berkas mungkin tidak didukung HP ini."
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 9 "Lagu gagal diputar. Galat "
+    svAtur2 9 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 9 1
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
     jnConstAngka 0 0
     jnKembali 0 0
     jnSelesaiMetode
@@ -6424,7 +6409,12 @@ fungsi rfBangkitAudio_runtimefrasa_putarlagu
     rfPasang "putarLagu" "I" "" 100005
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_putarnadacontoh
-    rfMulaiMetode 3
+catatan BAGIAN PEMUTAR nada uji bentuk v1.0.12 ditambah
+catatan catch-all UI galat diumumkan nama persisnya
+catatan keadaan dipulihkan aplikasi tidak keluar.
+catatan Tanpa diagnostik apa pun di jalur ini.
+    rfMulaiMetode 4
+    rfMulaiCoba 2 3
     ubah svBanyakReg sama dengan 0
     rfSendiri "ambilKonteks" "Z" ""
     jnHasil 0 0
@@ -6450,8 +6440,28 @@ fungsi rfBangkitAudio_runtimefrasa_putarnadacontoh
     rfSimpanStatis 0 "keadaanAudio" "I"
     svAtur1 2
     ijPanggilVirtual "Ljava/lang/Thread;" "start" "V" ""
+    rfTandai 2
     rfUmumkan "Memutar nada contoh lewat equalizer PLA."
     jnConstAngka 0 1
+    jnKembali 0 0
+    rfTandai 3
+    jnPindahPengecualian 0
+    jnConstAngka 1 0
+    rfSimpanStatis 1 "keadaanAudio" "I"
+    rfSimpanStatis 1 "mintaBerhenti" "I"
+    svAtur1 0
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 9 "Nada contoh gagal diputar. Galat "
+    svAtur2 9 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 9 1
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
+    jnConstAngka 0 0
     jnKembali 0 0
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
@@ -6578,9 +6588,6 @@ fungsi rfBangkitAudio_runtimefrasa_buattrek
     rfLompatJika 55 5 6 12
     jnPindah 5 6 0
     rfTandai 12
-    svTeks 8 "membuat keluaran suara"
-    svAtur1 8
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     jnConstAngka 6 1
     svBaru 0 "Landroid/media/AudioTrack;"
     ubah rfRentangKelas sama dengan "Landroid/media/AudioTrack;"
@@ -6596,9 +6603,6 @@ fungsi rfBangkitAudio_runtimefrasa_buattrek
     rfLompatJika 50 7 8 13
     rfLompat 14
     rfTandai 13
-    svTeks 8 "memulai keluaran suara"
-    svAtur1 8
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur1 0
     ijPanggilVirtual "Landroid/media/AudioTrack;" "play" "V" ""
     rfTandai 1
@@ -6707,6 +6711,8 @@ fungsi rfBangkitAudio_runtimefrasa_tunggujeda
     ubah rfKelasPasang sama dengan (rfKelas)
     rfPasang "tungguJeda" "I" "" 80003
 selesai fungsi
+catatan BAGIAN PEMUTAR pembaca berkas lagu decoder
+catatan lunak dijaga nada contoh PCM utas audio.
 fungsi rfBangkitAudio_runtimefrasa_putarberkas
     rfMulaiMetode 52
     jnConstAngka 13 0
@@ -6719,9 +6725,6 @@ fungsi rfBangkitAudio_runtimefrasa_putarberkas
     rfAmbilStatis 13 "konteks" "Landroid/content/Context;"
     rfAmbilStatis 14 "uriLagu" "Landroid/net/Uri;"
     jnConstAngka 15 0
-    svTeks 9 "membuka berkas lagu"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur4 0 13 14 15
     ijPanggilVirtual "Landroid/media/MediaExtractor;" "setDataSource" "V" "Landroid/content/Context; Landroid/net/Uri; Ljava/util/Map;"
     svAtur1 0
@@ -6793,9 +6796,6 @@ catatan jalur tanpa trek audio tidak membaca register kosong.
     rfLompatJika 50 5 13 33
     jnConstAngka 5 2
     rfTandai 33
-    svTeks 9 "membuat pembaca lagu"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur1 3
     rfSendiri "buatDecoder" "Landroid/media/MediaCodec;" "Ljava/lang/String;"
     jnHasil 1 1
@@ -6806,21 +6806,12 @@ catatan jalur tanpa trek audio tidak membaca register kosong.
     jnConstAngka 13 0
     jnConstAngka 14 0
     jnConstAngka 15 0
-    svTeks 9 "menyiapkan pembaca lagu"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur4 1 2 13 14
     ubah svBanyakReg sama dengan 5
     ubah svReg4 sama dengan 15
     ijPanggilVirtual "Landroid/media/MediaCodec;" "configure" "V" "Landroid/media/MediaFormat; Landroid/view/Surface; Landroid/media/MediaCrypto; I"
-    svTeks 9 "memulai pembaca lagu"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur1 1
     ijPanggilVirtual "Landroid/media/MediaCodec;" "start" "V" ""
-    svTeks 9 "membuka keluaran suara"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur1 4
     rfSendiri "buatTrek" "Z" "I"
     jnHasil 13 0
@@ -6945,9 +6936,6 @@ catatan jalur EOS di atas.
     rfLompatJika 50 13 8 9
     ubah svBanyakReg sama dengan 0
     rfSendiri "tutupTrek" "V" ""
-    svTeks 9 "membuka keluaran suara"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     svAtur1 13
     rfSendiri "buatTrek" "Z" "I"
     jnHasil 8 0
@@ -7033,9 +7021,6 @@ catatan jalur EOS di atas.
     rfLompatTidakNol 14 46
     jnConstAngka 14 1
     rfSimpanStatis 14 "tulisPertama" "I"
-    svTeks 14 "menulis suara pertama"
-    svAtur1 14
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfTandai 46
     jnConstAngka 14 0
     svAtur4 13 6 14 11
@@ -8082,9 +8067,6 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_jalankanaudio
     rfMulaiMetode 9
-    svTeks 9 "utas suara mulai"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     rfMulaiCoba 1 2
     rfAmbilStatis 0 "modeAudio" "I"
     rfLompatTidakNol 0 3
@@ -8104,12 +8086,21 @@ fungsi rfBangkitAudio_runtimefrasa_jalankanaudio
     rfTandai 1
     rfLompat 5
     rfTandai 2
-    jnPindahPengecualian 0
-    svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
+    jnPindahPengecualian 1
     rfAmbilStatis 0 "mintaBerhenti" "I"
     rfLompatTidakNol 0 6
-    rfUmumkan "Lagu gagal diputar. Berkas mungkin tidak didukung HP ini."
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 2 1
+    svAtur1 2
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 2 1
+    svTeks 9 "Putaran gagal. Galat "
+    svAtur2 9 2
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 9 1
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
     rfTandai 6
     rfTandai 5
     ubah svBanyakReg sama dengan 0
@@ -8117,9 +8108,6 @@ fungsi rfBangkitAudio_runtimefrasa_jalankanaudio
     jnConstAngka 0 0
     rfSimpanStatis 0 "keadaanAudio" "I"
     rfSimpanStatis 0 "mintaBerhenti" "I"
-    svTeks 9 "selesai"
-    svAtur1 9
-    rfSendiri "tandaiTahap" "V" "Ljava/lang/String;"
     jnKembaliKosong
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
@@ -8884,12 +8872,21 @@ fungsi rfBangkitAudio_rfutasaudio_run
     jnKembaliKosong
     rfTandai 2
     jnPindahPengecualian 0
+    jnConstAngka 1 0
+    rfSimpanStatis 1 "keadaanAudio" "I"
+    rfSimpanStatis 1 "mintaBerhenti" "I"
     svAtur1 0
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
-    jnConstAngka 0 0
-    rfSimpanStatis 0 "keadaanAudio" "I"
-    rfSimpanStatis 0 "mintaBerhenti" "I"
-    rfUmumkan "Lagu gagal diputar. Berkas mungkin tidak didukung HP ini."
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 9 "Putaran gagal. Galat "
+    svAtur2 9 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 9 1
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
     jnKembaliKosong
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelasNama "RfUtasAudio")
@@ -9183,24 +9180,38 @@ fungsi rfBangkitAudio_runtimefrasa_buatdecoder
     rfPasang "buatDecoder" "Landroid/media/MediaCodec;" "Ljava/lang/String;" 140102
 selesai fungsi
 fungsi rfBangkitAudio_rfutasaudio_uncaughtexception
+catatan Penangkap global tidak lagi dipasang dari jalur
+catatan mana pun. Bila tetap terpanggil ia hanya
+catatan mengumumkan nama galat persis dan memulihkan
+catatan keadaan tanpa catatCrash tanpa killProcess.
+catatan v7 diri v8 utas v9 galat.
     rfMulaiMetode 5
     rfMulaiCoba 1 2
-    svAtur1 5
-    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
+    jnPindah 0 9 1
+    jnConstAngka 1 0
+    rfSimpanStatis 1 "keadaanAudio" "I"
+    rfSimpanStatis 1 "mintaBerhenti" "I"
+    svAtur1 0
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 2 "Putaran gagal. Galat "
+    svAtur2 2 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 2 1
+    svAtur1 2
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
     rfTandai 1
     rfLompat 3
     rfTandai 2
     jnPindahPengecualian 0
     rfTandai 3
-    ubah svBanyakReg sama dengan 0
-    ijPanggilStatis "Landroid/os/Process;" "myPid" "I" ""
-    jnHasil 0 0
-    svAtur1 0
-    ijPanggilStatis "Landroid/os/Process;" "killProcess" "V" "I"
     jnKembaliKosong
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelasNama "RfUtasAudio")
-    rfPasang "uncaughtException" "V" "Ljava/lang/Thread; Ljava/lang/Throwable;" 60302
+    rfPasang "uncaughtException" "V" "Ljava/lang/Thread; Ljava/lang/Throwable;" 100302
 selesai fungsi
 fungsi rfDaftarkanKamera
     dxDaftarKelas (rfKelasNama "RfPenanggapPerangkat") "Landroid/hardware/camera2/CameraDevice$StateCallback;" 1

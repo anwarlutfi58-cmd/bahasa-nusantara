@@ -135,3 +135,37 @@ utamanya, bukan lagi XML dan Java.
   diumumkan persis, catatan palsu dihapus. Equalizer
   v1.0.16 uji / Nusantara v0.8.25 menunggu vonis Bos;
   belum terbukti di Galaxy A06.
+
+- Perbaikan pemilih berkas Equalizer keempat dan
+  pemisahan berkas, 25 Desember 2026: Bos menekankan
+  regresi v1.0.12 bisa memilih lagu, sesudahnya
+  memilih crash, nada contoh juga crash. Banding
+  persis v1.0.12 lawan v1.0.13 sampai v1.0.17:
+  intent/DSP sama, yang baru hanya diagnostik dan
+  handler global killProcess. Semua panggilan
+  diagnostik dicabut dari jalur pemilih, pemutar,
+  nada contoh, utas audio, buatTrek, dan pembaca
+  berkas di penyusun umum5 dan cermin susun_gabungan
+  kedua repo identik; definisi diagnostik masih ada
+  tetapi tidak dipanggil dari jalur mana pun.
+  Perilaku pemilih kembali persis v1.0.12, perkerasan
+  Putar dan decoder lunak v1.0.13 dijaga, catch-all
+  mengumumkan galat persis tanpa keluar, konteks
+  onActivityResult dipasang sungguhan dari this di
+  kedua sisi dan tidak ditimpa ambilKonteks.
+  Pemisahan berkas atas arahan Bos: badan Equalizer
+  terpisah di pla-equalizer nusantara/bagian
+  (01 kepala-beranda, 02 layar equalizer/crossover,
+  03 pengaturan-utama, 04 pemilih-lagu, 05 pemutar,
+  06 fungsi equalizer/crossover), digabung
+  ci/bangun.py urut nama berkas, gabungan persis
+  badan lama byte-identik. Batas jujur: penyusun
+  Bahasa Nusantara belum mendukung impor antar
+  berkas dan bootstrap menyusun penyusun dari satu
+  sumber, jadi penyusun-umum5 dan cerminnya masih
+  satu berkas masing-masing dengan modul runtime
+  pemilih, pemutar, dan equalizer/crossover terpisah
+  jelas di dalamnya; jangan mengklaim berkas penyusun
+  sudah terpisah penuh. Equalizer v1.0.18 uji /
+  Nusantara v0.8.26 menunggu vonis Bos; belum
+  terbukti di Galaxy A06 dan emulator.
