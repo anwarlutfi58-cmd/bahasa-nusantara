@@ -266,3 +266,13 @@ Perbaikan tanda tangan: nilai blok tanda tangan v2 kini
 memakai bungkus urutan berpanjang penanda berpanjang sesuai
 spesifikasi resmi Android, sehingga APK diterima pemasang
 Android. Pemeriksa APK diperketat dan menolak bentuk lama.
+
+Perbaikan pemilih berkas Equalizer kedua, 25 Desember
+2026: Bos melaporkan v1.0.14 masih error ketika memilih
+lagu. Penyusun dan cermin berpasangan di repo ini dan
+repo pla-equalizer: intent pemilih kembali ke bentuk
+terbukti v1.0.12 tanpa addFlags izin URI pada intent
+permintaan, izin persisten dimasker dari flag hasil,
+kegagalan pemilih dan hasil pilihan dicatat serta
+diumumkan dengan nama galat persisnya. Equalizer
+v1.0.15 uji menunggu uji Bos di Galaxy A06.

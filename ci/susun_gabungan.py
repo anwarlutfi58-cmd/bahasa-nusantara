@@ -13874,7 +13874,7 @@ def _rf_teks(penyusun):
             "Pencarian bluetooth selesai.",
         ]
     if penyusun.ada_rf_audio:
-        teks += ['Hitung', 'karakter31', 'karakter44', 'karakter60', 'karakter100', 'karakter160', 'karakter250', 'karakter400', 'karakter630', 'karakter1000', 'karakter1600', 'karakter2500', 'karakter4000', 'karakter6300', 'karakter10000', 'karakter16000', 'volumeKiri', 'volumeKanan', 'perSaluran', 'jalurRendah', 'jalurTengah', 'jalurTinggi', 'kehangatan', 'Layar belum siap. Coba lagi sebentar.', 'android.intent.action.OPEN_DOCUMENT', 'android.intent.category.OPENABLE', 'audio/*', 'Pilih berkas lagu.', 'android.intent.action.GET_CONTENT', 'memilih lagu', 'Pemilih lagu tidak bisa dibuka di HP ini.', 'Lagu dipilih. Ketuk Putar untuk memutar.', 'Pemilihan lagu dibatalkan.', 'Lagu sudah diputar.', 'Belum ada lagu dipilih. Ketuk Pilih lagu dulu.', 'Sebentar, putaran lama sedang ditutup. Ketuk Putar lagi.', 'PLA Equalizer', 'Memutar lagu dengan equalizer PLA.', 'Putaran masih berjalan. Berhenti dulu.', 'Memutar nada contoh lewat equalizer PLA.', 'Tidak ada lagu yang sedang diputar.', 'Lagu dijeda.', 'Tidak ada lagu yang dijeda.', 'Lagu dilanjutkan.', 'Tidak ada putaran yang berjalan.', 'Putaran dihentikan.', 'mime', 'audio/', 'Berkas ini tidak berisi lagu yang bisa diputar.', 'sample-rate', 'channel-count', 'Keluaran suara tidak bisa dibuka di HP ini.', 'Lagu selesai.', 'Nada contoh selesai.', 'Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.', 'Suara global perlu Android 9 ke atas. Pemutar PLA tetap bekerja penuh.', 'Suara global PLA aktif lewat efek sistem Android. Sebagian aplikasi bisa membatasinya.', 'Suara global ditolak HP ini. Pemutar PLA tetap bekerja penuh.', 'Suara global belum aktif.', 'Suara global PLA dimatikan.', 'Data suara PCM tidak sah.', 'Suara Nusantara', 'Memutar suara sintesis Nusantara.', 'Suara sintesis selesai.', 'pla-tahap-putar.txt', 'pla-crash-putar.txt', 'memulai putaran', 'membuka berkas lagu', 'membuat pembaca lagu', 'Pembaca lagu tidak tersedia di HP ini.', 'menyiapkan pembaca lagu', 'memulai pembaca lagu', 'membuka keluaran suara', 'membuat keluaran suara', 'memulai keluaran suara', 'menulis suara pertama', 'utas suara mulai', 'selesai', 'c2.android.', 'OMX.google.', 'Putaran sebelumnya berhenti saat ', '. Catatan tahap tersimpan di berkas pla-tahap-putar.txt.', 'Putaran sebelumnya berhenti karena galat. Catatan galat tersimpan di berkas pla-crash-putar.txt.']
+        teks += ['Hitung', 'karakter31', 'karakter44', 'karakter60', 'karakter100', 'karakter160', 'karakter250', 'karakter400', 'karakter630', 'karakter1000', 'karakter1600', 'karakter2500', 'karakter4000', 'karakter6300', 'karakter10000', 'karakter16000', 'volumeKiri', 'volumeKanan', 'perSaluran', 'jalurRendah', 'jalurTengah', 'jalurTinggi', 'kehangatan', 'Layar belum siap. Coba lagi sebentar.', 'android.intent.action.OPEN_DOCUMENT', 'android.intent.category.OPENABLE', 'audio/*', 'Pilih berkas lagu.', 'android.intent.action.GET_CONTENT', 'memilih lagu', 'Pemilih lagu tidak bisa dibuka di HP ini.', 'Pemilih lagu gagal dibuka. Galat ', 'Hasil pilihan lagu gagal. Galat ', 'Lagu dipilih. Ketuk Putar untuk memutar.', 'Pemilihan lagu dibatalkan.', 'Lagu sudah diputar.', 'Belum ada lagu dipilih. Ketuk Pilih lagu dulu.', 'Sebentar, putaran lama sedang ditutup. Ketuk Putar lagi.', 'PLA Equalizer', 'Memutar lagu dengan equalizer PLA.', 'Putaran masih berjalan. Berhenti dulu.', 'Memutar nada contoh lewat equalizer PLA.', 'Tidak ada lagu yang sedang diputar.', 'Lagu dijeda.', 'Tidak ada lagu yang dijeda.', 'Lagu dilanjutkan.', 'Tidak ada putaran yang berjalan.', 'Putaran dihentikan.', 'mime', 'audio/', 'Berkas ini tidak berisi lagu yang bisa diputar.', 'sample-rate', 'channel-count', 'Keluaran suara tidak bisa dibuka di HP ini.', 'Lagu selesai.', 'Nada contoh selesai.', 'Lagu gagal diputar. Berkas mungkin tidak didukung HP ini.', 'Suara global perlu Android 9 ke atas. Pemutar PLA tetap bekerja penuh.', 'Suara global PLA aktif lewat efek sistem Android. Sebagian aplikasi bisa membatasinya.', 'Suara global ditolak HP ini. Pemutar PLA tetap bekerja penuh.', 'Suara global belum aktif.', 'Suara global PLA dimatikan.', 'Data suara PCM tidak sah.', 'Suara Nusantara', 'Memutar suara sintesis Nusantara.', 'Suara sintesis selesai.', 'pla-tahap-putar.txt', 'pla-crash-putar.txt', 'memulai putaran', 'membuka berkas lagu', 'membuat pembaca lagu', 'Pembaca lagu tidak tersedia di HP ini.', 'menyiapkan pembaca lagu', 'memulai pembaca lagu', 'membuka keluaran suara', 'membuat keluaran suara', 'memulai keluaran suara', 'menulis suara pertama', 'utas suara mulai', 'selesai', 'c2.android.', 'OMX.google.', 'Putaran sebelumnya berhenti saat ', '. Catatan tahap tersimpan di berkas pla-tahap-putar.txt.', 'Putaran sebelumnya berhenti karena galat. Catatan galat tersimpan di berkas pla-crash-putar.txt.']
     return teks
 
 
@@ -14278,6 +14278,24 @@ def _isi_hasil_pilih(penyusun):
     r.lompat(selesai)
     r.tandai(tangkap)
     r.pindah_pengecualian(0)
+    r.panggil(0x71, p.indeks_metode_dari(
+        penyusun.kelas_runtime, "catatCrash",
+        (KOSONG, ['Ljava/lang/Throwable;'])), [0])
+    r.panggil(0x6E, p.indeks_metode_dari(
+        'Ljava/lang/Object;', "getClass",
+        ('Ljava/lang/Class;', [])), [0])
+    r.hasil_panggilan(1, objek=True)
+    r.panggil(0x6E, p.indeks_metode_dari(
+        'Ljava/lang/Class;', "getName",
+        (TEKS_JAVA, [])), [1])
+    r.hasil_panggilan(1, objek=True)
+    r.teks(2, 'Hasil pilihan lagu gagal. Galat ')
+    r.panggil(0x6E, p.indeks_metode_dari(
+        TEKS_JAVA, "concat", (TEKS_JAVA, [TEKS_JAVA])), [2, 1])
+    r.hasil_panggilan(2, objek=True)
+    r.panggil(0x71, p.indeks_metode_dari(
+        penyusun.kelas_runtime, "umumkan",
+        (KOSONG, [TEKS_JAVA])), [2])
     r.tandai(selesai)
     r.kembali()
     penyusun.metode["onActivityResult"].kode = dex.Kode(
@@ -17242,8 +17260,6 @@ def _rf_audio_runtimefrasa_pilihlagu(e):
     e.virtual('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
     e.teks(2, 'audio/*')
     e.virtual('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
-    e.const(2, 65)
-    e.virtual('Landroid/content/Intent;', 'addFlags', ('Landroid/content/Intent;', ['I']), [1, 2], hasil=1, objek=True)
     e.ambil(0, 'konteks', 'Landroid/content/Context;')
     e.cek(0, 'Landroid/app/Activity;')
     e.const(2, 7102)
@@ -17263,8 +17279,6 @@ def _rf_audio_runtimefrasa_pilihlagu(e):
     e.virtual('Landroid/content/Intent;', 'addCategory', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
     e.teks(2, 'audio/*')
     e.virtual('Landroid/content/Intent;', 'setType', ('Landroid/content/Intent;', ['Ljava/lang/String;']), [1, 2], hasil=1, objek=True)
-    e.const(2, 1)
-    e.virtual('Landroid/content/Intent;', 'addFlags', ('Landroid/content/Intent;', ['I']), [1, 2], hasil=1, objek=True)
     e.ambil(0, 'konteks', 'Landroid/content/Context;')
     e.cek(0, 'Landroid/app/Activity;')
     e.const(2, 7102)
@@ -17275,7 +17289,11 @@ def _rf_audio_runtimefrasa_pilihlagu(e):
     e.tandai(L6)
     e.tangkap(0)
     e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
-    e.umumkan('Pemilih lagu tidak bisa dibuka di HP ini.')
+    e.virtual('Ljava/lang/Object;', 'getClass', ('Ljava/lang/Class;', []), [0], hasil=1, objek=True)
+    e.virtual('Ljava/lang/Class;', 'getName', ('Ljava/lang/String;', []), [1], hasil=1, objek=True)
+    e.teks(9, 'Pemilih lagu gagal dibuka. Galat ')
+    e.virtual('Ljava/lang/String;', 'concat', ('Ljava/lang/String;', ['Ljava/lang/String;']), [9, 1], hasil=9, objek=True)
+    e.umumkan_reg(9)
     e.const(0, 0)
     e.kembali(0)
     e.selesai()
@@ -17311,16 +17329,19 @@ def _rf_audio_runtimefrasa_saathasilpilih(e):
     e.coba(L3, L4)
     e.virtual('Landroid/content/Intent;', 'getFlags', ('I', []), [9], hasil=2, objek=False)
     e.const(3, 64)
+    e.hitung(0x95, 4, 2, 3)
+    e.lompat_nol(4, L3)
+    e.const(3, 1)
     e.hitung(0x95, 2, 2, 3)
     e.lompat_nol(2, L3)
     e.ambil(0, 'konteks', 'Landroid/content/Context;')
     e.virtual('Landroid/content/Context;', 'getContentResolver', ('Landroid/content/ContentResolver;', []), [0], hasil=0, objek=True)
-    e.const(2, 1)
     e.virtual('Landroid/content/ContentResolver;', 'takePersistableUriPermission', ('V', ['Landroid/net/Uri;', 'I']), [0, 1, 2])
     e.tandai(L3)
     e.lompat(L5)
     e.tandai(L4)
     e.tangkap(0)
+    e.sendiri('catatCrash', ('V', ['Ljava/lang/Throwable;']), [0])
     e.tandai(L5)
     e.umumkan('Lagu dipilih. Ketuk Putar untuk memutar.')
     e.kembali()

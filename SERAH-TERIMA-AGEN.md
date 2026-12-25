@@ -121,3 +121,9 @@ utamanya, bukan lagi XML dan Java.
 - Setiap agen yang selesai bekerja memperbarui berkas ini bila
   keadaan berubah, supaya agen berikutnya melanjutkan, bukan
   mengulang dari awal.
+- Perbaikan pemilih berkas Equalizer kedua, 25 Desember
+  2026: Bos melaporkan v1.0.14 masih error memilih lagu.
+  Intent kembali ke bentuk terbukti v1.0.12 tanpa
+  addFlags izin URI, izin persisten dimasker dari hasil,
+  galat pemilih/hasil diumumkan persis namanya.
+  Equalizer v1.0.15 uji menunggu vonis Bos.

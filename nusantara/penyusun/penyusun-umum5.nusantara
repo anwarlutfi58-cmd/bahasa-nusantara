@@ -3737,6 +3737,20 @@ catatan v3 diri v4 kode minta v5 kode hasil v6 data.
     rfLompat 3
     rfTandai 2
     jnPindahPengecualian 0
+    svAtur1 0
+    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
+    svAtur1 0
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 2 "Hasil pilihan lagu gagal. Galat "
+    svAtur2 2 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 2 1
+    svAtur1 2
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
     rfTandai 3
     jnKembaliKosong
     jnSelesaiMetode
@@ -4017,6 +4031,8 @@ fungsi rfDaftarAudio17
     dxTambahString "audio/*"
     dxTambahString "Pilih berkas lagu."
     dxTambahString "Pemilih lagu tidak bisa dibuka di HP ini."
+    dxTambahString "Pemilih lagu gagal dibuka. Galat "
+    dxTambahString "Hasil pilihan lagu gagal. Galat "
     dxTambahString "Lagu dipilih. Ketuk Putar untuk memutar."
     dxTambahString "Pemilihan lagu dibatalkan."
     dxTambahString "Lagu sudah diputar."
@@ -6201,10 +6217,6 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     svAtur2 1 2
     ijPanggilVirtual "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
     jnHasil 1 1
-    jnConstAngka 2 65
-    svAtur2 1 2
-    ijPanggilVirtual "Landroid/content/Intent;" "addFlags" "Landroid/content/Intent;" "I"
-    jnHasil 1 1
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
     jnEmit 31
     jnEmit (dxIndeksTipeDari "Landroid/app/Activity;")
@@ -6230,10 +6242,6 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     svAtur2 1 2
     ijPanggilVirtual "Landroid/content/Intent;" "setType" "Landroid/content/Intent;" "Ljava/lang/String;"
     jnHasil 1 1
-    jnConstAngka 2 1
-    svAtur2 1 2
-    ijPanggilVirtual "Landroid/content/Intent;" "addFlags" "Landroid/content/Intent;" "I"
-    jnHasil 1 1
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
     jnEmit 31
     jnEmit (dxIndeksTipeDari "Landroid/app/Activity;")
@@ -6247,7 +6255,18 @@ fungsi rfBangkitAudio_runtimefrasa_pilihlagu
     jnPindahPengecualian 0
     svAtur1 0
     rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
-    rfUmumkan "Pemilih lagu tidak bisa dibuka di HP ini."
+    svAtur1 0
+    ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
+    jnHasil 1 1
+    svAtur1 1
+    ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
+    jnHasil 1 1
+    svTeks 9 "Pemilih lagu gagal dibuka. Galat "
+    svAtur2 9 1
+    ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
+    jnHasil 9 1
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
     jnConstAngka 0 0
     jnKembali 0 0
     jnSelesaiMetode
@@ -6278,19 +6297,23 @@ fungsi rfBangkitAudio_runtimefrasa_saathasilpilih
     ijPanggilVirtual "Landroid/content/Intent;" "getFlags" "I" ""
     jnHasil 2 0
     jnConstAngka 3 64
+    jnHitung 149 4 2 3
+    rfLompatNol 4 3
+    jnConstAngka 3 1
     jnHitung 149 2 2 3
     rfLompatNol 2 3
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
     svAtur1 0
     ijPanggilVirtual "Landroid/content/Context;" "getContentResolver" "Landroid/content/ContentResolver;" ""
     jnHasil 0 1
-    jnConstAngka 2 1
     svAtur3 0 1 2
     ijPanggilVirtual "Landroid/content/ContentResolver;" "takePersistableUriPermission" "V" "Landroid/net/Uri; I"
     rfTandai 3
     rfLompat 5
     rfTandai 4
     jnPindahPengecualian 0
+    svAtur1 0
+    rfSendiri "catatCrash" "V" "Ljava/lang/Throwable;"
     rfTandai 5
     rfUmumkan "Lagu dipilih. Ketuk Putar untuk memutar."
     jnKembaliKosong
