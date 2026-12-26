@@ -89,6 +89,24 @@ utamanya, bukan lagi XML dan Java.
 3. Berikutnya crossover, equalizer, dan preset `.nus` jalur lama,
    lalu runtime asli, dengan cara yang sama.
 
+- Perbaikan kembali-dari-menu dan patah-patah, 26
+  Desember 2026: akar lagu sunyi sesudah tombol
+  Kembali Equalizer v1.0.20 adalah tungguJeda yang
+  memeriksa isFinishing konteks layar depan; menu yang
+  finish terbaca sebelum Beranda onResume. Peringatan
+  umum: jangan memakai isFinishing atau konteks layar
+  depan sebagai sinyal berhenti di runtime
+  multi-Activity; sinyal berhenti hanya mintaBerhenti
+  dari berhentiLagu. Blok itu dihapus berpasangan
+  penyusun dan cermin kedua repo, gerbang periksa_apk
+  menolaknya dan terbukti menolak v1.0.20. Sekalian
+  penampung AudioTrack max(4x minBuffer, 65536) cap
+  131072, prioritas utas audio -16, chunk codec besar
+  diiris sampai habis, write sampai tuntas, play
+  sesudah write pertama. Equalizer v1.0.21 uji dan
+  Nusantara v0.8.29 menunggu vonis Bos di Galaxy A06;
+  emulator repro rusak sesi ini, belum disebut
+  terbukti bunyinya.
 - Perbaikan pemilih berkas Equalizer, 24 Desember 2026:
   penyusun dan cermin berpasangan di repo ini dan repo
   pla-equalizer mendapat penangkap galat penuh jalur

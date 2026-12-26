@@ -741,6 +741,24 @@ def periksa_dex_audit(dex, manifes=None):
         ada_audio = ("berhentiLagu", "I", ()) in \
             terdefinisi.get(runtime, set())
         if ada_audio:
+            # Akar v1.0.20: konteks layar depan bukan
+            # sinyal berhenti. tungguJeda yang memeriksa
+            # isFinishing membunuh utas saat menu finish
+            # sebelum Beranda onResume.
+            wajib(("Landroid/app/Activity;",
+                   "isFinishing") not in
+                  panggilan.get((runtime, "tungguJeda"),
+                                set()),
+                  "tungguJeda memanggil Activity."
+                  "isFinishing, lagu sunyi sesudah "
+                  "kembali dari menu")
+            wajib(("Landroid/os/Process;",
+                   "setThreadPriority") in
+                  panggilan.get((runtime,
+                                 "jalankanAudio"),
+                                set()),
+                  "jalankanAudio tanpa prioritas utas "
+                  "audio Process.setThreadPriority")
             peluncur = _peluncur_manifes(manifes)
             wajib(peluncur in aktivitas,
                   "Activity peluncur manifes %r tidak ada "

@@ -1,5 +1,29 @@
 # Nusantara
 
+Versi 0.8.29 (26 Desember 2026, sekelas PLA Equalizer
+v1.0.21): akar lagu sunyi sesudah tombol Kembali dari
+menu pada Equalizer v1.0.20 adalah balapan isFinishing
+di tungguJeda melawan onResume Beranda; konteks layar
+depan bukan sinyal berhenti. Blok isFinishing di
+tungguJeda dihapus berpasangan penyusun umum5 dan
+cermin susun_gabungan kedua repo, sinyal berhenti
+hanya mintaBerhenti dari berhentiLagu. Gerbang
+periksa_apk kedua repo menolak tungguJeda yang
+memanggil Activity.isFinishing, terbukti menolak APK
+Equalizer v1.0.20, dan mewajibkan
+Process.setThreadPriority di jalankanAudio. Sekalian
+perbaikan patah-patah tanpa mengubah karakter,
+volume, atau hasil DSP: penampung AudioTrack
+max(4x minBuffer, 65536) cap 131072 byte, prioritas
+utas audio -16, chunk codec di atas 4096 short diiris
+sampai habis tidak dibuang, write diulang sampai
+tuntas, play sesudah write pertama berhasil.
+Bootstrap gen1 sama gen2 byte-identik. Aturan bahasa
+0.9 tidak berubah. Ditandatangani kunci bersama PLA
+di CI. Emulator repro rusak pada sesi ini; bunyi
+sesudah kembali dari menu belum terbukti di Galaxy
+A06, menunggu vonis Bos.
+
 Versi 0.8.28 (25 Desember 2026, sekelas PLA Equalizer
 v1.0.20): akar lagu mati sesudah keluar menu
 Equalizer/Crossover/Preset v1.0.19, status badan
