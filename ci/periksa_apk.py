@@ -771,11 +771,104 @@ def periksa_dex_audit(dex, manifes=None):
                     wajib(memanggil,
                           "onDestroy peluncur %s wajib "
                           "berhentiLagu" % kelas_a)
+                    # Akar rotasi v1.0.21: berhentiLagu
+                    # tanpa syarat membunuh lagu saat
+                    # rotasi atau Beranda dihancurkan
+                    # sistem di latar. Wajib penjaga
+                    # isFinishing dan bukan
+                    # isChangingConfigurations, hanya
+                    # di onDestroy peluncur ini.
+                    for penjaga in ("isFinishing",
+                                    "isChangingConfigurations"):
+                        wajib(("Landroid/app/Activity;",
+                               penjaga) in
+                              panggilan.get(
+                                  (kelas_a, "onDestroy"),
+                                  set()),
+                              "onDestroy peluncur %s tanpa "
+                              "penjaga Activity.%s, rotasi "
+                              "membunuh lagu"
+                              % (kelas_a, penjaga))
                 else:
                     wajib(not memanggil,
                           "onDestroy layar menu %s memanggil "
                           "berhentiLagu, lagu mati sesudah "
                           "keluar menu" % kelas_a)
+            # Sinkron status akhir utas dan segarkan
+            # onResume (akar status basi v1.0.21), cache
+            # medan sekali dan versi pengaturan (akar
+            # refleksi-exception berkala), write gagal
+            # terang. getDeclaredField hanya di
+            # siapkanMedanHitung, isFinishing tidak
+            # boleh di runtime mana pun.
+            def panggil_rt(nama):
+                return panggilan.get((runtime, nama), set())
+            for nama_wajib in ("sinkronStatusPutar",
+                               "segarkanStatusPutar",
+                               "siapkanMedanHitung",
+                               "bacaMedanFloat",
+                               "tulisMedanHitung",
+                               "tandaiGagalPutaran",
+                               "tidurAudio"):
+                wajib(any(m[0] == nama_wajib for m in
+                          terdefinisi.get(runtime, set())),
+                      "RuntimeFrasa tanpa %s, status dan "
+                      "pengaturan tidak sinkron" % nama_wajib)
+            wajib((runtime, "sinkronStatusPutar") in
+                  panggil_rt("jalankanAudio"),
+                  "jalankanAudio tidak menyinkronkan "
+                  "status di ekor utas")
+            wajib((runtime, "tandaiGagalPutaran") in
+                  panggil_rt("jalankanAudio"),
+                  "jalankanAudio tidak mencatat gagal "
+                  "putaran")
+            wajib((runtime, "tulisMedanHitung") in
+                  panggil_rt("sinkronStatusPutar"),
+                  "sinkronStatusPutar tidak menulis "
+                  "medan badan")
+            wajib((runtime, "bacaMedanFloat") in
+                  panggil_rt("bacaPengaturanEq"),
+                  "bacaPengaturanEq tidak membaca medan "
+                  "ter-cache")
+            wajib((runtime, "bacaGlobalFloat") not in
+                  panggil_rt("bacaPengaturanEq"),
+                  "bacaPengaturanEq masih refleksi "
+                  "bacaGlobalFloat berkala")
+            wajib(("Ljava/lang/Class;",
+                   "getDeclaredField") in
+                  panggil_rt("siapkanMedanHitung"),
+                  "siapkanMedanHitung tanpa "
+                  "getDeclaredField cache")
+            for nama_cek in ("bacaMedanFloat",
+                             "tulisMedanHitung",
+                             "sinkronStatusPutar",
+                             "segarkanStatusPutar",
+                             "bacaPengaturanEq"):
+                wajib(("Ljava/lang/Class;",
+                       "getDeclaredField") not in
+                      panggil_rt(nama_cek),
+                      "%s memanggil getDeclaredField "
+                      "berkala" % nama_cek)
+            for nama_tulis in ("putarBerkas", "putarContoh",
+                               "putarDataPCM"):
+                wajib((runtime, "tandaiGagalPutaran") in
+                      panggil_rt(nama_tulis),
+                      "%s membuang write gagal diam-diam"
+                      % nama_tulis)
+            wajib("Keluaran suara gagal ditulis. "
+                  "Putaran dihentikan." in strings,
+                  "pesan write gagal tidak ada di DEX")
+            for (kelas_c, nama_c), tujuan in \
+                    panggilan.items():
+                if kelas_c == runtime:
+                    wajib(("Landroid/app/Activity;",
+                           "isFinishing") not in tujuan
+                          and ("Landroid/app/Activity;",
+                               "isChangingConfigurations")
+                          not in tujuan,
+                          "RuntimeFrasa.%s memeriksa "
+                          "isFinishing, konteks layar "
+                          "bukan sinyal berhenti" % nama_c)
         for kelas_a in aktivitas:
             wajib(("onResume", "V", ()) in
                   terdefinisi.get(kelas_a, set()),
@@ -786,6 +879,13 @@ def periksa_dex_audit(dex, manifes=None):
                                 set()),
                   "onResume %s tidak memanggil "
                   "pasangKonteks" % kelas_a)
+            if ada_audio:
+                wajib((runtime, "segarkanStatusPutar") in
+                      panggilan.get((kelas_a, "onResume"),
+                                    set()),
+                      "onResume %s tidak menyegarkan "
+                      "status putar dari keadaan nyata"
+                      % kelas_a)
     return {"audit_dex": "lulus"}
 
 

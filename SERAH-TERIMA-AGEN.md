@@ -89,6 +89,30 @@ utamanya, bukan lagi XML dan Java.
 3. Berikutnya crossover, equalizer, dan preset `.nus` jalur lama,
    lalu runtime asli, dengan cara yang sama.
 
+- Perbaikan sinkron status, rotasi, write, dan cache
+  pengaturan, 26 Desember 2026: audit diam-diam atas
+  Equalizer v1.0.21, vonis Bos belum ada. Ekor
+  jalankanAudio menulis balik laguBerbunyi,
+  nadaBerbunyi, labelPutar, statusEqualizer sebelum
+  keadaanAudio dinolkan; onResume menyegarkan status
+  dari keadaanAudio dan tulisan layar; nada contoh
+  ikut sinkron. berhentiLagu onDestroy peluncur
+  hanya bila isFinishing dan bukan
+  isChangingConfigurations: cek isFinishing itu
+  satu-satunya yang sah, hanya di onDestroy
+  peluncur, tetap terlarang di tungguJeda dan
+  runtime mana pun. Write AudioTrack negatif atau
+  trek hilang gagal terang, write nol sesaat
+  ditunggu terbatas, jeda bukan gagal. Medan badan
+  di-cache sekali dari Hitung, 27 Field, dan
+  bacaPengaturanEq serta hitungKoefisien hanya bila
+  versiPengaturan atau laju sampel berubah, tanpa
+  refleksi-exception berkala. Karakter, volume, DSP
+  tidak diubah; kuras codec dilewati karena risiko.
+  Gerbang periksa_apk menolak v1.0.21, menerima
+  v1.0.22. Equalizer v1.0.22 uji dan Nusantara
+  v0.8.30 menunggu vonis Bos di Galaxy A06; emulator
+  rusak dini sesi ini, bunyi belum terbukti.
 - Perbaikan kembali-dari-menu dan patah-patah, 26
   Desember 2026: akar lagu sunyi sesudah tombol
   Kembali Equalizer v1.0.20 adalah tungguJeda yang

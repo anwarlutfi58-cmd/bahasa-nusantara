@@ -1,5 +1,37 @@
 # Nusantara
 
+Versi 0.8.30 (26 Desember 2026, sekelas PLA Equalizer
+v1.0.22): audit diam-diam atas Equalizer v1.0.21
+menemukan status dan tombol tidak disinkronkan saat
+utas audio mati sendiri, onDestroy Beranda membunuh
+lagu saat rotasi dan penghancuran latar, write
+AudioTrack gagal membuang chunk diam-diam, dan
+bacaPengaturanEq melempar 22 NoSuchFieldException
+plus refleksi tanpa cache tiap baca karena medan
+badan dicari di kelas layar padahal ada di Hitung.
+Kini ekor jalankanAudio menyinkronkan laguBerbunyi,
+nadaBerbunyi, labelPutar, dan statusEqualizer
+sebelum keadaanAudio dinolkan, onResume menyegarkan
+status dari keadaan nyata dan tulisan layar,
+berhentiLagu onDestroy peluncur hanya bila
+isFinishing dan bukan isChangingConfigurations,
+write negatif atau trek hilang gagal terang dan
+write nol sesaat ditunggu terbatas, medan badan
+di-cache sekali dan koefisien hanya dihitung ulang
+bila versiPengaturan atau laju sampel berubah.
+Berpasangan penyusun umum5 dan cermin susun_gabungan
+kedua repo; karakter, volume, dan hasil DSP tidak
+diubah, kuras codec tambahan dilewati karena risiko.
+Gerbang periksa_apk kedua repo diperluas, terbukti
+menolak APK Equalizer v1.0.21 dan menerima v1.0.22;
+isFinishing tetap terlarang di tungguJeda dan
+runtime, hanya penjaga onDestroy peluncur.
+Bootstrap gen1 sama gen2 byte-identik, dexdump
+resmi dan soft-fail bersih. Aturan bahasa 0.9 tidak
+berubah. Ditandatangani kunci bersama PLA di CI.
+Emulator rusak dini sesi ini; bunyi Galaxy A06
+menunggu vonis Bos.
+
 Versi 0.8.29 (26 Desember 2026, sekelas PLA Equalizer
 v1.0.21): akar lagu sunyi sesudah tombol Kembali dari
 menu pada Equalizer v1.0.20 adalah balapan isFinishing

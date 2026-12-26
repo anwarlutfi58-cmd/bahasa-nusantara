@@ -3698,13 +3698,17 @@ fungsi rfDaftarkanSiklusLayar kelas berjenis teks
     dxTambahMetodeRef "Landroid/app/Activity;" "onResume" "V" ""
     dxTambahMetodeRef "Landroid/app/Activity;" "onPause" "V" ""
     dxTambahMetodeRef "Landroid/app/Activity;" "onDestroy" "V" ""
+    jika rfAdaAudio sama dengan 1
+        dxTambahMetodeRef "Landroid/app/Activity;" "isFinishing" "Z" ""
+        dxTambahMetodeRef "Landroid/app/Activity;" "isChangingConfigurations" "Z" ""
+    selesai jika
     jika rfAdaPilihLagu sama dengan 1
         dxDaftarMetode kelas "onActivityResult" "V" "I I Landroid/content/Intent;"
         dxAturMetodeTerakhir 4 1
         dxTambahMetodeRef "Landroid/app/Activity;" "onActivityResult" "V" "I I Landroid/content/Intent;"
     selesai jika
 selesai fungsi
-fungsi rfKodeSiklusLayar namaSuper berjenis teks layarUtama berjenis angka menghasilkan byte
+fungsi rfKodeSiklusLayar namaSuper berjenis teks layarUtama berjenis angka layarIdx berjenis angka menghasilkan byte
 catatan v1 diri. Super dulu. onResume menyegarkan
 catatan konteks runtime dan pustaka berkas ke layar
 catatan yang di depan untuk pengumuman dan baca
@@ -3723,13 +3727,36 @@ catatan sendiri, jadi onDestroy layar menu tidak
 catatan boleh memutus lagu yang berbunyi di Beranda.
 catatan Akar lagu mati sesudah keluar menu Equalizer
 catatan v1.0.19, status badan tetap Lagu diputar.
+catatan v1.0.22: berhentiLagu hanya bila isFinishing
+catatan dan bukan isChangingConfigurations, jadi
+catatan rotasi dan penghancuran latar Beranda oleh
+catatan sistem membiarkan lagu berbunyi. Cek itu
+catatan hanya di onDestroy layar utama ini, tetap
+catatan terlarang di tungguJeda dan runtime.
+catatan onResume menyegarkan status dan label badan
+catatan dari keadaanAudio nyata lalu tulisan layar,
+catatan supaya lagu selesai atau gagal selagi di
+catatan menu tidak meninggalkan status basi.
     rfMulaiMetode 4
+    jika namaSuper sama dengan "onResume" dan layarIdx lebih dari 0
+catatan Register 8 masuk 1: diri di v7, dipindah ke
+catatan v1 supaya perbarui tulisan memakai v0-v7
+catatan dengan diri tetap di v1.
+        jnPindah16 1 7 1
+    selesai jika
     svAtur1 1
     ijPanggilSuper "Landroid/app/Activity;" namaSuper "V" ""
     jika namaSuper sama dengan "onResume"
         svMedanStatis 105 1 (dxIndeksMedan u5KelasPustakaBerkas "konteks" "Landroid/content/Context;")
         svAtur1 1
         rfSendiri "pasangKonteks" "V" "Landroid/content/Context;"
+        jika rfAdaAudio sama dengan 1
+            ubah svBanyakReg sama dengan 0
+            rfSendiri "segarkanStatusPutar" "V" ""
+        selesai jika
+        jika layarIdx lebih dari 0
+            ly2EmitPerbaruiTulisan layarIdx 1
+        selesai jika
         jnKembaliKosong
         jnSelesaiMetode
         kembali jnKataJadiByte
@@ -3737,23 +3764,36 @@ catatan v1.0.19, status badan tetap Lagu diputar.
     ubah svBanyakReg sama dengan 0
     rfSendiri "tutupSemua" "V" ""
     jika namaSuper sama dengan "onDestroy" dan layarUtama sama dengan 1 dan rfAdaAudio sama dengan 1
+        svAtur1 1
+        ijPanggilVirtual "Landroid/app/Activity;" "isFinishing" "Z" ""
+        jnHasil 0 0
+        rfLompatNol 0 1
+        svAtur1 1
+        ijPanggilVirtual "Landroid/app/Activity;" "isChangingConfigurations" "Z" ""
+        jnHasil 0 0
+        rfLompatTidakNol 0 1
         ubah svBanyakReg sama dengan 0
         rfSendiri "berhentiLagu" "I" ""
+        rfTandai 1
     selesai jika
     jnKembaliKosong
     jnSelesaiMetode
     kembali jnKataJadiByte
 selesai fungsi
-fungsi rfPasangSiklusLayar kelas berjenis teks layarUtama berjenis angka
+fungsi rfPasangSiklusLayar kelas berjenis teks layarUtama berjenis angka layarIdx berjenis angka
     jika rfAdaRuntime sama dengan 0
         kembali
     selesai jika
+    buat registerResumeRf sama dengan 2
+    jika layarIdx lebih dari 0
+        ubah registerResumeRf sama dengan 8
+    selesai jika
     dxPilihMetodeDef kelas "onResume" "V" ""
-    dxTetapkanKode (rfKodeSiklusLayar "onResume" layarUtama) 2 1 1
+    dxTetapkanKode (rfKodeSiklusLayar "onResume" layarUtama layarIdx) registerResumeRf 1 1
     dxPilihMetodeDef kelas "onPause" "V" ""
-    dxTetapkanKode (rfKodeSiklusLayar "onPause" layarUtama) 2 1 1
+    dxTetapkanKode (rfKodeSiklusLayar "onPause" layarUtama layarIdx) 2 1 1
     dxPilihMetodeDef kelas "onDestroy" "V" ""
-    dxTetapkanKode (rfKodeSiklusLayar "onDestroy" layarUtama) 2 1 1
+    dxTetapkanKode (rfKodeSiklusLayar "onDestroy" layarUtama layarIdx) 2 1 1
     jika rfAdaPilihLagu sama dengan 1
         dxPilihMetodeDef kelas "onActivityResult" "V" "I I Landroid/content/Intent;"
         buat kodeHasilPilih sama dengan rfKodeHasilPilih
@@ -3890,7 +3930,20 @@ fungsi rfDaftarAudio2
     rfMedanSendiri "globalAktif" "I"
     rfMedanSendiri "dataPCM" "[B"
     rfMedanSendiri "lajuPCM" "I"
-    rfDaftarSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F" 100
+    rfMedanSendiri "medanHitung" "[Ljava/lang/reflect/Field;"
+    rfMedanSendiri "milikMedan" "[I"
+    rfMedanSendiri "medanStatis" "I"
+    rfMedanSendiri "versiTerakhir" "I"
+    rfMedanSendiri "lajuTerakhir" "I"
+    rfMedanSendiri "gagalPutaran" "I"
+    rfMedanSendiri "pesanGagalPutaran" "Ljava/lang/String;"
+    rfDaftarSendiri "siapkanMedanHitung" "V" "" 100
+    rfDaftarSendiri "bacaMedanFloat" "F" "I F" 100
+    rfDaftarSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;" 100
+    rfDaftarSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;" 100
+    rfDaftarSendiri "sinkronStatusPutar" "V" "" 100
+    rfDaftarSendiri "segarkanStatusPutar" "V" "" 90
+    rfDaftarSendiri "tidurAudio" "V" "" 100
     rfDaftarSendiri "bacaPengaturanEq" "V" "" 100
     rfDaftarSendiri "hitungKoefisien" "V" "" 100
     rfDaftarSendiri "saringBiquad" "F" "F I I" 100
@@ -3925,6 +3978,8 @@ selesai fungsi
 fungsi rfDaftarAudio5
     dxTambahMetodeRef "Ljava/lang/reflect/Field;" "setAccessible" "V" "Z"
     dxTambahMetodeRef "Ljava/lang/reflect/Field;" "get" "Ljava/lang/Object;" "Ljava/lang/Object;"
+    dxTambahMetodeRef "Ljava/lang/reflect/Field;" "set" "V" "Ljava/lang/Object; Ljava/lang/Object;"
+    dxTambahMetodeRef "Ljava/lang/Integer;" "valueOf" "Ljava/lang/Integer;" "I"
     dxTambahMetodeRef "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
     dxTambahMetodeRef "Ljava/lang/String;" "lastIndexOf" "I" "I"
     dxTambahMetodeRef "Ljava/lang/String;" "substring" "Ljava/lang/String;" "I I"
@@ -4173,6 +4228,9 @@ fungsi rfDaftarAudio25
     dxTambahTipe "Landroid/media/MediaCodec;"
     dxTambahTipe "[Landroid/media/MediaCodecInfo;"
     dxTambahTipe "[Ljava/lang/String;"
+    dxTambahTipe "[Ljava/lang/reflect/Field;"
+    dxTambahTipe "[I"
+    dxTambahTipe "Ljava/lang/Integer;"
     dxTambahString "pla-tahap-putar.txt"
     dxTambahString "pla-crash-putar.txt"
     dxTambahString "memulai putaran"
@@ -4195,6 +4253,21 @@ fungsi rfDaftarAudio25
     dxTambahString "Nada contoh gagal diputar. Galat "
     dxTambahString "Lagu gagal diputar. Galat "
     dxTambahString "Putaran gagal. Galat "
+    dxTambahString "versiPengaturan"
+    dxTambahString "laguBerbunyi"
+    dxTambahString "labelPutar"
+    dxTambahString "statusEqualizer"
+    dxTambahString "nadaBerbunyi"
+    dxTambahString "Putar"
+    dxTambahString "Berhenti"
+    dxTambahString "Lagu diputar"
+    dxTambahString "Nada contoh diputar"
+    dxTambahString "Lagu dijeda"
+    dxTambahString "Lagu selesai"
+    dxTambahString "Nada contoh selesai"
+    dxTambahString "Suara sintesis selesai"
+    dxTambahString "Keluaran suara gagal ditulis. Putaran dihentikan."
+    dxTambahString "Nada contoh dihentikan"
 selesai fungsi
 fungsi rfPasangRuntime
     jika rfAdaRuntime sama dengan 0
@@ -4220,7 +4293,13 @@ fungsi rfPasangRuntime
     selesai jika
 selesai fungsi
 fungsi rfPasangAudio
-    rfBangkitAudio_runtimefrasa_bacaglobalfloat
+    rfBangkitAudio_runtimefrasa_siapkanmedanhitung
+    rfBangkitAudio_runtimefrasa_bacamedanfloat
+    rfBangkitAudio_runtimefrasa_tulismedanhitung
+    rfBangkitAudio_runtimefrasa_tandaigagalputaran
+    rfBangkitAudio_runtimefrasa_sinkronstatusputar
+    rfBangkitAudio_runtimefrasa_segarkanstatusputar
+    rfBangkitAudio_runtimefrasa_tiduraudio
     rfBangkitAudio_runtimefrasa_bacapengaturaneq
     rfBangkitAudio_runtimefrasa_hitungkoefisien
     rfBangkitAudio_runtimefrasa_saringbiquad
@@ -4256,104 +4335,519 @@ catatan BAGIAN EQUALIZER CROSSOVER pengaturan
 catatan koefisien saringan karakter proses saluran
 catatan trek keluaran suara global terpisah dari
 catatan pemilih lagu dan pemutar.
-fungsi rfBangkitAudio_runtimefrasa_bacaglobalfloat
-    rfMulaiMetode 9
-catatan Soft-fail ART: hasil v3 diinisialisasi nol supaya
-catatan jalur konteks kosong tidak membaca register kosong.
-    jnConstAngka 3 0
+fungsi rfBangkitAudio_runtimefrasa_siapkanmedanhitung
+catatan Cache Field badan sekali saja: 22 pengaturan,
+catatan versiPengaturan, laguBerbunyi, labelPutar,
+catatan statusEqualizer, nadaBerbunyi. Dulu medan
+catatan dicari di kelas konteks layar dan selalu
+catatan gagal karena medan badan ada di Hitung,
+catatan jadi tiap baca pengaturan melempar 22
+catatan NoSuchFieldException berkala di utas audio.
+catatan Kini Hitung dicoba dulu, konteks cadangan
+catatan model cermin, hasil diterbitkan terakhir.
+    rfMulaiMetode 15
+    rfAmbilStatis 0 "medanHitung" "[Ljava/lang/reflect/Field;"
+    rfLompatTidakNol 0 1
     rfAmbilStatis 0 "konteks" "Landroid/content/Context;"
-    rfLompatNol 0 3
+    rfLompatNol 0 1
+    rfMulaiCoba 2 3
     svAtur1 0
     ijPanggilVirtual "Ljava/lang/Object;" "getClass" "Ljava/lang/Class;" ""
     jnHasil 1 1
-    rfMulaiCoba 1 2
-    svAtur2 1 8
-    ijPanggilVirtual "Ljava/lang/Class;" "getDeclaredField" "Ljava/lang/reflect/Field;" "Ljava/lang/String;"
-    jnHasil 2 1
-    jnConstAngka 3 1
-    svAtur2 2 3
-    ijPanggilVirtual "Ljava/lang/reflect/Field;" "setAccessible" "V" "Z"
-    svAtur2 2 0
-    ijPanggilVirtual "Ljava/lang/reflect/Field;" "get" "Ljava/lang/Object;" "Ljava/lang/Object;"
-    jnHasil 3 1
-    rfTandai 1
-    rfLompat 3
-    rfTandai 2
-    jnPindahPengecualian 3
-    rfMulaiCoba 4 5
     svAtur1 1
     ijPanggilVirtual "Ljava/lang/Class;" "getName" "Ljava/lang/String;" ""
-    jnHasil 3 1
-    jnConstAngka 0 46
-    svAtur2 3 0
+    jnHasil 9 1
+    jnConstAngka 10 46
+    svAtur2 9 10
     ijPanggilVirtual "Ljava/lang/String;" "lastIndexOf" "I" "I"
-    jnHasil 0 0
-    jnConstAngka 2 1
-    jnHitung 144 0 0 2
-    jnConstAngka 2 0
-    svAtur3 3 2 0
+    jnHasil 10 0
+    jnConstAngka 11 1
+    jnHitung 144 10 10 11
+    jnConstAngka 11 0
+    svAtur3 9 11 10
     ijPanggilVirtual "Ljava/lang/String;" "substring" "Ljava/lang/String;" "I I"
-    jnHasil 3 1
-    svTeks 2 "Hitung"
-    svAtur2 3 2
+    jnHasil 9 1
+    svTeks 10 "Hitung"
+    svAtur2 9 10
     ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
-    jnHasil 3 1
-    svAtur1 3
-    ijPanggilStatis "Ljava/lang/Class;" "forName" "Ljava/lang/Class;" "Ljava/lang/String;"
-    jnHasil 1 1
-    svAtur2 1 8
-    ijPanggilVirtual "Ljava/lang/Class;" "getDeclaredField" "Ljava/lang/reflect/Field;" "Ljava/lang/String;"
-    jnHasil 2 1
-    jnConstAngka 3 1
-    svAtur2 2 3
-    ijPanggilVirtual "Ljava/lang/reflect/Field;" "setAccessible" "V" "Z"
-    jnConstAngka 3 0
-    svAtur2 2 3
-    ijPanggilVirtual "Ljava/lang/reflect/Field;" "get" "Ljava/lang/Object;" "Ljava/lang/Object;"
-    jnHasil 3 1
-    rfTandai 4
-    rfLompat 3
-    rfTandai 5
-    jnPindahPengecualian 3
-    jnKembali 9 0
+    jnHasil 9 1
+    rfTandai 2
+    rfLompat 4
     rfTandai 3
-    rfLompatNol 3 6
-    rfContohDari 0 3 "Ljava/lang/Number;"
+    jnPindahPengecualian 9
+    rfLompat 1
+    rfTandai 4
+    jnConstAngka 2 0
+    rfMulaiCoba 5 6
+    svAtur1 9
+    ijPanggilStatis "Ljava/lang/Class;" "forName" "Ljava/lang/Class;" "Ljava/lang/String;"
+    jnHasil 2 1
+    rfTandai 5
+    rfLompat 7
+    rfTandai 6
+    jnPindahPengecualian 9
+    jnConstAngka 2 0
+    rfTandai 7
+    jnConstAngka 9 27
+    svBuatLarik 3 9 "[Ljava/lang/String;"
+    svTeks 7 "karakter31"
+    jnConstAngka 9 0
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter44"
+    jnConstAngka 9 1
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter60"
+    jnConstAngka 9 2
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter100"
+    jnConstAngka 9 3
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter160"
+    jnConstAngka 9 4
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter250"
+    jnConstAngka 9 5
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter400"
+    jnConstAngka 9 6
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter630"
+    jnConstAngka 9 7
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter1000"
+    jnConstAngka 9 8
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter1600"
+    jnConstAngka 9 9
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter2500"
+    jnConstAngka 9 10
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter4000"
+    jnConstAngka 9 11
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter6300"
+    jnConstAngka 9 12
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter10000"
+    jnConstAngka 9 13
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "karakter16000"
+    jnConstAngka 9 14
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "volumeKiri"
+    jnConstAngka 9 15
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "volumeKanan"
+    jnConstAngka 9 16
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "perSaluran"
+    jnConstAngka 9 17
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "jalurRendah"
+    jnConstAngka 9 18
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "jalurTengah"
+    jnConstAngka 9 19
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "jalurTinggi"
+    jnConstAngka 9 20
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "kehangatan"
+    jnConstAngka 9 21
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "versiPengaturan"
+    jnConstAngka 9 22
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "laguBerbunyi"
+    jnConstAngka 9 23
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "labelPutar"
+    jnConstAngka 9 24
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "statusEqualizer"
+    jnConstAngka 9 25
+    jnEmit 1869
+    jnEmit 2307
+    svTeks 7 "nadaBerbunyi"
+    jnConstAngka 9 26
+    jnEmit 1869
+    jnEmit 2307
+    jnConstAngka 9 27
+    svBuatLarik 4 9 "[Ljava/lang/reflect/Field;"
+    jnConstAngka 9 27
+    svBuatLarik 5 9 "[I"
+    jnConstAngka 6 0
+    rfTandai 8
+    jnConstAngka 9 27
+    rfLompatJika 53 6 9 9
+    jnAmbilLarikObjek 7 3 6
+    jnConstAngka 8 0
+    rfMulaiCoba 10 11
+    svAtur2 2 7
+    ijPanggilVirtual "Ljava/lang/Class;" "getDeclaredField" "Ljava/lang/reflect/Field;" "Ljava/lang/String;"
+    jnHasil 8 1
+    jnConstAngka 9 1
+    svAtur2 8 9
+    ijPanggilVirtual "Ljava/lang/reflect/Field;" "setAccessible" "V" "Z"
+    jnEmit 2125
+    jnEmit 1540
+    jnConstAngka 9 0
+    jnEmit 2379
+    jnEmit 1541
+    jnConstAngka 9 22
+    rfLompatJika 51 6 9 12
+    jnConstAngka 9 1
+    rfSimpanStatis 9 "medanStatis" "I"
+    rfTandai 12
+    rfTandai 10
+    rfLompat 13
+    rfTandai 11
+    jnPindahPengecualian 9
+    rfMulaiCoba 14 15
+    svAtur2 1 7
+    ijPanggilVirtual "Ljava/lang/Class;" "getDeclaredField" "Ljava/lang/reflect/Field;" "Ljava/lang/String;"
+    jnHasil 8 1
+    jnConstAngka 9 1
+    svAtur2 8 9
+    ijPanggilVirtual "Ljava/lang/reflect/Field;" "setAccessible" "V" "Z"
+    jnEmit 2125
+    jnEmit 1540
+    jnConstAngka 9 1
+    jnEmit 2379
+    jnEmit 1541
+    rfTandai 14
+    rfLompat 13
+    rfTandai 15
+    jnPindahPengecualian 9
+    jnConstAngka 8 0
+    jnEmit 2125
+    jnEmit 1540
+    rfTandai 13
+    jnConstAngka 9 1
+    jnHitung 144 6 6 9
+    rfLompat 8
+    rfTandai 9
+    rfSimpanStatis 5 "milikMedan" "[I"
+    rfSimpanStatis 4 "medanHitung" "[Ljava/lang/reflect/Field;"
+    rfTandai 1
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "siapkanMedanHitung" "V" "" 120004
+selesai fungsi
+fungsi rfBangkitAudio_runtimefrasa_bacamedanfloat
+catatan Baca medan badan ter-cache menurut indeks,
+catatan tanpa getDeclaredField berkala.
+    rfMulaiMetode 7
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "siapkanMedanHitung" "V" ""
+    rfAmbilStatis 0 "medanHitung" "[Ljava/lang/reflect/Field;"
+    rfLompatNol 0 1
+    jnAmbilLarikObjek 1 0 8
+    rfLompatNol 1 1
+    rfAmbilStatis 3 "milikMedan" "[I"
+    jnEmit 1092
+    jnEmit 2051
+    rfLompatNol 4 2
+    rfAmbilStatis 2 "konteks" "Landroid/content/Context;"
+    rfLompatNol 2 1
+    rfLompat 3
+    rfTandai 2
+    jnConstAngka 2 0
+    rfTandai 3
+    rfMulaiCoba 4 5
+    svAtur2 1 2
+    ijPanggilVirtual "Ljava/lang/reflect/Field;" "get" "Ljava/lang/Object;" "Ljava/lang/Object;"
+    jnHasil 2 1
+    rfTandai 4
+    rfLompat 6
+    rfTandai 5
+    jnPindahPengecualian 2
+    jnKembali 9 0
+    rfTandai 6
+    rfLompatNol 2 1
+    rfContohDari 0 2 "Ljava/lang/Number;"
     rfLompatNol 0 7
-    jnEmit 799
+    jnEmit 543
     jnEmit (dxIndeksTipeDari "Ljava/lang/Number;")
-    svAtur1 3
+    svAtur1 2
     ijPanggilVirtual "Ljava/lang/Number;" "floatValue" "F" ""
     jnHasil 0 0
     jnKembali 0 0
     rfTandai 7
-    rfContohDari 0 3 "Ljava/lang/Boolean;"
-    rfLompatNol 0 6
-    jnEmit 799
+    rfContohDari 0 2 "Ljava/lang/Boolean;"
+    rfLompatNol 0 1
+    jnEmit 543
     jnEmit (dxIndeksTipeDari "Ljava/lang/Boolean;")
-    svAtur1 3
+    svAtur1 2
     ijPanggilVirtual "Ljava/lang/Boolean;" "booleanValue" "Z" ""
     jnHasil 0 0
     svUner 130 0 0
     jnKembali 0 0
-    rfTandai 6
+    rfTandai 1
     jnKembali 9 0
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
-    rfPasang "bacaGlobalFloat" "F" "Ljava/lang/String; F" 100204
+    rfPasang "bacaMedanFloat" "F" "I F" 100202
+selesai fungsi
+fungsi rfBangkitAudio_runtimefrasa_tulismedanhitung
+catatan Tulis balik medan badan ter-cache; medan
+catatan yang tidak ada dilewati.
+    rfMulaiMetode 5
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "siapkanMedanHitung" "V" ""
+    rfAmbilStatis 0 "medanHitung" "[Ljava/lang/reflect/Field;"
+    rfLompatNol 0 1
+    jnAmbilLarikObjek 1 0 6
+    rfLompatNol 1 1
+    rfAmbilStatis 3 "milikMedan" "[I"
+    jnEmit 1092
+    jnEmit 1539
+    rfLompatNol 4 2
+    rfAmbilStatis 2 "konteks" "Landroid/content/Context;"
+    rfLompatNol 2 1
+    rfLompat 3
+    rfTandai 2
+    jnConstAngka 2 0
+    rfTandai 3
+    rfMulaiCoba 4 5
+    svAtur3 1 2 7
+    ijPanggilVirtual "Ljava/lang/reflect/Field;" "set" "V" "Ljava/lang/Object; Ljava/lang/Object;"
+    rfTandai 4
+    rfLompat 1
+    rfTandai 5
+    jnPindahPengecualian 2
+    rfTandai 1
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "tulisMedanHitung" "V" "I Ljava/lang/Object;" 80203
+selesai fungsi
+fungsi rfBangkitAudio_runtimefrasa_tandaigagalputaran
+catatan Gagal putaran dicatat supaya ekor utas
+catatan menyinkronkan status dengan pesan sama,
+catatan lalu diumumkan tepat sekali.
+    rfMulaiMetode 1
+    jnConstAngka 0 1
+    rfSimpanStatis 0 "gagalPutaran" "I"
+    rfSimpanStatis 9 "pesanGagalPutaran" "Ljava/lang/String;"
+    svAtur1 9
+    rfSendiri "umumkan" "V" "Ljava/lang/String;"
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "tandaiGagalPutaran" "V" "Ljava/lang/String;" 100101
+selesai fungsi
+fungsi rfBangkitAudio_runtimefrasa_sinkronstatusputar
+catatan Ekor utas audio menulis balik laguBerbunyi,
+catatan nadaBerbunyi, labelPutar, statusEqualizer
+catatan sebelum keadaanAudio dinolkan. Berhenti
+catatan dari Bos tidak ditimpa statusnya.
+    rfMulaiMetode 5
+    jnConstAngka 0 0
+    svAtur1 0
+    ijPanggilStatis "Ljava/lang/Integer;" "valueOf" "Ljava/lang/Integer;" "I"
+    jnHasil 2 1
+    jnConstAngka 0 23
+    svAtur2 0 2
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    jnConstAngka 0 26
+    svAtur2 0 2
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    svTeks 1 "Putar"
+    jnConstAngka 0 24
+    svAtur2 0 1
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    rfAmbilStatis 0 "mintaBerhenti" "I"
+    rfLompatTidakNol 0 1
+    rfAmbilStatis 0 "gagalPutaran" "I"
+    rfLompatNol 0 2
+    rfAmbilStatis 1 "pesanGagalPutaran" "Ljava/lang/String;"
+    rfLompatNol 1 1
+    jnConstAngka 0 25
+    svAtur2 0 1
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    rfLompat 1
+    rfTandai 2
+    rfAmbilStatis 3 "modeAudio" "I"
+    rfLompatTidakNol 3 3
+    svTeks 1 "Lagu selesai"
+    rfLompat 5
+    rfTandai 3
+    jnConstAngka 0 1
+    rfLompatJika 51 3 0 4
+    svTeks 1 "Nada contoh selesai"
+    rfLompat 5
+    rfTandai 4
+    svTeks 1 "Suara sintesis selesai"
+    rfTandai 5
+    jnConstAngka 0 25
+    svAtur2 0 1
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    rfTandai 1
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "sinkronStatusPutar" "V" "" 40002
+selesai fungsi
+fungsi rfBangkitAudio_runtimefrasa_segarkanstatusputar
+catatan onResume menyamakan status dan label badan
+catatan dengan keadaanAudio nyata. Menutup
+catatan dibiarkan, status berhenti tidak ditimpa.
+    rfMulaiMetode 7
+    rfAmbilStatis 3 "keadaanAudio" "I"
+    jnConstAngka 0 1
+    rfLompatJika 50 3 0 1
+    jnConstAngka 0 2
+    rfLompatJika 50 3 0 1
+    rfLompatNol 3 2
+    jnKembaliKosong
+    rfTandai 2
+    jnConstAngka 0 0
+    svAtur1 0
+    ijPanggilStatis "Ljava/lang/Integer;" "valueOf" "Ljava/lang/Integer;" "I"
+    jnHasil 2 1
+    jnConstAngka 0 23
+    svAtur2 0 2
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    jnConstAngka 0 26
+    svAtur2 0 2
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    svTeks 1 "Putar"
+    jnConstAngka 0 24
+    svAtur2 0 1
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    jnKembaliKosong
+    rfTandai 1
+    jnConstAngka 0 1
+    svAtur1 0
+    ijPanggilStatis "Ljava/lang/Integer;" "valueOf" "Ljava/lang/Integer;" "I"
+    jnHasil 2 1
+    jnConstAngka 0 23
+    svAtur2 0 2
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    rfAmbilStatis 3 "modeAudio" "I"
+    jnConstAngka 0 1
+    rfLompatJika 50 3 0 3
+    jnConstAngka 0 0
+    rfTandai 3
+    svAtur1 0
+    ijPanggilStatis "Ljava/lang/Integer;" "valueOf" "Ljava/lang/Integer;" "I"
+    jnHasil 2 1
+    jnConstAngka 0 26
+    svAtur2 0 2
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    svTeks 1 "Berhenti"
+    jnConstAngka 0 24
+    svAtur2 0 1
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    rfAmbilStatis 3 "keadaanAudio" "I"
+    jnConstAngka 0 2
+    rfLompatJika 51 3 0 4
+    svTeks 1 "Lagu dijeda"
+    rfLompat 6
+    rfTandai 4
+    rfAmbilStatis 3 "modeAudio" "I"
+    rfLompatTidakNol 3 5
+    svTeks 1 "Lagu diputar"
+    rfLompat 6
+    rfTandai 5
+    jnConstAngka 0 1
+    rfLompatJika 51 3 0 7
+    svTeks 1 "Nada contoh diputar"
+    rfLompat 6
+    rfTandai 7
+    svTeks 1 "Memutar suara sintesis Nusantara."
+    rfTandai 6
+    jnConstAngka 0 25
+    svAtur2 0 1
+    rfSendiri "tulisMedanHitung" "V" "I Ljava/lang/Object;"
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "segarkanStatusPutar" "V" "" 40002
+selesai fungsi
+fungsi rfBangkitAudio_runtimefrasa_tiduraudio
+catatan Tidur singkat write nol sesaat.
+    rfMulaiMetode 2
+    rfMulaiCoba 1 2
+    jnConstPanjang 0 10
+    svAtur2 0 1
+    ijPanggilStatis "Ljava/lang/Thread;" "sleep" "V" "J"
+    rfTandai 1
+    jnKembaliKosong
+    rfTandai 2
+    jnPindahPengecualian 0
+    jnKembaliKosong
+    jnSelesaiMetode
+    ubah rfKelasPasang sama dengan (rfKelas)
+    rfPasang "tidurAudio" "V" "" 40002
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
+catatan Hanya baca ulang dan hitung koefisien bila
+catatan versiPengaturan badan berubah, dinaikkan
+catatan penangan geser dan preset lewat
+catatan simpanDanTerapkan, atau laju sampel berubah.
+catatan Tanpa medan versi atau model cermin medan
+catatan contoh selalu baca ter-cache.
     rfMulaiMetode 47
     rfAmbilStatis 0 "pengaturanEq" "[F"
-    rfLompatTidakNol 0 1
+    rfLompatTidakNol 0 46
     jnConstAngka 1 22
     svBuatLarik 0 1 "[F"
     rfSimpanStatis 0 "pengaturanEq" "[F"
+    jnConstAngka 6 0
+    rfLompat 1
+    rfTandai 46
+    jnConstAngka 1 22
+    jnConstAngka 2 (0 kurang 1082130432)
+    svAtur2 1 2
+    rfSendiri "bacaMedanFloat" "F" "I F"
+    jnHasil 6 0
+    jnConstAngka 4 0
+    jnHitung 45 4 6 4
+    jnLompatJikaNol 58 4 1
+    rfAmbilStatis 4 "medanStatis" "I"
+    rfLompatNol 4 1
+    rfAmbilStatis 4 "versiTerakhir" "I"
+    svUner 130 4 4
+    jnHitung 45 4 6 4
+    jnLompatJikaNol 57 4 1
+    rfAmbilStatis 4 "lajuSampel" "I"
+    rfAmbilStatis 5 "lajuTerakhir" "I"
+    rfLompatJika 51 4 5 1
+    jnKembaliKosong
     rfTandai 1
-    svTeks 1 "karakter31"
+    jnConstAngka 1 0
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4368,10 +4862,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 0
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter44"
+    jnConstAngka 1 1
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4386,10 +4880,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 1
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter60"
+    jnConstAngka 1 2
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4404,10 +4898,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 2
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter100"
+    jnConstAngka 1 3
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4422,10 +4916,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 3
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter160"
+    jnConstAngka 1 4
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4440,10 +4934,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 4
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter250"
+    jnConstAngka 1 5
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4458,10 +4952,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 5
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter400"
+    jnConstAngka 1 6
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4476,10 +4970,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 6
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter630"
+    jnConstAngka 1 7
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4494,10 +4988,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 7
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter1000"
+    jnConstAngka 1 8
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4512,10 +5006,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 8
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter1600"
+    jnConstAngka 1 9
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4530,10 +5024,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 9
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter2500"
+    jnConstAngka 1 10
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4548,10 +5042,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 10
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter4000"
+    jnConstAngka 1 11
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4566,10 +5060,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 11
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter6300"
+    jnConstAngka 1 12
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4584,10 +5078,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 12
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter10000"
+    jnConstAngka 1 13
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4602,10 +5096,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 13
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "karakter16000"
+    jnConstAngka 1 14
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4620,10 +5114,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 14
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "volumeKiri"
+    jnConstAngka 1 15
     jnConstAngka 2 1117782016
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 0
     jnHitung 45 4 3 4
@@ -4638,10 +5132,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 15
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "volumeKanan"
+    jnConstAngka 1 16
     jnConstAngka 2 1117782016
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 0
     jnHitung 45 4 3 4
@@ -4656,10 +5150,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 16
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "perSaluran"
+    jnConstAngka 1 17
     jnConstAngka 2 1065353216
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 0
     jnHitung 45 4 3 4
@@ -4674,10 +5168,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 17
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "jalurRendah"
+    jnConstAngka 1 18
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4692,10 +5186,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 18
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "jalurTengah"
+    jnConstAngka 1 19
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4710,10 +5204,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 19
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "jalurTinggi"
+    jnConstAngka 1 20
     jnConstAngka 2 0
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 (0 kurang 1052770304)
     jnHitung 45 4 3 4
@@ -4728,10 +5222,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 20
     jnEmit 843
     jnEmit 1024
-    svTeks 1 "kehangatan"
+    jnConstAngka 1 21
     jnConstAngka 2 1065353216
     svAtur2 1 2
-    rfSendiri "bacaGlobalFloat" "F" "Ljava/lang/String; F"
+    rfSendiri "bacaMedanFloat" "F" "I F"
     jnHasil 3 0
     jnConstAngka 4 0
     jnHitung 45 4 3 4
@@ -4746,6 +5240,10 @@ fungsi rfBangkitAudio_runtimefrasa_bacapengaturaneq
     jnConstAngka 4 21
     jnEmit 843
     jnEmit 1024
+    svUner 135 4 6
+    rfSimpanStatis 4 "versiTerakhir" "I"
+    rfAmbilStatis 4 "lajuSampel" "I"
+    rfSimpanStatis 4 "lajuTerakhir" "I"
     ubah svBanyakReg sama dengan 0
     rfSendiri "hitungKoefisien" "V" ""
     jnKembaliKosong
@@ -6798,7 +7296,9 @@ catatan jalur tanpa trek audio tidak membaca register kosong.
     rfLompat 1
     rfTandai 2
     rfLompatTidakNol 2 3
-    rfUmumkan "Berkas ini tidak berisi lagu yang bisa diputar."
+    svTeks 9 "Berkas ini tidak berisi lagu yang bisa diputar."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     svAtur1 0
     ijPanggilVirtual "Landroid/media/MediaExtractor;" "release" "V" ""
     jnKembaliKosong
@@ -6841,7 +7341,9 @@ catatan jalur tanpa trek audio tidak membaca register kosong.
     rfSendiri "buatDecoder" "Landroid/media/MediaCodec;" "Ljava/lang/String;"
     jnHasil 1 1
     rfLompatTidakNol 1 34
-    rfUmumkan "Pembaca lagu tidak tersedia di HP ini."
+    svTeks 9 "Pembaca lagu tidak tersedia di HP ini."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     rfLompat 8
     rfTandai 34
     jnConstAngka 13 0
@@ -6857,7 +7359,9 @@ catatan jalur tanpa trek audio tidak membaca register kosong.
     rfSendiri "buatTrek" "Z" "I"
     jnHasil 13 0
     rfLompatTidakNol 13 7
-    rfUmumkan "Keluaran suara tidak bisa dibuka di HP ini."
+    svTeks 9 "Keluaran suara tidak bisa dibuka di HP ini."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     rfLompat 8
     rfTandai 7
     svBaru 7 "Landroid/media/MediaCodec$BufferInfo;"
@@ -6981,7 +7485,9 @@ catatan jalur EOS di atas.
     rfSendiri "buatTrek" "Z" "I"
     jnHasil 8 0
     rfLompatTidakNol 8 9
-    rfUmumkan "Keluaran suara tidak bisa dibuka di HP ini."
+    svTeks 9 "Keluaran suara tidak bisa dibuka di HP ini."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     rfLompat 8
     rfTandai 36
     jnLompatJikaNol 58 9 9
@@ -7068,18 +7574,48 @@ catatan v8 irisan, v12 jumlah tulis sesudah mono.
 catatan Tulis diulang sampai tuntas; berhenti
 catatan membatalkan sisa, play sesudah write pertama.
     jnConstAngka 13 0
+    jnEmit 4115
+    jnEmit 0
     rfTandai 61
     rfLompatJika 53 13 12 62
     rfAmbilStatis 14 "mintaBerhenti" "I"
     rfLompatTidakNol 14 8
     rfAmbilStatis 14 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 14 62
+    rfLompatNol 14 63
     jnHitung 145 8 12 13
     svAtur4 14 6 13 8
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 14 0
-    jnLompatJikaNol 61 14 62
+catatan Write negatif atau trek hilang berhenti
+catatan terang. Write nol sesaat ditunggu, jeda
+catatan bukan gagal, lima puluh nol berturut di
+catatan luar jeda gagal terang. Sisa chunk tidak
+catatan dibuang diam-diam. Penghitung v16 const
+catatan 16 bit, const 4 bit meluap menimpa v0.
+    jnLompatJikaNol 60 14 64
+    jnLompatJikaNol 58 14 63
+    jnConstAngka 14 1
+    jnHitung 144 16 16 14
+    rfAmbilStatis 14 "keadaanAudio" "I"
+    jnConstAngka 8 2
+    rfLompatJika 50 14 8 65
+    jnConstAngka 14 0
+    jnHitung 144 8 16 14
+    jnConstAngka 14 50
+    rfLompatJika 53 8 14 63
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 61
+    rfTandai 65
+    jnEmit 4115
+    jnEmit 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 61
+    rfTandai 64
     jnHitung 144 13 13 14
+    jnEmit 4115
+    jnEmit 0
     rfAmbilStatis 14 "tulisPertama" "I"
     rfLompatTidakNol 14 61
     jnConstAngka 14 1
@@ -7091,6 +7627,11 @@ catatan membatalkan sisa, play sesudah write pertama.
     rfLompat 61
     rfTandai 62
     rfLompat 60
+    rfTandai 63
+    svTeks 9 "Keluaran suara gagal ditulis. Putaran dihentikan."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
+    rfLompat 8
     rfTandai 19
     rfTandai 13
     jnConstAngka 13 0
@@ -7143,10 +7684,10 @@ catatan membatalkan sisa, play sesudah write pertama.
     jnKembaliKosong
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
-    rfPasang "putarBerkas" "V" "" 160008
+    rfPasang "putarBerkas" "V" "" 170008
 selesai fungsi
 fungsi rfBangkitAudio_runtimefrasa_putarcontoh
-    rfMulaiMetode 107
+    rfMulaiMetode 132
     ubah svBanyakReg sama dengan 0
     rfSendiri "bacaPengaturanEq" "V" ""
     jnConstAngka 13 44100
@@ -7154,7 +7695,9 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     rfSendiri "buatTrek" "Z" "I"
     jnHasil 13 0
     rfLompatTidakNol 13 1
-    rfUmumkan "Keluaran suara tidak bisa dibuka di HP ini."
+    svTeks 9 "Keluaran suara tidak bisa dibuka di HP ini."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     jnKembaliKosong
     rfTandai 1
     jnConstAngka 13 2048
@@ -7273,18 +7816,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 99
     rfLompatJika 53 11 13 13
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 2
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 13
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 13
+    jnLompatJikaNol 60 10 108
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 109
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 99
+    rfTandai 109
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 99
+    rfTandai 108
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 99
     jnConstAngka 10 1
@@ -7409,18 +7971,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 100
     rfLompatJika 53 11 13 25
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 14
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 25
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 25
+    jnLompatJikaNol 60 10 111
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 112
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 100
+    rfTandai 112
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 100
+    rfTandai 111
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 100
     jnConstAngka 10 1
@@ -7545,18 +8126,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 101
     rfLompatJika 53 11 13 37
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 26
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 37
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 37
+    jnLompatJikaNol 60 10 114
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 115
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 101
+    rfTandai 115
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 101
+    rfTandai 114
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 101
     jnConstAngka 10 1
@@ -7681,18 +8281,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 102
     rfLompatJika 53 11 13 49
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 38
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 49
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 49
+    jnLompatJikaNol 60 10 117
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 118
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 102
+    rfTandai 118
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 102
+    rfTandai 117
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 102
     jnConstAngka 10 1
@@ -7817,18 +8436,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 103
     rfLompatJika 53 11 13 61
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 50
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 61
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 61
+    jnLompatJikaNol 60 10 120
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 121
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 103
+    rfTandai 121
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 103
+    rfTandai 120
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 103
     jnConstAngka 10 1
@@ -7953,18 +8591,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 104
     rfLompatJika 53 11 13 73
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 62
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 73
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 73
+    jnLompatJikaNol 60 10 123
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 124
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 104
+    rfTandai 124
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 104
+    rfTandai 123
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 104
     jnConstAngka 10 1
@@ -8089,18 +8746,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 105
     rfLompatJika 53 11 13 85
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 74
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 85
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 85
+    jnLompatJikaNol 60 10 126
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 127
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 105
+    rfTandai 127
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 105
+    rfTandai 126
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 105
     jnConstAngka 10 1
@@ -8225,18 +8901,37 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     svAtur2 0 13
     rfSendiri "prosesPenampung" "V" "[S I"
     jnConstAngka 11 0
+    jnConstAngka 15 0
     rfTandai 106
     rfLompatJika 53 11 13 97
     rfAmbilStatis 10 "mintaBerhenti" "I"
     rfLompatTidakNol 10 86
     rfAmbilStatis 10 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 10 97
+    rfLompatNol 10 107
     jnHitung 145 14 13 11
     svAtur4 10 0 11 14
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 10 0
-    jnLompatJikaNol 61 10 97
+    jnLompatJikaNol 60 10 129
+    jnLompatJikaNol 58 10 107
+    jnConstAngka 10 1
+    jnHitung 144 15 15 10
+    rfAmbilStatis 10 "keadaanAudio" "I"
+    jnConstAngka 14 2
+    rfLompatJika 50 10 14 130
+    jnConstAngka 10 50
+    rfLompatJika 53 15 10 107
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 106
+    rfTandai 130
+    jnConstAngka 15 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 106
+    rfTandai 129
     jnHitung 144 11 11 10
+    jnConstAngka 15 0
     rfAmbilStatis 10 "tulisPertama" "I"
     rfLompatTidakNol 10 106
     jnConstAngka 10 1
@@ -8253,6 +8948,11 @@ fungsi rfBangkitAudio_runtimefrasa_putarcontoh
     rfLompatTidakNol 13 98
     rfUmumkan "Nada contoh selesai."
     rfTandai 98
+    jnKembaliKosong
+    rfTandai 107
+    svTeks 9 "Keluaran suara gagal ditulis. Putaran dihentikan."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     jnKembaliKosong
     jnSelesaiMetode
     ubah rfKelasPasang sama dengan (rfKelas)
@@ -8272,6 +8972,9 @@ catatan pun audio tetap jalan.
     rfTandai 9
     jnPindahPengecualian 0
     rfTandai 10
+    jnConstAngka 0 0
+    rfSimpanStatis 0 "gagalPutaran" "I"
+    rfSimpanStatis 0 "pesanGagalPutaran" "Ljava/lang/String;"
     rfMulaiCoba 1 2
     rfAmbilStatis 0 "modeAudio" "I"
     rfLompatTidakNol 0 3
@@ -8305,11 +9008,18 @@ catatan pun audio tetap jalan.
     ijPanggilVirtual "Ljava/lang/String;" "concat" "Ljava/lang/String;" "Ljava/lang/String;"
     jnHasil 9 1
     svAtur1 9
-    rfSendiri "umumkan" "V" "Ljava/lang/String;"
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     rfTandai 6
     rfTandai 5
     ubah svBanyakReg sama dengan 0
     rfSendiri "tutupTrek" "V" ""
+catatan Sinkron status dan label badan dari keadaan
+catatan nyata sebelum keadaanAudio dinolkan: EOS,
+catatan gagal, dan berhenti sendiri tidak
+catatan meninggalkan status Lagu diputar dan
+catatan tombol Berhenti di atas sunyi.
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "sinkronStatusPutar" "V" ""
     jnConstAngka 0 0
     rfSimpanStatis 0 "keadaanAudio" "I"
     rfSimpanStatis 0 "mintaBerhenti" "I"
@@ -8966,9 +9676,12 @@ catatan trek rf yang sama buatTrek tutupTrek. Sesudah
 catatan tulisan terakhir menunggu selama bunyi blok itu
 catatan supaya tutupTrek tidak memotong ekor; jeda
 catatan membekukan hitungan tunggu, berhenti membatalkan.
-    rfMulaiMetode 17
+    rfMulaiMetode 19
     rfAmbilStatis 0 "dataPCM" "[B"
     rfLompatTidakNol 0 1
+    svTeks 9 "Data suara PCM tidak sah."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     jnKembaliKosong
     rfTandai 1
     rfAmbilStatis 1 "lajuPCM" "I"
@@ -8976,7 +9689,9 @@ catatan membekukan hitungan tunggu, berhenti membatalkan.
     rfSendiri "buatTrek" "Z" "I"
     jnHasil 1 0
     rfLompatTidakNol 1 2
-    rfUmumkan "Keluaran suara tidak bisa dibuka di HP ini."
+    svTeks 9 "Keluaran suara tidak bisa dibuka di HP ini."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
     jnKembaliKosong
     rfTandai 2
     jnPanjangLarik 1 0
@@ -9017,18 +9732,37 @@ catatan membekukan hitungan tunggu, berhenti membatalkan.
     rfLompat 6
     rfTandai 8
     jnConstAngka 6 0
+    jnConstAngka 9 0
     rfTandai 15
     rfLompatJika 53 6 4 3
     rfAmbilStatis 7 "mintaBerhenti" "I"
     rfLompatTidakNol 7 3
     rfAmbilStatis 7 "trekAudio" "Landroid/media/AudioTrack;"
-    rfLompatNol 7 3
+    rfLompatNol 7 16
     jnHitung 145 8 4 6
     svAtur4 7 3 6 8
     ijPanggilVirtual "Landroid/media/AudioTrack;" "write" "I" "[S I I"
     jnHasil 7 0
-    jnLompatJikaNol 61 7 3
+    jnLompatJikaNol 60 7 17
+    jnLompatJikaNol 58 7 16
+    jnConstAngka 7 1
+    jnHitung 144 9 9 7
+    rfAmbilStatis 7 "keadaanAudio" "I"
+    jnConstAngka 8 2
+    rfLompatJika 50 7 8 18
+    jnConstAngka 7 50
+    rfLompatJika 53 9 7 16
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 15
+    rfTandai 18
+    jnConstAngka 9 0
+    ubah svBanyakReg sama dengan 0
+    rfSendiri "tidurAudio" "V" ""
+    rfLompat 15
+    rfTandai 17
     jnHitung 144 6 6 7
+    jnConstAngka 9 0
     rfAmbilStatis 7 "tulisPertama" "I"
     rfLompatTidakNol 7 15
     jnConstAngka 7 1
@@ -9038,6 +9772,11 @@ catatan membekukan hitungan tunggu, berhenti membatalkan.
     svAtur1 7
     ijPanggilVirtual "Landroid/media/AudioTrack;" "play" "V" ""
     rfLompat 15
+    rfTandai 16
+    svTeks 9 "Keluaran suara gagal ditulis. Putaran dihentikan."
+    svAtur1 9
+    rfSendiri "tandaiGagalPutaran" "V" "Ljava/lang/String;"
+    jnKembaliKosong
     rfTandai 9
     rfAmbilStatis 6 "mintaBerhenti" "I"
     rfLompatNol 6 10
@@ -11814,7 +12553,7 @@ fungsi bangunDexUmum5 menghasilkan byte
         dxPilihMetodeDef u5KelasLayarUtama "onClick" "V" "Landroid/view/View;"
         dxTetapkanKode kodeOnClickLayar 10 2 3
         u5PasangIzinJalan u5KelasLayarUtama 0
-        rfPasangSiklusLayar u5KelasLayarUtama 1
+        rfPasangSiklusLayar u5KelasLayarUtama 1 0
     selesai jika
     dxPilihMetodeDef u5KelasPustakaBerkas "<init>" "V" ""
     dxTetapkanKode kodeInitPustakaUmum5 1 1 1
@@ -23190,7 +23929,7 @@ fungsi ly2PasangKelas layarIdx berjenis angka
     jika layarIdx sama dengan 1
         ubah layarUtamaRf sama dengan 1
     selesai jika
-    rfPasangSiklusLayar kelas layarUtamaRf
+    rfPasangSiklusLayar kelas layarUtamaRf layarIdx
     jika ly2AdaAksiLayar layarIdx sama dengan 1
         dxPilihMetodeDef kelas "aksiAkses" "Z" "I"
         dxTetapkanKode (ly2KodeAksiAkses layarIdx) 10 2 3
